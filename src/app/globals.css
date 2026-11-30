@@ -1456,3 +1456,22 @@ html { scroll-behavior: smooth; }
 .pm-story:active { transform: translateY(3px); box-shadow: 0 2px 0 #A82F5F; }
 
 .lp-trailer { cursor: pointer; background: linear-gradient(180deg, #FF8CB8, #E9558E); color: #fff; border-color: #2B1A10; }
+/* story player on phones held upright: a taller frame, smaller scenery and caption */
+@media (max-aspect-ratio: 4/5) {
+  .cs-frame { width: 100%; }
+  .cs-stage { aspect-ratio: 3 / 4; }
+  .cs-ground { height: 40%; }
+}
+@container (max-width: 640px) {
+  .cs-stage .amb { zoom: .55; }
+  .cs-caption { padding: 1.4cqw 2.4cqw; min-height: 0; border-width: 2px; border-radius: 14px; }
+  .cs-caption b { font-size: max(.6rem, 1.8cqw); }
+  .cs-caption p { font-size: max(.78rem, 2.6cqw); }
+}
+@media (max-aspect-ratio: 4/5) {
+  .cs-caption { padding: 2cqw 3cqw; }
+  .cs-caption b { font-size: max(.62rem, 2.4cqw); }
+  .cs-caption p { font-size: max(.85rem, 4.2cqw); }
+  .cs-actor { scale: 1.35; translate: 0 -4cqw; }
+  .cs-title span { font-size: 7cqw; }
+}

@@ -42,8 +42,9 @@ export default function GameAdventure({ level, user, saved, xp }: { level: Adv; 
   const [bev, setBev] = useState<{ kind: BuddyEvent; n: number } | null>(null);
   const react = useCallback((kind: BuddyEvent) => setBev(b => ({ kind, n: (b?.n ?? 0) + 1 })), []);
   useMusic(level.theme);
-  const [story, setStory] = useState(false);
-  useEffect(() => { if (level.levelNo === 1 && !storySeen(level.chapterKey)) setStory(true); }, [level]);
+  // null until we know whether this world's story has been seen, so the tutor card never flashes first.
+  const [story, setStory] = useState<boolean | null>(null);
+  useEffect(() => { setStory(level.levelNo === 1 && !storySeen(level.chapterKey)); }, [level]);
   const mapHref = '/play?track=adventure';
   void xp;
 
@@ -144,8 +145,8 @@ export default function GameAdventure({ level, user, saved, xp }: { level: Adv; 
           </div>
         </section>
       </div>
-      {story && <StoryGate id={level.chapterKey} resumeTheme={level.theme} onDone={() => setStory(false)} />}
-      {phase === 'intro' && !story && <TutorCard tutor={level.tutor} title={level.title} text={level.say} button="OK" onGo={() => setPhase('edit')} />}
+      {story === true && <StoryGate id={level.chapterKey} resumeTheme={level.theme} onDone={() => setStory(false)} />}
+      {phase === 'intro' && story === false && <TutorCard tutor={level.tutor} title={level.title} text={level.say} button="OK" onGo={() => setPhase('edit')} />}
       {phase === 'won' && win && <WinCard stars={win.stars} par={level.par} unit="lines" xpGained={win.xp} next={level.next} mapHref={mapHref} guest={!user}
         onReplay={() => { pb.stop(); setPhase('edit'); setWin(null); }} />}
     </div>

@@ -62,8 +62,9 @@ export default function GamePython({ level, user, saved, xp }: { level: Py; user
   const mapHref = '/play?track=python';
   void xp;
   useMusic(level.theme);
-  const [story, setStory] = useState(false);
-  useEffect(() => { if (level.levelNo === 1 && !storySeen(level.chapterKey)) setStory(true); }, [level]);
+  // null until we know whether this world's story has been seen, so the tutor card never flashes first.
+  const [story, setStory] = useState<boolean | null>(null);
+  useEffect(() => { setStory(level.levelNo === 1 && !storySeen(level.chapterKey)); }, [level]);
 
   useEffect(() => {
     if (user) return;
@@ -171,8 +172,8 @@ export default function GamePython({ level, user, saved, xp }: { level: Py; user
           {py === 'loading' && phase !== 'intro' && <p className="py-loading">Starting Python. The first time takes a few seconds…</p>}
         </section>
       </div>
-      {story && <StoryGate id={level.chapterKey} resumeTheme={level.theme} onDone={() => setStory(false)} />}
-      {phase === 'intro' && !story && <TutorCard tutor={level.tutor} title={level.title} text={level.intro} button="Let's go" onGo={() => setPhase('edit')} />}
+      {story === true && <StoryGate id={level.chapterKey} resumeTheme={level.theme} onDone={() => setStory(false)} />}
+      {phase === 'intro' && story === false && <TutorCard tutor={level.tutor} title={level.title} text={level.intro} button="Let's go" onGo={() => setPhase('edit')} />}
       {phase === 'won' && win && <WinCard stars={win.stars} par={0} unit="" xpGained={win.xp} next={level.next} mapHref={mapHref} guest={!user}
         onReplay={() => { pb.stop(); setPhase('edit'); setWin(null); }} />}
     </div>

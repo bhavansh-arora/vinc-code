@@ -30,8 +30,9 @@ export default function GameJunior({ level, user, saved, xp }: { level: Junior; 
   const [bev, setBev] = useState<{ kind: BuddyEvent; n: number } | null>(null);
   const react = useCallback((kind: BuddyEvent) => setBev(b => ({ kind, n: (b?.n ?? 0) + 1 })), []);
   useMusic(level.theme);
-  const [story, setStory] = useState(false);
-  useEffect(() => { if (level.levelNo === 1 && !storySeen(level.chapterKey)) setStory(true); }, [level]);
+  // null until we know whether this world's story has been seen, so the tutor card never flashes first.
+  const [story, setStory] = useState<boolean | null>(null);
+  useEffect(() => { setStory(level.levelNo === 1 && !storySeen(level.chapterKey)); }, [level]);
   const flat = useMemo(() => flatten(prog), [prog]);
   const mapHref = `/play?track=junior`;
   const tray = useRef<HTMLButtonElement>(null), slot = useRef<HTMLSpanElement>(null), playBtn = useRef<HTMLButtonElement>(null);
@@ -119,8 +120,8 @@ export default function GameJunior({ level, user, saved, xp }: { level: Junior; 
         activeId={activeId} errorId={errorId} disabled={phase === 'run'} minSlots={Math.max(8, level.par + 2)}
         onPlay={run} playLabel={phase === 'run' ? 'Stop' : 'Play'} refs={{ tray, slot, play: playBtn }} />
       {hand && <span className="gj-hand" aria-hidden="true" style={{ ['--fx' as string]: hand.fx + 'px', ['--fy' as string]: hand.fy + 'px', ['--tx' as string]: hand.tx + 'px', ['--ty' as string]: hand.ty + 'px' }}>👆</span>}
-      {story && <StoryGate id={level.chapterKey} resumeTheme={level.theme} onDone={() => setStory(false)} />}
-      {phase === 'intro' && !story && <TutorCard tutor={level.tutor} title={level.title} text={task} button="Let's go" onGo={() => setPhase('edit')} />}
+      {story === true && <StoryGate id={level.chapterKey} resumeTheme={level.theme} onDone={() => setStory(false)} />}
+      {phase === 'intro' && story === false && <TutorCard tutor={level.tutor} title={level.title} text={task} button="Let's go" onGo={() => setPhase('edit')} />}
       {phase === 'won' && win && <WinCard stars={win.stars} par={level.par} unit="blocks" xpGained={win.xp} next={level.next} mapHref={mapHref} guest={!user}
         onReplay={() => { pb.stop(); setPhase('edit'); setWin(null); }} />}
     </div>

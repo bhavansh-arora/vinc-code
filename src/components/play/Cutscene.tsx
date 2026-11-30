@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import CrewArt from '@/components/CrewArt';
 import Ambient from './Ambient';
 import { settings, sfx, speak, stopSpeaking } from './fx';
@@ -42,6 +43,20 @@ function ActorView({ a }: { a: Actor }) {
   );
 }
 
+/**
+ * Full-screen layers are attached to <body>, so they cover the whole page even when opened from inside an
+ * animated or transformed section (which would otherwise trap a fixed layer inside it). Page scrolling pauses meanwhile.
+ */
+function OnTop({ children }: { children: React.ReactNode }) {
+  const [el, setEl] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    setEl(document.body);
+    const prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
+  }, []);
+  return el ? createPortal(children, el) : null;
+}
+
 /** Plays a story: scenes advance by themselves, with captions read aloud and music. */
 export default function Cutscene({ story, onClose, resumeTheme }: { story: Story; onClose: () => void; resumeTheme?: string }) {
   const [i, setI] = useState(0);
@@ -64,6 +79,7 @@ export default function Cutscene({ story, onClose, resumeTheme }: { story: Story
   }, [next]);
 
   return (
+    <OnTop>
     <div className="cs" role="dialog" aria-modal="true" aria-label={`Story: ${story.title}`}>
       <div className="cs-frame">
         <div key={i} className={'cs-stage gm-theme-' + scene.bg + (scene.fx ? ' fx-' + scene.fx : '') + (paused ? ' paused' : '')}>
@@ -87,6 +103,7 @@ export default function Cutscene({ story, onClose, resumeTheme }: { story: Story
         </div>
       </div>
     </div>
+    </OnTop>
   );
 }
 
@@ -104,6 +121,7 @@ export function StoryGate({ id, onDone, resumeTheme }: { id: string; onDone: () 
   if (!story) return null;
   if (playing) return <Cutscene story={story} onClose={done} resumeTheme={resumeTheme} />;
   return (
+    <OnTop>
     <div className="gm-veil">
       <div className="cs-gate" role="dialog" aria-modal="true" aria-labelledby="cs-gate-t">
         <span className="cs-clap" aria-hidden="true">🎬</span>
@@ -115,6 +133,7 @@ export function StoryGate({ id, onDone, resumeTheme }: { id: string; onDone: () 
         </div>
       </div>
     </div>
+    </OnTop>
   );
 }
 
