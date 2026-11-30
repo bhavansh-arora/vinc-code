@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import VincArt from '@/components/VincArt';
 import HeroVinc3D from '@/components/landing/HeroVinc3D';
 import SpeechCycle from '@/components/landing/SpeechCycle';
-import CodeDemo from '@/components/landing/CodeDemo';
+import HowDemo3D from '@/components/landing/HowDemo3D';
 import Reveal from '@/components/landing/Reveal';
 import PartIcon from '@/components/landing/PartIcon';
 import { getCurrentUser } from '@/lib/auth';
@@ -119,11 +119,11 @@ export default async function Home() {
             <div className="lp-head">
               <div className="eyebrow">How it works</div>
               <h2>Write the code. Watch Vinc run it.</h2>
-              <p>Children drag blocks or type Python. Vinc follows every line in a 3D workshop, so they see exactly what their code does.</p>
+              <p>Children drag blocks or type Python. Vinc follows every line in a 3D world, so they see exactly what their code does. Here are the three ways they code, from Class 3 to Class 8.</p>
             </div>
           </Reveal><Deco3D kind="cube" /></div>
           <div className="lp-how">
-            <Reveal><CodeDemo /></Reveal>
+            <Reveal><HowDemo3D /></Reveal>
             <ol className="lp-steps">
               <Reveal delay={0}><li><span className="lp-num">1</span><div><h3>Build a program</h3><p>Drag step(), turnLeft(), repeat and jump() blocks into the code. Older classes type Python.</p></div></li></Reveal>
               <Reveal delay={120}><li><span className="lp-num">2</span><div><h3>Run it and debug</h3><p>Vinc runs one line at a time. Crash into a crate and Glitch the beetle pops out to show the bug.</p></div></li></Reveal>
