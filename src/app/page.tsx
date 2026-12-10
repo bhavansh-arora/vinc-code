@@ -19,6 +19,7 @@ import CountUp from '@/components/landing/CountUp';
 import LessonDemo from '@/components/landing/LessonDemo';
 import Deco3D from '@/components/landing/Deco3D';
 import { TrailerButton } from '@/components/play/Cutscene';
+import SiteFooter from '@/components/SiteFooter';
 
 export const metadata: Metadata = { title: 'VINC Code · Learn to code with Vinc the robot' };
 
@@ -276,10 +277,7 @@ export default async function Home() {
         </section>
       </main>
 
-      <footer className="lp-footer">
-        <span>© VINC DEEPTECH PVT. LTD. · VINC Lab, Bengaluru</span>
-        <span><Link href="/contact">Contact us</Link> · <a href="https://vinc-lab.com" target="_blank" rel="noopener">vinc-lab.com</a></span>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

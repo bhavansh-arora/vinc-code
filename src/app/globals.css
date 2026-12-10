@@ -1504,3 +1504,23 @@ html { scroll-behavior: smooth; }
 .hd-win.show { opacity: 1; transform: translateX(-50%) scale(1); }
 @media (max-width: 1000px) { .lp-how { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 620px) { .hd-body { grid-template-columns: 1fr; } .hd-stage { min-height: 260px; order: -1; } .hd-tab b { font-size: .8rem; } .hd-tab span { display: none; } }
+
+/* ---------- site footer (as on vinc-lab.com; the same in light and dark mode) ---------- */
+.sf { background: #2B1A10; color: #F7F0E3; font-family: var(--body); margin-top: 24px; position: relative; z-index: 1; }
+.sf-in { max-width: 1116px; margin: 0 auto; padding: 56px max(16px, env(safe-area-inset-right, 0px)) 36px max(16px, env(safe-area-inset-left, 0px)); }
+.sf-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.sf-tag { font-family: var(--display); font-style: italic; font-weight: 500; font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.25; max-width: 460px; color: #F7F0E3; }
+.sf-cta { background: #D98A1C; color: #2B1A10 !important; text-decoration: none; font-weight: 700; padding: 14px 24px; border-radius: 999px; white-space: nowrap; transition: transform .2s, background .2s; }
+.sf-cta:hover { background: #E59A30; transform: translateY(-2px); }
+.sf-stripe { display: grid; grid-template-columns: repeat(4, 1fr); height: 9px; border-radius: 999px; overflow: hidden; margin: 28px 0 34px; }
+.sf-stripe span:nth-child(1) { background: #D98A1C; } .sf-stripe span:nth-child(2) { background: #C2502A; } .sf-stripe span:nth-child(3) { background: #1F6F66; } .sf-stripe span:nth-child(4) { background: #8C3557; }
+.sf-cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px 40px; padding-bottom: 30px; border-bottom: 1px solid rgba(247, 240, 227, .22); }
+.sf-label { font-family: var(--mono); font-size: .78rem; font-weight: 400; letter-spacing: .14em; text-transform: uppercase; color: #CDBFA9; margin: 0 0 12px; }
+.sf address { font-style: normal; font-size: .95rem; line-height: 1.6; color: #E9DFCE; }
+.sf address b { color: #F7F0E3; }
+.sf-mail { color: #F7F0E3 !important; font-size: 1.05rem; }
+.sf-links { display: flex; flex-wrap: wrap; gap: 8px 22px; padding-top: 22px; }
+.sf-links a { color: #E9DFCE !important; text-decoration: none; font-size: .95rem; }
+.sf-links a:hover { color: #FFFFFF !important; text-decoration: underline; }
+.sf-copy { font-size: .82rem; color: #B9AB94; margin-top: 14px; }
+@media (max-width: 720px) { .sf-cols { grid-template-columns: 1fr; } .sf-in { padding-top: 40px; } .sf address br { display: none; } .sf address b::after { content: " "; display: block; } }

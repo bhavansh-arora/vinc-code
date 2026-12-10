@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import VincArt from '@/components/VincArt';
 import ContactForm from '@/components/ContactForm';
+import SiteFooter from '@/components/SiteFooter';
 
 export const metadata: Metadata = { title: 'Contact VINC Lab' };
 
@@ -31,6 +32,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
         </section>
         <section className="au-card ct-card"><div className="au-body"><ContactForm topic={topic} /></div></section>
       </main>
+      <SiteFooter />
     </div>
   );
 }
