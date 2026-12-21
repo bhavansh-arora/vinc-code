@@ -84,8 +84,8 @@ when a student logs in, those levels are re-checked and saved to their account. 
 - **Story cutscenes** (`src/data/stories.ts`, `Cutscene.tsx`): an animated prologue trailer (also on the landing page) and a
   short intro for each of the 12 worlds, shown the first time a world is opened. Characters walk in, hop, sneak and dance;
   captions are typed out and read aloud; ▶/❚❚, ⏭ and Skip controls. 🎬 replays them.
-- **Music** (`music.ts`): an original tune for every world, composed live with Web Audio (no audio files), quieter while
-  the narrator speaks; 🎵 switches it off. **Sound effects** and **narration** have their own switches.
+- **Music** (`music.ts`): a recorded soundtrack for every world (see Soundtrack below; the Web Audio tune is the
+  fallback), quieter while the narrator speaks; 🎵 switches it off. **Sound effects** and **narration** have their own switches.
 - **Moving worlds** (`Ambient.tsx`): birds, gulls, butterflies, petals, bubbles, fireflies, vines, gears, steam, kites,
   bunting, a circling hawk, tumbleweeds, shooting stars. **Reactions**: the world's buddy pops up with funny lines when Vinc
   sets off, grabs a spark, bumps, wins or waits; Vinc hops for sparks and sees dizzy stars after a bump.
@@ -96,20 +96,39 @@ when a student logs in, those levels are re-checked and saved to their account. 
 
 ### Recorded voices
 
-Narration uses natural neural voices, recorded ahead of time into `public/voice/` (about 470 short MP3 clips), with a
-different voice for each character (`src/lib/voice.ts`): the narrator and Pip (Heart), Vinc (Puck), Glitch (Fenrir),
-Loopa (Emma), Hoot (George), Pocket (Bella), Chef Tadka (Lewis) and Nova (Nicole). Lines that change at run time (for
-example Python error messages) use the most natural voice the device has.
+Narration is recorded ahead of time with **ElevenLabs** voices with Indian English accents, one voice per character
+(`src/lib/voice.ts`), into `public/voice/` (466 short MP3 clips). Lines that change at run time (for example Python
+error messages) use the device's best voice, Indian English first.
 
-The voices come from **Kokoro-82M** (Apache-2.0), run offline. After changing any lesson, level or story text:
+| Character | ElevenLabs voice | Read |
+|---|---|---|
+| Narrator | Rida M | warmly (win cheers: excited) |
+| Vinc | Monu N | cheerful |
+| Glitch | Rhea | mischievously |
+| Pip | Asha | excited |
+| Loopa | Vidhita | gently |
+| Hoot | Vedant | wise |
+| Pocket | Pavan M | energetic |
+| Chef Tadka | Devrath | jolly |
+| Nova | Alina | confident |
+
+After changing any lesson, level or story text, record the new lines (each recording uses ElevenLabs credits, about one
+credit for every two characters; unchanged lines are never recorded again):
 
 ```bash
-pip install kokoro-onnx soundfile          # once; ffmpeg must be installed
-# once: download model.onnx and the voices/*.bin files from huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX,
-# then pack the voices:  python3 -c "import numpy as n,glob,os; n.savez('voices.npz', **{os.path.basename(f)[:-4]: n.fromfile(f,'float32').reshape(-1,1,256) for f in glob.glob('voices/*.bin')})"
-KOKORO_DIR=/path/to/kokoro npm run voice   # records only new or changed lines
-npm run check:voice                        # every line has a recording
+ELEVENLABS_API_KEY=... npm run voice   # ffmpeg must be installed; records only new or changed lines
+npm run check:voice                    # every line has a recording
 ```
+
+To change a character's voice, change its id in `VOICES` and run `npm run voice` again: every line of that character
+gets a new key and is recorded again.
+
+### Soundtrack
+
+Each world has its own looping soundtrack, made with ElevenLabs Music (instrumental, Indian instruments with a
+game-adventure feel): `public/music/<theme>.mp3`. The game crossfades each track into itself so it loops without a gap,
+lowers it while someone is speaking, and falls back to the Web Audio tune in `music.ts` if a file cannot be loaded.
+After replacing a track, raise `MUSIC_VERSION` in `music.ts` so browsers fetch the new file.
 
 ## Logging in and signing up
 

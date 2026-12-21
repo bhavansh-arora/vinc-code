@@ -74,7 +74,7 @@ function voiceScore(v: SpeechSynthesisVoice) {
   if (/online/i.test(n)) s += 25;
   if (/samantha|ava|allison|serena|daniel|karen|moira|tessa|zoe|evan|nathan|libby|sonia|neerja|prabhat|aria|jenny|guy/i.test(n)) s += 30;
   if (/espeak|robot|zira|david|mark|hazel|fred|albert|bad news|bells|boing|bubbles|cellos|whisper|zarvox|trinoids|junior|ralph|kathy|princess/i.test(n)) s -= 80;
-  if (/en-IN/i.test(v.lang)) s += 12; else if (/en-GB|en-US/i.test(v.lang)) s += 8;
+  if (/en-IN/i.test(v.lang)) s += 40; else if (/en-GB|en-US/i.test(v.lang)) s += 8;
   if (v.localService === false) s += 5;
   return s;
 }

@@ -1,5 +1,5 @@
 /**
- * Lists every fixed line the game reads aloud, with who says it, for scripts/voice-render.py.
+ * Lists every fixed line the game reads aloud, with who says it, for scripts/voice-render.mjs.
  * Run with `npm run voice` (see README: Recorded voices).
  */
 const { CHAPTERS, playLevel } = await import('../src/data/play');
@@ -7,11 +7,24 @@ const { PROLOGUE, CHAPTER_STORIES } = await import('../src/data/stories');
 const { VOICES, voiceKey, speechText, WIN_CHEERS, winLine } = await import('../src/lib/voice');
 type Speaker = keyof typeof VOICES;
 
-const lines = new Map<string, { key: string; text: string; voice: string; lang: string; speed: number; who: string }>();
-const add = (text: string | undefined, who: Speaker) => {
+/** Read-aloud form for the voice model: camelCase split, symbols and code operators said as words. */
+const OPS: [string, string][] = [[' >= ', ' is at least '], [' <= ', ' is at most '], [' > ', ' is more than '], [' < ', ' is less than '],
+  [' // ', ' floor divided by '], [' * ', ' times '], [' + ', ' plus '], [' - ', ' minus '], [' == ', ' equals '], [' / ', ' divided by '],
+  [' → ', ' then '], [' = ', ' equals ']];
+function spoken(t: string) {
+  t = t.replace(/\b([a-z]+)([A-Z][a-z]+)\b/g, '$1 $2').replace(/₹(\d+)/g, '$1 rupees').replaceAll('₹', 'rupees')
+    .replaceAll('many * ', 'many stars ').replaceAll('if / elif / else', 'if, elif and else').replaceAll('reverse=True', 'reverse equals True')
+    .replace(/\[:(\d+)\]/g, ', first $1').replace(/\[-1\]/g, ', last item').replace(/\[(\d+)\]/g, ' at position $1');
+  for (const [a, b] of OPS) t = t.replaceAll(a, b);
+  return t.replace(/ %(?=[ .,])/g, ' modulo').replaceAll('★', 'star').replaceAll('✦', 'sparkle').replaceAll('"*"', '"star"')
+    .replaceAll('the *', 'the stars').replaceAll('3x4', '3 by 4');
+}
+
+const lines = new Map<string, { key: string; text: string; say: string; voice: string; tag: string; who: string }>();
+const add = (text: string | undefined, who: Speaker, tag = VOICES[who].tag) => {
   if (!text || !speechText(text)) return;
   const key = voiceKey(text, who), v = VOICES[who];
-  lines.set(key, { key, text: speechText(text), voice: v.voice, lang: v.lang, speed: v.speed, who });
+  lines.set(key, { key, text: speechText(text), say: spoken(speechText(text)), voice: v.voice, tag, who });
 };
 
 for (const ch of CHAPTERS) for (const id of ch.levels) {
@@ -28,7 +41,7 @@ for (const ch of CHAPTERS) for (const id of ch.levels) {
   }
 }
 for (const s of [PROLOGUE, ...Object.values(CHAPTER_STORIES)]) for (const sc of s.scenes) add(sc.caption, (sc.speaker ?? 'narrator') as Speaker);
-for (const c of WIN_CHEERS) for (const n of [1, 2, 3]) add(winLine(c, n), 'narrator');
+for (const c of WIN_CHEERS) for (const n of [1, 2, 3]) add(winLine(c, n), 'narrator', '[excited]');
 // Common results Glitch reads out in the Junior game.
 ['Vinc bumped into a crate!', 'Vinc bumped into the edge of the board!', 'Vinc jumped right off the board!', 'Vinc landed on a crate!', 'Not yet. Try again!', 'Not yet!',
   'Use a repeat block.', 'Use a jump() block.', 'Add some blocks first!', 'Vinc got tired after 400 moves.', 'Not quite. The program should print:'].forEach(t => add(t, 'glitch'));

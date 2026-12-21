@@ -1,7 +1,9 @@
 'use client';
 /**
- * Background music for the game, composed live with Web Audio (no music files).
- * Each world has its own little tune: a mode, a chord loop, a melody grown from a seed, bass, chords and drums.
+ * Background music for the game. Each world has its own soundtrack, made with ElevenLabs Music and stored in
+ * public/music/<theme>.mp3; it loops seamlessly (each pass crossfades into the next) and is fetched only when needed.
+ * If a soundtrack cannot be loaded, a little tune is composed live with Web Audio instead (a mode, a chord loop,
+ * a melody grown from a seed, bass, chords and drums).
  * Music starts only after the player has tapped something (browsers require it) and can be switched off (🎵).
  */
 import { useEffect } from 'react';
@@ -115,13 +117,79 @@ function tick() {
   }
 }
 
-/** Play a world's tune (or keep playing it). Safe to call often; does nothing if music is off. */
+/* ---------- recorded soundtracks (public/music) ---------- */
+/** Worlds that have a recorded soundtrack. Bump MUSIC_VERSION when a file is replaced (the files are cached for a year). */
+export const TRACKS = new Set(['meadow', 'orchard', 'hills', 'river', 'beach', 'lagoon', 'jungle', 'factory', 'canyon', 'bazaar', 'kitchen', 'space', 'story']);
+export const MUSIC_VERSION = 1;
+const trackUrl = (theme: string) => `/music/${theme}.mp3?v=${MUSIC_VERSION}`;
+const FILE_VOL = 0.4, XFADE = 3;
+const raw = new Map<string, Promise<ArrayBuffer | null>>(), decoded = new Map<string, Promise<AudioBuffer | null>>();
+let bus: GainNode | null = null, fileTheme: string | null = null, fileRun = 0, loopTimer: ReturnType<typeof setTimeout> | null = null;
+let live: { src: AudioBufferSourceNode; g: GainNode }[] = [];
+
+/** Starts downloading a world's soundtrack (no sound, so it may run before the first tap). */
+export function preloadMusic(theme: string) {
+  if (typeof window === 'undefined' || !TRACKS.has(theme) || !settings.music || raw.has(theme)) return;
+  raw.set(theme, fetch(trackUrl(theme)).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null));
+}
+function track(theme: string) {
+  if (!decoded.has(theme)) {
+    preloadMusic(theme);
+    decoded.set(theme, (raw.get(theme) ?? Promise.resolve(null)).then(b => (b ? ctx!.decodeAudioData(b) : null)).catch(() => null)
+      .then(buf => { if (!buf) { decoded.delete(theme); raw.delete(theme); } return buf; }));
+  }
+  return decoded.get(theme)!;
+}
+function stopFile(fade = 0.8) {
+  fileRun++; fileTheme = null;
+  if (loopTimer) { clearTimeout(loopTimer); loopTimer = null; }
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  for (const v of live) {
+    v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.g.gain.value, t); v.g.gain.linearRampToValueAtTime(0.0001, t + fade);
+    try { v.src.stop(t + fade + 0.05); } catch { /* already stopped */ }
+  }
+  live = [];
+}
+/** Plays the buffer from `at`, and schedules the next pass to start XFADE seconds before this one ends. */
+function pass(buf: AudioBuffer, run: number, at: number, fadeIn: number) {
+  const a = ctx!, src = a.createBufferSource(), g = a.createGain(), end = at + buf.duration, xf = Math.min(XFADE, buf.duration / 4);
+  src.buffer = buf;
+  g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(1, at + fadeIn);
+  g.gain.setValueAtTime(1, end - xf); g.gain.linearRampToValueAtTime(0.0001, end);
+  src.connect(g).connect(bus!); src.start(at); src.stop(end + 0.05);
+  const v = { src, g }; live.push(v);
+  src.onended = () => { live = live.filter(x => x !== v); };
+  loopTimer = setTimeout(() => { if (fileRun === run) pass(buf, run, end - xf, xf); }, Math.max(0, (end - xf - a.currentTime - 1.5) * 1000));
+}
+function playFile(theme: string) {
+  const a = ctx!;
+  if (!bus) { bus = a.createGain(); bus.gain.value = FILE_VOL; bus.connect(a.destination); }
+  stopFile(); const run = fileRun; fileTheme = theme;
+  track(theme).then(buf => {
+    if (run !== fileRun) return;
+    if (!buf) { fileTheme = null; playSynth(theme); return; }
+    pass(buf, run, a.currentTime + 0.05, 1.5);
+  });
+}
+
+/** Play a world's music (or keep playing it). Safe to call often; does nothing if music is off. */
 export function playMusic(theme: string) {
   if (stopTimer) { clearTimeout(stopTimer); stopTimer = null; }
   wanted = SONGS[theme] ? theme : 'story';
   if (!settings.music) return;
   const a = audio(); if (!a || !master) return;
   if (a.state === 'suspended') a.resume().catch(() => {});
+  if (TRACKS.has(wanted)) {
+    if (fileTheme === wanted) return;
+    stopSynth(0.4); playFile(wanted);
+    return;
+  }
+  stopFile(); playSynth(wanted);
+}
+function playSynth(theme: string) {
+  const a = ctx; if (!a || !master || !settings.music) return;
+  wanted = theme;
   if (current === wanted && timer) return;
   const start = () => {
     current = wanted; melody = compose(SONGS[current!]); step = 0; next = a.currentTime + 0.1;
@@ -131,17 +199,21 @@ export function playMusic(theme: string) {
   };
   if (current && timer) { master.gain.linearRampToValueAtTime(0.0001, a.currentTime + 0.4); setTimeout(start, 450); } else start();
 }
-export function stopMusic(fade = 0.6) {
-  if (!ctx || !master) return;
+export function stopMusic(fade = 0.6) { stopFile(fade + 0.2); stopSynth(fade); }
+function stopSynth(fade = 0.6) {
+  if (!ctx || !master || !timer) return;
   master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
   master.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + fade);
   setTimeout(() => { if (timer) clearInterval(timer); timer = null; current = null; }, fade * 1000 + 50);
 }
 /** Quieter while someone is talking or a big moment plays. */
 export function duck(on: boolean) {
-  if (!ctx || !master || !current) return;
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  if (bus) { bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(bus.gain.value, t); bus.gain.linearRampToValueAtTime(FILE_VOL * (on ? 0.3 : 1), t + 0.3); }
+  if (!master || !current) return;
   const v = SONGS[current].vol * (on ? 0.35 : 1);
-  master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(master.gain.value, ctx.currentTime); master.gain.linearRampToValueAtTime(v, ctx.currentTime + 0.3);
+  master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(v, t + 0.3);
 }
 if (typeof window !== 'undefined') window.addEventListener('vinc-speak', e => duck(!!(e as CustomEvent).detail));
 export function setMusicOn(on: boolean) { settings.music = on; if (on && wanted) playMusic(wanted); else stopMusic(); }
@@ -153,6 +225,7 @@ export function useMusic(theme: string) {
   // eslint-disable-next-line react-hooks/rules-of-hooks
   useEffect(() => {
     if (stopTimer) { clearTimeout(stopTimer); stopTimer = null; }
+    preloadMusic(theme);
     const go = () => playMusic(theme);
     if (ctx && ctx.state === 'running') go();
     window.addEventListener('pointerdown', go, { once: true });

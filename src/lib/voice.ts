@@ -1,24 +1,27 @@
 /**
- * Natural recorded voices. Fixed lines (stories, level intros, tasks, hints, common results) are pre-recorded with a
- * neural voice model (Kokoro, Apache-2.0) by `npm run voice`, one voice per character, into public/voice/<key>.mp3.
- * The browser looks a line up by its key; lines that were not recorded fall back to the device's best voice.
+ * Natural recorded voices. Fixed lines (stories, level intros, tasks, hints, common results) are pre-recorded with
+ * ElevenLabs voices with Indian English accents, one voice per character, into public/voice/<key>.mp3
+ * (`npm run voice`, see README: Recorded voices). The browser looks a line up by its key; lines that were not
+ * recorded fall back to the device's best voice (Indian English first).
  * Shared by the browser (src/components/play/fx.ts) and the recording script (scripts/voice-lines.mts).
  */
 import type { CharId } from './crew';
 
 export type Speaker = CharId | 'narrator';
-/** Kokoro voice and speed for each speaker. */
-export const VOICES: Record<Speaker, { voice: string; lang: 'en-us' | 'en-gb'; speed: number }> = {
-  narrator: { voice: 'af_heart', lang: 'en-us', speed: 0.95 },
-  vinc: { voice: 'am_puck', lang: 'en-us', speed: 1.0 },
-  glitch: { voice: 'am_fenrir', lang: 'en-us', speed: 1.08 },
-  pip: { voice: 'af_heart', lang: 'en-us', speed: 1.0 },
-  loopa: { voice: 'bf_emma', lang: 'en-gb', speed: 0.95 },
-  hoot: { voice: 'bm_george', lang: 'en-gb', speed: 0.95 },
-  pocket: { voice: 'af_bella', lang: 'en-us', speed: 1.0 },
-  tadka: { voice: 'bm_lewis', lang: 'en-gb', speed: 0.95 },
-  nova: { voice: 'af_nicole', lang: 'en-us', speed: 0.95 }
+/** ElevenLabs voice (id and name) for each speaker, and the delivery tag the line is read with. */
+export const VOICES: Record<Speaker, { voice: string; name: string; tag: string }> = {
+  narrator: { voice: 'cyIsGcCxPto3FLvoNGJK', name: 'Rida M', tag: '[warmly]' },
+  vinc: { voice: 'zlvqxeu0WzePzGSt6rzn', name: 'Monu N', tag: '[cheerful]' },
+  glitch: { voice: 'txr788pXFXPLmGDWSPwy', name: 'Rhea', tag: '[mischievously]' },
+  pip: { voice: 'UIwHxnSIIlakEN6rHQYk', name: 'Asha', tag: '[excited]' },
+  loopa: { voice: 'XwBDVMuG0b0ApxhJ66q3', name: 'Vidhita', tag: '[gently]' },
+  hoot: { voice: '2Pn556wLX4SxlaY4Bp5S', name: 'Vedant', tag: '[wise]' },
+  pocket: { voice: 'kXIxaE4wSu3W6QaHHDBV', name: 'Pavan M', tag: '[energetic]' },
+  tadka: { voice: 'E0MUTOIAkEIraSJfpOPI', name: 'Devrath', tag: '[jolly]' },
+  nova: { voice: 'MADHJavmdoPvOF2eVym1', name: 'Alina', tag: '[confident]' }
 };
+/** The text-to-speech model the clips are recorded with. */
+export const VOICE_MODEL = 'eleven_v4';
 
 /** What is actually said: code marks removed, so `turn_left()` is read as "turn left". */
 export function speechText(t: string) {

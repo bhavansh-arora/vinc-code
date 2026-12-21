@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit",
     "predev": "node scripts/build-game.mjs",
     "check:lessons": "node --conditions=react-server --import tsx scripts/check-lessons.mts",
-    "voice": "node --conditions=react-server --import tsx scripts/voice-lines.mts > .voice-lines.json && python3 scripts/voice-render.py .voice-lines.json",
+    "voice": "node --conditions=react-server --import tsx scripts/voice-lines.mts > .voice-lines.json && node scripts/voice-render.mjs .voice-lines.json",
     "check:voice": "node --conditions=react-server --import tsx scripts/voice-lines.mts --check"
   },
   "engines": {
