@@ -1,6 +1,6 @@
 'use server';
 import { redirect } from 'next/navigation';
-import { getCurrentUser } from '@/lib/auth';
+import { getCurrentUser, demoBlock } from '@/lib/auth';
 import { q } from '@/lib/db';
 import { hashPassword, verifyPassword } from '@/lib/passwords';
 import { ROLE_HOME } from '@/lib/types';
@@ -8,6 +8,7 @@ import { ROLE_HOME } from '@/lib/types';
 export type PwState = { error?: string; ok?: boolean };
 
 export async function changePasswordAction(_prev: PwState, form: FormData): Promise<PwState> {
+  const ro = await demoBlock(); if (ro) return ro;
   const user = await getCurrentUser();
   if (!user) redirect('/login');
   const current = String(form.get('current') ?? '');

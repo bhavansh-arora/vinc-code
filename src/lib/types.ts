@@ -1,4 +1,4 @@
-export type Role = 'admin' | 'school' | 'teacher' | 'student' | 'parent';
+export type Role = 'admin' | 'school' | 'teacher' | 'student' | 'parent' | 'sales';
 
 export interface User {
   id: number;
@@ -8,6 +8,10 @@ export interface User {
   schoolId: number | null;
   sectionId: number | null;
   mustChangePassword: boolean;
+  /** Shared sales demo: the user is seeing the portal as a demo profile and can change nothing. */
+  readOnly?: boolean;
+  /** Set only for the sales demo login: which demo profile it is viewing as (null on the demo home). */
+  demo?: { as: string | null };
 }
 
 export const ROLE_HOME: Record<Role, string> = {
@@ -15,7 +19,8 @@ export const ROLE_HOME: Record<Role, string> = {
   school: '/school',
   teacher: '/teacher',
   student: '/student',
-  parent: '/parent'
+  parent: '/parent',
+  sales: '/demo'
 };
 
 export const ROLE_LABEL: Record<Role, string> = {
@@ -23,5 +28,6 @@ export const ROLE_LABEL: Record<Role, string> = {
   school: 'School admin',
   teacher: 'Teacher',
   student: 'Student',
-  parent: 'Parent'
+  parent: 'Parent',
+  sales: 'Sales demo'
 };

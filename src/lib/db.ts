@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { hashPassword } from './passwords';
 import { familyCode, joinCode } from './codes';
+import { ensureDemoSchool } from './demo-seed';
+import { DEMO_USERNAME } from './demo';
 
 // node:sqlite is built into Node 22.13+. Loading it through getBuiltinModule keeps the bundler away from it.
 const { DatabaseSync } = process.getBuiltinModule('node:sqlite') as typeof import('node:sqlite');
@@ -120,7 +122,10 @@ function open(): DB {
   migrate(db);
   migrateV3(db);
   migrateV4(db);
+  migrateV5(db);
   bootstrapAdmin(db);
+  bootstrapSales(db);
+  try { ensureDemoSchool(db); } catch (e) { console.error('Could not build the VINC Demo School:', e); }
   return db;
 }
 
@@ -225,6 +230,66 @@ function migrateV3(db: DB) {
     db.exec('ROLLBACK');
     throw e;
   }
+}
+
+/**
+ * v5: the shared sales demo. Adds the 'sales' role (a read-only login that views the demo school)
+ * and marks the demo school, so sign-up codes and family codes never reach it.
+ */
+function migrateV5(db: DB) {
+  const version = (db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version;
+  if (version >= 5) return;
+  db.exec('PRAGMA foreign_keys = OFF');
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const sql = (db.prepare(`SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'users'`).get() as { sql: string }).sql;
+    if (!sql.includes("'sales'")) {
+      const next = sql.replace(/CHECK\s*\(\s*role\s+IN\s*\(([^)]*)\)\s*\)/i, (_m, list: string) => `CHECK (role IN (${list}, 'sales'))`);
+      if (next === sql) throw new Error('Could not find the role check on the users table.');
+      db.exec(next.replace(/CREATE TABLE\s+("?users"?)/i, 'CREATE TABLE users_v5'));
+      db.exec('INSERT INTO users_v5 SELECT * FROM users');
+      db.exec('DROP TABLE users');
+      db.exec('ALTER TABLE users_v5 RENAME TO users');
+      db.exec('CREATE INDEX IF NOT EXISTS idx_users_school ON users(school_id)');
+      db.exec('CREATE INDEX IF NOT EXISTS idx_users_section ON users(section_id)');
+      db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_family ON users(family_code)');
+    }
+    const cols = (db.prepare('PRAGMA table_info(schools)').all() as { name: string }[]).map(c => c.name);
+    if (!cols.includes('demo')) db.exec('ALTER TABLE schools ADD COLUMN demo INTEGER NOT NULL DEFAULT 0');
+    const broken = db.prepare('PRAGMA foreign_key_check').all();
+    if (broken.length) throw new Error('Migration found broken references: ' + JSON.stringify(broken.slice(0, 3)));
+    db.exec('PRAGMA user_version = 5');
+    db.exec('COMMIT');
+  } catch (e) {
+    db.exec('ROLLBACK');
+    throw e;
+  } finally {
+    db.exec('PRAGMA foreign_keys = ON');
+  }
+}
+
+/**
+ * The shared sales demo login: "sales" / "Sales@Vinc" (SALES_PASSWORD overrides it, SALES_DEMO=off removes it).
+ * It is read-only and never asked to change its password, because many people use it.
+ */
+function bootstrapSales(db: DB) {
+  if (process.env.SALES_DEMO === 'off') {
+    db.prepare(`DELETE FROM users WHERE username = ? AND role = 'sales'`).run(DEMO_USERNAME);
+    return;
+  }
+  const row = db.prepare('SELECT role FROM users WHERE username = ?').get(DEMO_USERNAME) as { role: string } | undefined;
+  if (row) {
+    if (row.role !== 'sales') console.warn(`The username "${DEMO_USERNAME}" belongs to a ${row.role}, so the sales demo login was not created.`);
+    else db.prepare(`UPDATE users SET must_change_password = 0, active = 1 WHERE username = ?`).run(DEMO_USERNAME);
+    return;
+  }
+  db.prepare(`INSERT INTO users (role, name, username, password_hash, must_change_password, created_at) VALUES ('sales', 'Sales demo', ?, ?, 0, ?)`)
+    .run(DEMO_USERNAME, hashPassword(process.env.SALES_PASSWORD || 'Sales@Vinc'), new Date().toISOString());
+}
+
+/** Rebuild the demo school if it is out of date (called when the sales demo is used). */
+export function refreshDemoSchool(force = false) {
+  try { return ensureDemoSchool(getDb(), force); } catch (e) { console.error('Could not refresh the VINC Demo School:', e); return 'off'; }
 }
 
 /** On a fresh server, create the first VINC admin from ADMIN_USERNAME / ADMIN_PASSWORD. Does nothing once an admin exists. */

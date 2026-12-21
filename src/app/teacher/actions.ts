@@ -1,7 +1,7 @@
 'use server';
 /* Class (section) actions. Used by teachers for their own sections and by school admins for any section in their school. */
 import { revalidatePath } from 'next/cache';
-import { requireRole } from '@/lib/auth';
+import { requireRole, demoBlock } from '@/lib/auth';
 import { q, now, tx } from '@/lib/db';
 import { kidPassword } from '@/lib/passwords';
 import { canManageSection, getSection } from '@/lib/data';
@@ -17,6 +17,7 @@ async function manageable(sectionId: number) {
 function refresh() { revalidatePath('/teacher', 'layout'); revalidatePath('/school', 'layout'); }
 
 export async function addStudentsAction(_p: ActionState, form: FormData): Promise<ActionState> {
+  const ro = await demoBlock(); if (ro) return ro;
   const { section } = await manageable(intParam(form.get('sectionId')));
   if (!section) return { error: 'You cannot add students to this class.' };
   const names = String(form.get('names') ?? '').split(/\r?\n|,/).map(cleanName).filter(Boolean);
@@ -33,6 +34,7 @@ export async function addStudentsAction(_p: ActionState, form: FormData): Promis
 }
 
 export async function resetStudentAction(_p: ActionState, form: FormData): Promise<ActionState> {
+  const ro = await demoBlock(); if (ro) return ro;
   const studentId = intParam(form.get('studentId'));
   const st = q.get<{ id: number; name: string; username: string; section_id: number | null }>(`SELECT id, name, username, section_id FROM users WHERE id = ? AND role = 'student'`, studentId);
   if (!st || !st.section_id) return { error: 'Choose a student.' };
@@ -44,6 +46,7 @@ export async function resetStudentAction(_p: ActionState, form: FormData): Promi
 }
 
 export async function removeStudentAction(_p: ActionState, form: FormData): Promise<ActionState> {
+  const ro = await demoBlock(); if (ro) return ro;
   const studentId = intParam(form.get('studentId'));
   const st = q.get<{ id: number; name: string; section_id: number | null }>(`SELECT id, name, section_id FROM users WHERE id = ? AND role = 'student'`, studentId);
   if (!st || !st.section_id) return { error: 'Choose a student.' };
@@ -57,6 +60,7 @@ export async function removeStudentAction(_p: ActionState, form: FormData): Prom
 }
 
 export async function assignAction(_p: ActionState, form: FormData): Promise<ActionState> {
+  const ro = await demoBlock(); if (ro) return ro;
   const { user, section } = await manageable(intParam(form.get('sectionId')));
   if (!section) return { error: 'You cannot assign work to this class.' };
   const a = assessmentById(String(form.get('assessmentId') ?? ''));
@@ -70,6 +74,7 @@ export async function assignAction(_p: ActionState, form: FormData): Promise<Act
 }
 
 export async function unassignAction(_p: ActionState, form: FormData): Promise<ActionState> {
+  const ro = await demoBlock(); if (ro) return ro;
   const id = intParam(form.get('assignmentId'));
   const g = q.get<{ id: number; section_id: number }>(`SELECT id, section_id FROM assignments WHERE id = ?`, id);
   if (!g) return { error: 'Assessment not found.' };
@@ -83,6 +88,7 @@ export async function unassignAction(_p: ActionState, form: FormData): Promise<A
 }
 
 export async function allowRetakeAction(_p: ActionState, form: FormData): Promise<ActionState> {
+  const ro = await demoBlock(); if (ro) return ro;
   const attemptId = intParam(form.get('attemptId'));
   const at = q.get<{ id: number; section_id: number; name: string }>(`
     SELECT a.id, g.section_id, u.name FROM attempts a JOIN assignments g ON g.id = a.assignment_id JOIN users u ON u.id = a.student_id WHERE a.id = ?`, attemptId);

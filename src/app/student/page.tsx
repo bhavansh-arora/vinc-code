@@ -10,6 +10,8 @@ import { crewFor } from '@/lib/crew';
 import { rankOf, totalXp } from '@/lib/xp';
 import { ADVENTURE } from '@/data/adventure';
 import { q } from '@/lib/db';
+import { certProgressOf } from '@/lib/certificates';
+import CertificateProgress from '@/components/CertificateProgress';
 
 export const metadata: Metadata = { title: 'My dashboard' };
 
@@ -28,6 +30,7 @@ export default async function StudentHome() {
   const xp = totalXp([...lp.values()].map(r => [r.lesson_id, r.stars] as [string, number])), rank = rankOf(xp);
   const lessonStars = myLessons.reduce((t, l) => t + (lp.get(l.id)?.stars ?? 0), 0);
   const junior = h.grade <= 4, lessonHref = (id: string) => `/play/${id}`;
+  const certs = certProgressOf(user.id);
   const advDone = ADVENTURE.filter(l => lp.get(l.id)?.passed_at).length, nextAdv = ADVENTURE.find(l => !lp.get(l.id)?.passed_at);
   return (
     <div className="stack">
@@ -52,6 +55,12 @@ export default async function StudentHome() {
             <div className="xp-next"><Bar value={rank.progress * 100} /><span className="small muted">{rank.next ? `${rank.next.xp - xp} XP to ${rank.next.name}` : 'Top rank!'}</span></div>
             <div className="crew-row" aria-label="Your crew">{crewFor(h.grade).map(c => <CrewArt key={c.id} id={c.id} className="crew-chip" label={c.name} />)}</div>
           </div>
+        </section>
+      )}
+      {certs.length > 0 && (
+        <section className="card stack" style={{ gap: 12 }}>
+          <div className="card-head"><h2>My certificates</h2><span className="small muted">Finish your class to earn one</span></div>
+          <CertificateProgress list={certs} grade={h.grade} />
         </section>
       )}
       {!junior && (

@@ -6,6 +6,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { q, now } from './db';
 import { verifyPassword } from './passwords';
 import { ROLE_HOME, type Role, type User } from './types';
+import { DEMO_COOKIE, READ_ONLY_MESSAGE, demoProfile } from './demo';
 
 const COOKIE = 'vinc_session';
 const STAFF_DAYS = 7;
@@ -67,18 +68,33 @@ export async function signOut(): Promise<void> {
   const token = jar.get(COOKIE)?.value;
   if (token) q.run(`DELETE FROM sessions WHERE token_hash = ?`, sha256(token));
   jar.delete(COOKIE);
+  jar.delete(DEMO_COOKIE);
 }
 
-/** The signed-in user for this request, or null. Cached per request. */
+/**
+ * The signed-in user for this request, or null. Cached per request.
+ * The shared sales login can look at the portal as a demo profile (school, teacher, student, parent):
+ * then this returns that demo person, marked read-only, so every page works exactly as it does for them.
+ */
 export const getCurrentUser = cache(async (): Promise<User | null> => {
-  const token = (await cookies()).get(COOKIE)?.value;
+  const jar = await cookies();
+  const token = jar.get(COOKIE)?.value;
   if (!token) return null;
   const row = q.get<UserRow>(
     `${USER_SELECT} JOIN sessions se ON se.user_id = u.id WHERE se.token_hash = ? AND se.expires_at > ? AND u.active = 1 AND (s.active IS NULL OR s.active = 1)`,
     sha256(token), now()
   );
-  return row ? toUser(row) : null;
+  if (!row) return null;
+  if (row.role !== 'sales') return toUser(row);
+  const profile = demoProfile(jar.get(DEMO_COOKIE)?.value);
+  const target = profile && q.get<UserRow>(
+    `${USER_SELECT} WHERE u.username = ? AND u.active = 1 AND s.demo > 0 AND s.active = 1`, profile.username);
+  if (target) return { ...toUser(target), mustChangePassword: false, readOnly: true, demo: { as: profile.key } };
+  return { ...toUser(row), mustChangePassword: false, readOnly: true, demo: { as: null } };
 });
+
+/** True for the shared sales demo, which may look at everything and change nothing. */
+export const isReadOnly = (u: User | null | undefined) => !!u && (u.readOnly === true || u.role === 'sales');
 
 /** Use at the top of every protected page, layout and server action. */
 export async function requireRole(...roles: Role[]): Promise<User> {
@@ -91,4 +107,12 @@ export async function requireRole(...roles: Role[]): Promise<User> {
 
 export function revokeSessions(userId: number) {
   q.run(`DELETE FROM sessions WHERE user_id = ?`, userId);
+}
+
+/**
+ * First line of every server action that changes something: the shared sales demo gets a friendly
+ * "nothing can be changed" message back instead, and nothing runs.
+ */
+export async function demoBlock(): Promise<{ error: string } | null> {
+  return isReadOnly(await getCurrentUser()) ? { error: READ_ONLY_MESSAGE } : null;
 }

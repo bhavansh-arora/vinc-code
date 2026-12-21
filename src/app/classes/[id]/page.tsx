@@ -10,6 +10,7 @@ import { lessonsForGrade } from '@/data/lessons';
 import { ASSESSMENTS } from '@/data/assessments';
 import { addStudentsAction, assignAction, removeStudentAction, resetStudentAction, unassignAction } from '@/app/teacher/actions';
 import { ROLE_HOME } from '@/lib/types';
+import { PASS_PCT, certificatesOf } from '@/lib/certificates';
 
 export default async function ClassPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireRole('admin', 'school', 'teacher');
@@ -25,6 +26,7 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
   const assigned = new Set(assignments.map(a => a.assessment_id));
   const available = ASSESSMENTS.filter(a => a.grade <= section.grade && !assigned.has(a.id)).sort((a, b) => b.grade - a.grade);
   const levelAvg = students.length ? students.reduce((t, s) => t + s.levelsDone / s.levelsTotal, 0) / students.length * 100 : null;
+  const certs = certificatesOf({ sectionIds: [section.id] });
   const back = user.role === 'admin' ? `/admin/schools/${section.school_id}` : ROLE_HOME[user.role];
 
   return (
@@ -61,6 +63,13 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
               ))}</tbody>
             </table></div>
           ) : <Empty>No students yet.{manage ? ' Add them below, then print their login cards.' : ''}</Empty>}
+        </section>
+
+        <section className="card">
+          <div className="card-head"><h2>Certificates</h2><span className="small muted">All Class {section.grade} lessons + {PASS_PCT}% in the End of Class assessment</span></div>
+          {certs.earned.length ? <div className="cert-chips">{certs.earned.map(c => <Link key={c.code} className="cert-chip" href={`/certificates/${c.code}`}>🏅 <b>{c.student.name}</b> <span className="small muted">Class {c.grade} · {c.tier}</span></Link>)}</div>
+            : <Empty>No certificates in this section yet.</Empty>}
+          {certs.close.length > 0 && <p className="small muted" style={{ marginTop: 10 }}>Nearly there: {certs.close.map(p => `${p.student.name} (${p.lessonsDone}/${p.lessonsTotal} lessons${p.bestScore !== null ? `, test ${Math.round(p.bestScore)}%` : ''})`).join(' · ')}</p>}
         </section>
 
         <section className="card">

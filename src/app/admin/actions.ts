@@ -1,11 +1,12 @@
 'use server';
 import { revalidatePath } from 'next/cache';
-import { requireRole } from '@/lib/auth';
+import { requireRole, demoBlock } from '@/lib/auth';
 import { q, now, tx } from '@/lib/db';
 import { tempPassword } from '@/lib/passwords';
 import { cleanName, createUser, intParam, newJoinCodes, setPassword, uniqueUsername, type ActionState } from '@/lib/accounts';
 
 export async function createSchoolAction(_p: ActionState, form: FormData): Promise<ActionState> {
+  const ro = await demoBlock(); if (ro) return ro;
   await requireRole('admin');
   const name = cleanName(String(form.get('name') ?? ''));
   const code = String(form.get('code') ?? '').trim().toUpperCase();
@@ -26,6 +27,7 @@ export async function createSchoolAction(_p: ActionState, form: FormData): Promi
 }
 
 export async function resetSchoolAdminAction(_p: ActionState, form: FormData): Promise<ActionState> {
+  const ro = await demoBlock(); if (ro) return ro;
   await requireRole('admin');
   const u = q.get<{ id: number; name: string; username: string }>(`SELECT id, name, username FROM users WHERE id = ? AND role = 'school'`, intParam(form.get('userId')));
   if (!u) return { error: 'Choose a school admin.' };
@@ -35,6 +37,7 @@ export async function resetSchoolAdminAction(_p: ActionState, form: FormData): P
 }
 
 export async function toggleSchoolAction(_p: ActionState, form: FormData): Promise<ActionState> {
+  const ro = await demoBlock(); if (ro) return ro;
   await requireRole('admin');
   const s = q.get<{ id: number; name: string; active: number }>(`SELECT id, name, active FROM schools WHERE id = ?`, intParam(form.get('schoolId')));
   if (!s) return { error: 'School not found.' };
@@ -45,6 +48,7 @@ export async function toggleSchoolAction(_p: ActionState, form: FormData): Promi
 }
 
 export async function issueSchoolIdAction(_p: ActionState, form: FormData): Promise<ActionState> {
+  const ro = await demoBlock(); if (ro) return ro;
   const admin = await requireRole('admin');
   const note = cleanName(String(form.get('note') ?? '')).slice(0, 60) || null;
   const email = String(form.get('email') ?? '').trim().toLowerCase().slice(0, 80) || null;
@@ -63,6 +67,7 @@ export async function issueSchoolIdAction(_p: ActionState, form: FormData): Prom
 }
 
 export async function resendOnboardingAction(_p: ActionState, form: FormData): Promise<ActionState> {
+  const ro = await demoBlock(); if (ro) return ro;
   await requireRole('admin');
   const code = String(form.get('code') ?? '');
   const newEmail = String(form.get('email') ?? '').trim().toLowerCase().slice(0, 80);
@@ -78,6 +83,7 @@ export async function resendOnboardingAction(_p: ActionState, form: FormData): P
 }
 
 export async function markHandledAction(_p: ActionState, form: FormData): Promise<ActionState> {
+  const ro = await demoBlock(); if (ro) return ro;
   await requireRole('admin');
   const id = intParam(form.get('id'));
   if (!q.run('UPDATE contact_messages SET handled_at = ? WHERE id = ? AND handled_at IS NULL', now(), id).changes) return { error: 'Message not found.' };

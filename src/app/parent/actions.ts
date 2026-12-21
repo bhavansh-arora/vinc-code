@@ -1,12 +1,13 @@
 'use server';
 import { revalidatePath } from 'next/cache';
-import { requireRole } from '@/lib/auth';
+import { requireRole, demoBlock } from '@/lib/auth';
 import { q, now } from '@/lib/db';
 import { allow, clientIp } from '@/lib/ratelimit';
 import { lookupFamily } from '@/lib/signup';
 import type { ActionState } from '@/lib/accounts';
 
 export async function linkChildAction(_p: ActionState, form: FormData): Promise<ActionState> {
+  const ro = await demoBlock(); if (ro) return ro;
   const user = await requireRole('parent');
   if (!allow('code:' + await clientIp(), 40, 600_000)) return { error: 'Too many tries. Wait 10 minutes.' };
   const kid = lookupFamily(form.get('code'));

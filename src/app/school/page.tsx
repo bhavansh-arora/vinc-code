@@ -4,6 +4,7 @@ import ActionForm from '@/components/ActionForm';
 import { Bar, Empty, ScoreBadge, Stat, pct, when } from '@/components/ui';
 import { requireRole } from '@/lib/auth';
 import { getSchool, gradeSummary, schoolCodes, schoolStats, sectionsOfSchool, teachersOfSchool } from '@/lib/data';
+import { certificatesOf } from '@/lib/certificates';
 import { createSectionAction, createTeacherAction, newCodesAction, resetTeacherAction, setSectionTeacherAction } from './actions';
 
 export const metadata: Metadata = { title: 'School' };
@@ -13,13 +14,14 @@ export default async function SchoolHome({ searchParams }: { searchParams: Promi
   const { pw } = await searchParams;
   const school = getSchool(user.schoolId!)!;
   const codes = schoolCodes(school.id);
+  const certs = certificatesOf({ schoolId: school.id });
   const st = schoolStats(school.id), grades = gradeSummary(school.id), sections = sectionsOfSchool(school.id), teachers = teachersOfSchool(school.id);
   return (
     <div className="stack">
       {pw && <div className="alert ok">Your password has been changed.</div>}
       <div><div className="eyebrow">School admin · code {school.code}</div><h1>{school.name}</h1></div>
       <div className="stats">
-        <Stat label="Teachers" value={st.teachers} /><Stat label="Sections" value={st.sections} /><Stat label="Students" value={st.students} /><Stat label="Average score" value={pct(st.avgScore)} hint="all assessments" />
+        <Stat label="Teachers" value={st.teachers} /><Stat label="Sections" value={st.sections} /><Stat label="Students" value={st.students} /><Stat label="Average score" value={pct(st.avgScore)} hint="all assessments" /><Stat label="Certificates" value={<Link href="/certificates">{certs.earned.length}</Link>} hint={`${certs.close.length} nearly there`} />
       </div>
       <section className="card">
         <div className="card-head"><h2>Joining codes</h2><span className="small muted">People sign up themselves at <b>/signup</b> with these codes</span></div>

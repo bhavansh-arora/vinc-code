@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getCurrentUser } from '@/lib/auth';
+import { getCurrentUser, isReadOnly } from '@/lib/auth';
 import { q, now, tx } from '@/lib/db';
 import { LEVEL_IDS, LEVELS } from '@/lib/levels';
 
@@ -54,6 +54,8 @@ export async function POST(req: Request) {
     cur: Number.isInteger(s.cur) && (s.cur as number) >= 0 && (s.cur as number) < LEVELS.length ? s.cur : 0,
     speed: [0, 1, 2].includes(s.speed as number) ? s.speed : 0
   };
+  // The sales demo plays for real but saves nothing.
+  if (isReadOnly(u)) return NextResponse.json({ ok: true, state: clean, demo: true });
   tx(() => {
     q.run(`INSERT INTO game_state (student_id, state, updated_at) VALUES (?, ?, ?) ON CONFLICT(student_id) DO UPDATE SET state = excluded.state, updated_at = excluded.updated_at`, u.id, JSON.stringify(clean), now());
     for (const [id, n] of Object.entries(best)) {

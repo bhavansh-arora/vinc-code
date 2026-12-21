@@ -15,7 +15,9 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       <div className="stack">
         <div><div className="eyebrow">Your account · {user.username}</div><h1>Change your password</h1></div>
         {(first || user.mustChangePassword) && <div className="alert info">You signed in with a temporary password. Please choose your own password to continue.</div>}
-        <div className="card"><PasswordForm min={user.role === 'student' ? 6 : 10} /></div>
+        {user.readOnly
+          ? <div className="alert info">This is the shared sales demo login, used by several people, so its password cannot be changed here. Ask a VINC admin if it ever needs a new one.</div>
+          : <div className="card"><PasswordForm min={user.role === 'student' ? 6 : 10} /></div>}
       </div>
     </Shell>
   );

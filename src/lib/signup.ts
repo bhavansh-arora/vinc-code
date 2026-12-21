@@ -38,7 +38,7 @@ export function lookupJoin(raw: unknown): JoinInfo | null {
   const code = normCode(raw);
   if (code.length < 4) return null;
   const s = q.get<{ id: number; name: string; city: string | null; code: string; student_code: string; teacher_code: string }>(
-    `SELECT id, name, city, code, student_code, teacher_code FROM schools WHERE active = 1 AND (student_code = ? OR teacher_code = ?)`, code, code);
+    `SELECT id, name, city, code, student_code, teacher_code FROM schools WHERE active = 1 AND demo = 0 AND (student_code = ? OR teacher_code = ?)`, code, code);
   if (!s) return null;
   const sections = q.all<{ id: number; grade: number; name: string; teacher_id: number | null }>(
     `SELECT id, grade, name, teacher_id FROM sections WHERE school_id = ? ORDER BY grade, name`, s.id);
@@ -56,7 +56,7 @@ export function lookupFamily(raw: unknown) {
   const r = q.get<{ id: number; name: string; grade: number | null; section: string | null; school: string | null }>(`
     SELECT u.id, u.name, x.grade, x.name AS section, s.name AS school
     FROM users u LEFT JOIN sections x ON x.id = u.section_id LEFT JOIN schools s ON s.id = u.school_id
-    WHERE u.family_code = ? AND u.role = 'student' AND u.active = 1`, code);
+    WHERE u.family_code = ? AND u.role = 'student' AND u.active = 1 AND COALESCE(s.demo, 0) = 0`, code);
   if (!r) return null;
   const parts = r.name.split(' ');
   return { id: r.id, name: parts[0] + (parts.length > 1 ? ' ' + parts[parts.length - 1][0] + '.' : ''), grade: r.grade, section: r.section, school: r.school };

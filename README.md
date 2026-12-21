@@ -26,11 +26,40 @@ npm run dev       # http://localhost:3000
 | Student (Class 4) | `dps-reyanshg` | `demo1234` | Has one assessment still to do |
 | Student (Class 6) | `dps-tarak` | `demo1234` | |
 | Parent | `sunita.gupta` | `demo1234` | Reyansh's progress and results |
+| Sales demo | `sales` | `Sales@Vinc` | Read-only tour of every view (see below) |
 
 Demo codes for trying **Create account** at `/signup`: student joining code `DPS-JOIN`,
 teacher joining code `DPS-TCHR`, family code `REYAN4` (Reyansh), School ID `VL-DEMO26`.
 
 `npm run seed -- --reset` deletes the database and creates the demo again.
+
+## Sales demo (`sales` / `Sales@Vinc`)
+
+One shared, **read-only** login for showing the whole portal to a school. It needs no seed: the server
+creates the login and a complete **VINC Demo School** by itself on start (also on the live site).
+
+- After signing in, a dark tab bar at the top switches the view with one click, no second login:
+  **Overview** (the `/demo` guide) · **School** · **Teacher** · **Student** (Class 3, 4, 5, 6, 7 or 8) ·
+  **Parent** · **Assessments** (the class-wise bank) · **Certificates**.
+- The demo school has 60 students in 8 sections (Classes 3–8), two teachers, a parent with two children,
+  lesson and game progress, assessments with results, and certificates. Classes 4, 6 and 8 show a student
+  who has earned the certificate; Classes 3, 5 and 7 a student who still has lessons and the End of Class test to do.
+- Nothing can be changed: every form answers with a short "demo" notice, game runs are played but not
+  saved, and an assessment taken in the demo is marked straight away without saving. The password
+  cannot be changed from the app, the admin area is closed, and the demo school's joining and family
+  codes do not work at sign-up.
+- The demo school rebuilds itself when it is a week old, so dates always look current.
+- `SALES_PASSWORD` in `.env` sets a different password when the login is first created;
+  `SALES_DEMO=off` removes the login and stops building the demo school.
+
+## Certificates
+
+A student earns the certificate for their class when they finish **every lesson of the class** and score
+**60% or more in its End of Class assessment**. Nothing extra to do: it appears on the student's and
+parent's dashboards, in the teacher's class page and on the **Certificates** page (school and teacher),
+graded *Distinction* (85%+ and most stars), *Merit* (70%+) or *Achievement*. Each certificate prints on
+one A4 landscape page and carries an ID (e.g. `VC5-1A2B3C4D`) that anyone can check at `/verify/<ID>`,
+which shows only the first name and initial.
 
 ## Play: the game (`/play`)
 

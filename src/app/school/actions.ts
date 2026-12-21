@@ -1,6 +1,6 @@
 'use server';
 import { revalidatePath } from 'next/cache';
-import { requireRole } from '@/lib/auth';
+import { requireRole, demoBlock } from '@/lib/auth';
 import { q, now } from '@/lib/db';
 import { tempPassword } from '@/lib/passwords';
 import { cleanName, createUser, intParam, setPassword, usernameFor, type ActionState } from '@/lib/accounts';
@@ -8,6 +8,7 @@ import { cleanName, createUser, intParam, setPassword, usernameFor, type ActionS
 function refresh() { revalidatePath('/school', 'layout'); revalidatePath('/teacher', 'layout'); }
 
 export async function createTeacherAction(_p: ActionState, form: FormData): Promise<ActionState> {
+  const ro = await demoBlock(); if (ro) return ro;
   const user = await requireRole('school');
   const name = cleanName(String(form.get('name') ?? ''));
   if (name.length < 2) return { error: "Type the teacher's full name." };
@@ -19,6 +20,7 @@ export async function createTeacherAction(_p: ActionState, form: FormData): Prom
 }
 
 export async function resetTeacherAction(_p: ActionState, form: FormData): Promise<ActionState> {
+  const ro = await demoBlock(); if (ro) return ro;
   const user = await requireRole('school');
   const t = q.get<{ id: number; name: string; username: string }>(`SELECT id, name, username FROM users WHERE id = ? AND role = 'teacher' AND school_id = ?`, intParam(form.get('teacherId')), user.schoolId!);
   if (!t) return { error: 'Choose a teacher.' };
@@ -28,6 +30,7 @@ export async function resetTeacherAction(_p: ActionState, form: FormData): Promi
 }
 
 export async function createSectionAction(_p: ActionState, form: FormData): Promise<ActionState> {
+  const ro = await demoBlock(); if (ro) return ro;
   const user = await requireRole('school');
   const grade = intParam(form.get('grade'));
   const name = cleanName(String(form.get('name') ?? '')).slice(0, 20);
@@ -42,6 +45,7 @@ export async function createSectionAction(_p: ActionState, form: FormData): Prom
 }
 
 export async function setSectionTeacherAction(_p: ActionState, form: FormData): Promise<ActionState> {
+  const ro = await demoBlock(); if (ro) return ro;
   const user = await requireRole('school');
   const sec = q.get<{ id: number; name: string }>(`SELECT id, name FROM sections WHERE id = ? AND school_id = ?`, intParam(form.get('sectionId')), user.schoolId!);
   if (!sec) return { error: 'Choose a section.' };
@@ -53,6 +57,7 @@ export async function setSectionTeacherAction(_p: ActionState, form: FormData): 
 }
 
 export async function newCodesAction(_p: ActionState, form: FormData): Promise<ActionState> {
+  const ro = await demoBlock(); if (ro) return ro;
   const user = await requireRole('school');
   const kind = String(form.get('kind') ?? '');
   if (kind !== 'student' && kind !== 'teacher') return { error: 'Choose which code to change.' };

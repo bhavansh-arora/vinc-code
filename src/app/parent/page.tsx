@@ -5,6 +5,8 @@ import { requireRole } from '@/lib/auth';
 import { childrenOfParent, lessonProgressOf } from '@/lib/data';
 import { lessonsForGrade } from '@/data/lessons';
 import { linkChildAction } from './actions';
+import { certProgressOf } from '@/lib/certificates';
+import CertificateProgress from '@/components/CertificateProgress';
 
 export const metadata: Metadata = { title: 'My children' };
 
@@ -34,6 +36,7 @@ export default async function ParentHome() {
               <div className="stat"><span className="label">Assessments</span><span className="value">{finished.length} done</span><span className="hint">{todo.length ? `${todo.length} still to do` : 'nothing pending'}</span></div>
             </div>
             <div><span className="small">Game progress for their class</span><Bar value={h.levels.length ? done / h.levels.length * 100 : 0} /></div>
+            <CertificateProgress list={certProgressOf(k.id)} grade={h.grade} you={false} />
             <div className="grid-2">
               <div>
                 <h3 style={{ marginBottom: 8 }}>Recently finished levels</h3>

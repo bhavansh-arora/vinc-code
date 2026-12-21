@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getCurrentUser } from '@/lib/auth';
+import { getCurrentUser, isReadOnly } from '@/lib/auth';
 import { q, now } from '@/lib/db';
 import { playLevel, playStars } from '@/data/play';
 import { checkBlocks, parseBlocks } from '@/lib/blocks';
@@ -36,6 +36,11 @@ export async function POST(req: Request) {
     }
   } catch { passed = false; }
 
+  if (isReadOnly(u)) {
+    // The sales demo plays for real but saves nothing.
+    const had = q.get<{ stars: number }>('SELECT stars FROM lesson_progress WHERE student_id = ? AND lesson_id = ?', u.id, String(body.id))?.stars ?? 0;
+    return NextResponse.json({ ok: true, passed, stars, best: Math.max(had, stars), demo: true });
+  }
   const t = now();
   q.run(`INSERT INTO lesson_progress (student_id, lesson_id, code, passed_at, runs, updated_at, stars) VALUES (?, ?, ?, ?, 1, ?, ?)
          ON CONFLICT(student_id, lesson_id) DO UPDATE SET code = excluded.code, runs = runs + 1, updated_at = excluded.updated_at,

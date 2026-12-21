@@ -24,7 +24,8 @@ if (args.has('--admin-only')) {
   process.exit(0);
 }
 
-if ((q.get<{ n: number }>('SELECT COUNT(*) AS n FROM users')!).n > 0) {
+// The sales demo login and the VINC Demo School are built by the server itself, so they do not count.
+if ((q.get<{ n: number }>("SELECT COUNT(*) AS n FROM users u LEFT JOIN schools s ON s.id = u.school_id WHERE u.role != 'sales' AND COALESCE(s.demo, 0) = 0")!).n > 0) {
   console.error('The database already has users. Run `npm run seed -- --reset` to start the demo again.');
   process.exit(1);
 }
@@ -96,6 +97,7 @@ console.log(`Demo data created in ${dbFile}
   Student       dps-reyanshg    ${DEMO}   (Class 4, section 4-A)
   Student       dps-tarak       ${DEMO}   (Class 6, section 6-B)
   Parent        sunita.gupta    ${DEMO}   (Reyansh's mother)
+  Sales demo    sales           Sales@Vinc  (read-only tour of the VINC Demo School, Classes 3 to 8)
 
 Sign-up codes for trying /signup:
   Student joining code   DPS-JOIN     Teacher joining code   DPS-TCHR
