@@ -10,6 +10,8 @@ const args = new Set(process.argv.slice(2));
 const dbFile = path.resolve(process.env.DATABASE_PATH || './data/vinc.db');
 if (args.has('--reset')) for (const f of [dbFile, dbFile + '-wal', dbFile + '-shm']) fs.rmSync(f, { force: true });
 
+// The sales demo login and its demo school are built by the server when it starts, after this data.
+process.env.SALES_DEMO = 'off';
 const { q, now, tx } = await import('../src/lib/db');
 const { createUser } = await import('../src/lib/accounts');
 const { ASSESSMENTS, grade } = await import('../src/data/assessments');
@@ -40,10 +42,10 @@ const daysAgo = (d: number) => new Date(Date.now() - d * 86400_000).toISOString(
 tx(() => {
   createUser({ role: 'admin', name: 'VINC Admin', username: 'admin', password: 'vinc-demo-admin' });
   const schoolId = q.run(`INSERT INTO schools (name, code, city, board, student_code, teacher_code, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`, 'Demo Public School', 'DPS', 'Bengaluru', 'CBSE', 'DPS-JOIN', 'DPS-TCHR', now()).id;
-  q.run(`INSERT INTO schools (name, code, city, board, student_code, teacher_code, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`, 'Green Valley School', 'GVS', 'Mysuru', 'State board', 'GVS-JOIN', 'GVS-TCHR', now());
+  const gvsId = q.run(`INSERT INTO schools (name, code, city, board, student_code, teacher_code, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`, 'Green Valley School', 'GVS', 'Mysuru', 'State board', 'GVS-JOIN', 'GVS-TCHR', now()).id;
   q.run(`INSERT INTO school_invites (code, note, created_at) VALUES (?, ?, ?)`, 'VL-DEMO26', 'Demo: any new school', now());
   createUser({ role: 'school', name: 'Anita Rao', username: 'dps-admin', password: DEMO, schoolId });
-  createUser({ role: 'school', name: 'Suresh Gowda', username: 'gvs-admin', password: DEMO, schoolId: 2, mustChange: true });
+  createUser({ role: 'school', name: 'Suresh Gowda', username: 'gvs-admin', password: DEMO, schoolId: gvsId, mustChange: true });
   const meera = createUser({ role: 'teacher', name: 'Meera Iyer', username: 'dps-meerai', password: DEMO, schoolId });
   const rohan = createUser({ role: 'teacher', name: 'Rohan Das', username: 'dps-rohand', password: DEMO, schoolId });
   const sec = (g: number, name: string, t: number) => q.run(`INSERT INTO sections (school_id, grade, name, teacher_id, created_at) VALUES (?, ?, ?, ?, ?)`, schoolId, g, name, t, now()).id;
@@ -97,7 +99,7 @@ console.log(`Demo data created in ${dbFile}
   Student       dps-reyanshg    ${DEMO}   (Class 4, section 4-A)
   Student       dps-tarak       ${DEMO}   (Class 6, section 6-B)
   Parent        sunita.gupta    ${DEMO}   (Reyansh's mother)
-  Sales demo    sales           Sales@Vinc  (read-only tour of the VINC Demo School, Classes 3 to 8)
+  Sales demo    sales           Sales@Vinc  (read-only tour; the server builds it on start)
 
 Sign-up codes for trying /signup:
   Student joining code   DPS-JOIN     Teacher joining code   DPS-TCHR
