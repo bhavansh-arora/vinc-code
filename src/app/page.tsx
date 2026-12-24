@@ -1,4 +1,5 @@
 import LabPeek from '@/components/ailab/LabPeek';
+import TeamPeek from '@/components/league/TeamPeek';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -316,6 +317,18 @@ export default async function Home() {
               <p>Six missions with a real, small AI that learns in the browser: sorting waste, hearing a bell, a door that forgets some students. Then a free lab, where children train Vinc with their own drawings, photos and sounds. Nothing leaves the computer.</p>
             </div></Reveal>
             <LabPeek />
+          </div>
+        </section>
+
+        <section className="lp-section" id="league">
+          <div className="lp-peekrow">
+            <TeamPeek />
+            <Reveal><div className="lp-head">
+              <div className="eyebrow">VINC League</div>
+              <h2>A contest that the whole class wins, not the two best.</h2>
+              <p>Every Monday brings a new challenge: five thinking questions and three boards for Vinc. The class is the team, and its score is the average of everyone. Medals are for reaching a score, so every class can win gold. Schools can play against each other for a season of eight weeks.</p>
+              <p className="small muted">A student’s own points stay private. Tables show teams, never children.</p>
+            </div></Reveal>
           </div>
         </section>
 

@@ -16,10 +16,15 @@ import { seedCbse } from './demo-cbse';
 import { seedStudio } from './demo-studio';
 import { seedTeach } from './demo-teach';
 import { seedSteps } from './demo-steps';
+import { seedLeague } from './demo-league';
+import { weekOf } from './league/rules';
+import { today } from './cbse-rules';
 
 /** Raise this when the demo data changes, so live servers rebuild it. */
-export const DEMO_VERSION = 6;
+export const DEMO_VERSION = 7;
 const STALE_DAYS = 7;
+/** Built with this version, not long ago, and in this week of the League. */
+const isFresh = (s: { demo: number; created_at: string }) => s.demo === DEMO_VERSION && Date.now() - Date.parse(s.created_at) < STALE_DAYS * 86400_000 && weekOf(today(new Date(s.created_at))) === weekOf();
 
 const user = (key: string) => DEMO_PROFILES.find(p => p.key === key)!.username;
 
@@ -40,13 +45,13 @@ const CERTIFIED_FEATURED = new Set([4, 6, 8]);
 export function ensureDemoSchool(db: DB, force = false): 'fresh' | 'built' | 'off' {
   if (process.env.SALES_DEMO === 'off') return 'off';
   const cur = db.prepare('SELECT id, demo, created_at FROM schools WHERE demo > 0').all() as { id: number; demo: number; created_at: string }[];
-  const fresh = cur.length === 1 && cur[0].demo === DEMO_VERSION && Date.now() - Date.parse(cur[0].created_at) < STALE_DAYS * 86400_000;
+  const fresh = cur.length === 1 && isFresh(cur[0]);
   if (fresh && !force) return 'fresh';
   db.exec('BEGIN IMMEDIATE');
   try {
     // Someone else may have rebuilt it while this request waited for the lock.
     const again = db.prepare('SELECT id, demo, created_at FROM schools WHERE demo > 0').all() as { id: number; demo: number; created_at: string }[];
-    if (!force && again.length === 1 && again[0].demo === DEMO_VERSION && Date.now() - Date.parse(again[0].created_at) < STALE_DAYS * 86400_000) { db.exec('COMMIT'); return 'fresh'; }
+    if (!force && again.length === 1 && isFresh(again[0])) { db.exec('COMMIT'); return 'fresh'; }
     for (const s of again) {
       db.prepare('DELETE FROM users WHERE school_id = ?').run(s.id);
       db.prepare('DELETE FROM schools WHERE id = ?').run(s.id);
@@ -165,6 +170,7 @@ function build(db: DB) {
     const gC = assign(cc.id, 3, 10);
     ids.forEach((sid, i) => { if (i % 2 === 1) take(gC, cc, sid, Math.round(cc.questions.length * (0.5 + rnd() * 0.5)), rnd() * 2); });
     seedTeach(db, { grade: g, students: ids, done, isA, rnd });
+    seedLeague(db, { schoolId, sectionId, grade: g, students: ids, isA, rnd });
   }
 
   // A parent with two children in the school.

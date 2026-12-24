@@ -127,6 +127,7 @@ function open(): DB {
   migrateV7(db);
   migrateV8(db);
   migrateV9(db);
+  migrateV10(db);
   bootstrapAdmin(db);
   bootstrapSales(db);
   try { ensureDemoSchool(db); } catch (e) { console.error('Could not build the VINC Demo School:', e); }
@@ -448,6 +449,47 @@ function migrateV9(db: DB) {
         PRIMARY KEY (student_id, level_id)
       );`);
     db.exec('PRAGMA user_version = 9');
+    db.exec('COMMIT');
+  } catch (e) { db.exec('ROLLBACK'); throw e; }
+}
+
+/** Version 10: the VINC League. Scores of one student for one week, team names, finished weeks, and schools that play against others. */
+function migrateV10(db: DB) {
+  const version = (db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version;
+  if (version >= 10) return;
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS league_scores (
+        student_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        week TEXT NOT NULL,
+        grade INTEGER NOT NULL,
+        points INTEGER NOT NULL DEFAULT 0,
+        marks TEXT NOT NULL,
+        finished_at TEXT,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (student_id, week)
+      );
+      CREATE INDEX IF NOT EXISTS idx_league_week ON league_scores(week);
+      CREATE TABLE IF NOT EXISTS league_teams (
+        section_id INTEGER PRIMARY KEY REFERENCES sections(id) ON DELETE CASCADE,
+        first INTEGER NOT NULL,
+        last INTEGER NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS league_weeks (
+        section_id INTEGER NOT NULL REFERENCES sections(id) ON DELETE CASCADE,
+        week TEXT NOT NULL,
+        score INTEGER NOT NULL,
+        players INTEGER NOT NULL,
+        size INTEGER NOT NULL,
+        PRIMARY KEY (section_id, week)
+      );
+      CREATE TABLE IF NOT EXISTS league_schools (
+        school_id INTEGER PRIMARY KEY REFERENCES schools(id) ON DELETE CASCADE,
+        joined_at TEXT NOT NULL
+      );`);
+    db.exec('PRAGMA user_version = 10');
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
 }

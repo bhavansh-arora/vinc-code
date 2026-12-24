@@ -15,7 +15,7 @@ import { runStep, type StepRun } from './runStep';
 const SNIPS = ['step()', 'jump()', 'turn_left()', 'turn_right()'];
 const safe = (t: string): Block[] => { try { return parseBlocks(t); } catch { return []; } };
 
-export default function ChangePad({ id, step, start, palette, onTry, demo }: { id: string; step: ChangeStep; start: string; palette?: BlockName[]; onTry: (code: string, passed: boolean, helped: boolean) => void; /** Projector mode: the teacher can go on editing after a run that works, and there is no help link. */ demo?: boolean }) {
+export default function ChangePad({ id, step, start, palette, onTry, demo, plain }: { id: string; step: ChangeStep; start: string; palette?: BlockName[]; onTry: (code: string, passed: boolean, helped: boolean) => void; /** Projector mode: the teacher can go on editing after a run that works, and there is no help link. */ demo?: boolean; /** No help link, because there is no prepared one. */ plain?: boolean }) {
   const [code, setCode] = useState(start), [blocks, setBlocks] = useState<Block[]>(() => (step.lang === 'blocks' ? safe(start) : []));
   const [phase, setPhase] = useState<'edit' | 'run' | 'done'>('edit'), [res, setRes] = useState<StepRun | null>(null), [tries, setTries] = useState(0), [same, setSame] = useState(false);
   const [help, setHelp] = useState<OrderStep | null>(null), [view, setView] = useState(0);
@@ -60,10 +60,10 @@ export default function ChangePad({ id, step, start, palette, onTry, demo }: { i
       <div className="dl-foot" aria-live="polite">
         {res && !res.passed && phase === 'edit' && <p className="dl-warn">{res.message}</p>}
         {phase === 'done' && demo && <p className="dl-yes">✓ It works{step.maps.length > 1 ? ' on every board' : ''}!</p>}
-        {phase === 'done' && same && !demo && <p className="dl-small">Your program was so clever that it already worked here too!</p>}
+        {phase === 'done' && same && !demo && !plain && <p className="dl-small">Your program was so clever that it already worked here too!</p>}
         {(demo || phase !== 'done') && <div className="gm-row center">
           {step.lang !== 'blocks' && <button type="button" className="gm-bigbtn" onClick={run}>{phase === 'run' ? '■ Stop' : '▶ Run it'}</button>}
-          {!demo && tries >= 1 && phase === 'edit' && <button type="button" className="dl-link" onClick={getHelp}>Too hard? Build it from ready lines</button>}
+          {!demo && !plain && tries >= 1 && phase === 'edit' && <button type="button" className="dl-link" onClick={getHelp}>Too hard? Build it from ready lines</button>}
         </div>}
       </div>
     </div>

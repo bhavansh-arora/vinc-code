@@ -40,7 +40,7 @@ creates the login and a complete **VINC Demo School** by itself on start (also o
 
 - After signing in, a dark tab bar at the top switches the view with one click, no second login:
   **Overview** (the `/demo` guide) · **School** · **Teacher** · **Student** (Class 3, 4, 5, 6, 7 or 8) ·
-  **Parent** · **Assessments** (the class-wise bank) · **Certificates** · **CBSE** · **AI Lab** · **Studio**.
+  **Parent** · **Assessments** (the class-wise bank) · **Certificates** · **CBSE** · **AI Lab** · **League** · **Studio**.
 - The demo school has 60 students in 8 sections (Classes 3–8), two teachers, a parent with two children,
   lesson and game progress, assessments with results, and certificates. Classes 4, 6 and 8 show a student
   who has earned the certificate; Classes 3, 5 and 7 a student who still has lessons and the End of Class test to do.
@@ -229,6 +229,33 @@ photos from a camera or files, drawings, or sounds, in two to four groups.
   They also need HTTPS, or `localhost`.
 - Teachers see who has finished what at the bottom of `/ai-lab`. Time in the lab counts as AI hours in the CBSE record.
 - `npm run check:ailab` trains every mission and proves that the surprise and the repair both really happen.
+
+## VINC League (`/league`)
+
+Every class is a team. Each Monday (Indian time) there is a new challenge for each class level: five thinking questions
+and three boards. Students of Classes 5 to 8 build in blocks or in code, for the same points.
+
+| Rule | Why |
+| --- | --- |
+| The team score is the class average (0 to 100); one in ten may be away | big and small classes are equal, and every student counts |
+| A question gives 10, 8 or 6 points on the 1st, 2nd or 3rd try, and 4 after the answer was shown; boards give 15, 15 and 20 in any number of tries | whoever finishes has at least 70 points, however hard it was |
+| Medals at 30, 50 and 70 points, not by place | every team can win gold |
+| A season has 8 weeks and the best 6 count | holidays and exams do no harm |
+| Own points are seen by the student and the class teacher only | tables show teams, never children |
+
+- **Between schools**: only if the school admin switches it on at `/league`. Others then see the school's name and city,
+  and each team's name and score. Teams with fewer than 5 students are not shown to others. Team names come from two word
+  lists (the class teacher picks), so no name can be rude or give a child away.
+- **The challenge** is made from the week's date (`src/lib/league/challenge.ts`), so it needs no editing and all schools get
+  the same one. Answers are checked on the server and are not in the page. Because all schools share the questions, a class
+  that plays on Monday could tell one that plays on Friday; points for trying again make that hardly worth it.
+- **Seasons** run without a break from Monday 1 June 2026, eight weeks each (`ANCHOR` in `src/lib/league/rules.ts`). Weeks
+  before a class existed stay empty.
+- A finished week is written down once (`league_weeks`), so later changes in the class do not change old results.
+- A finished challenge gives the student 20 XP. In the demo school answers are checked but nothing is saved, and its
+  rival "Example Schools" are invented and say so. Demo and real schools never share a table.
+- `npm run check:league` makes and solves three years of challenges for all classes. Run it after any change there:
+  a change to the generator also changes the challenge of the week that is running.
 
 ## Vinc Studio (`/studio`)
 

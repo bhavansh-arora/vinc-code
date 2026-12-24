@@ -15,6 +15,8 @@ import { WeekDots } from '@/components/steps/PracticePlayer';
 import { BRIDGE } from '@/data/bridge';
 import { ADVENTURE } from '@/data/adventure';
 import { q } from '@/lib/db';
+import { myWeek, teamOf } from '@/lib/league/league';
+import { themeOf, weekOf } from '@/lib/league/rules';
 import { certProgressOf } from '@/lib/certificates';
 import '@/app/cbse.css';
 import SkillMeters from '@/components/learn/SkillMeters';
@@ -44,6 +46,7 @@ export default async function StudentHome() {
   const advDone = ADVENTURE.filter(l => lp.get(l.id)?.passed_at).length, nextAdv = ADVENTURE.find(l => !lp.get(l.id)?.passed_at);
   const made = itemsOf(user.id), back = made.find(i => i.status === 'returned'), shared = made.filter(isLive).length, classmates = user.sectionId ? gallery(user.sectionId, user.id).filter(c => !c.mine) : [], fresh = classmates.filter(c => !c.mineDone).length;
   const practice = practiceToday(user.id, false), ideas = conceptViews(user.id), leftToday = practice.items.filter(i => i.a === null).length;
+  const team = user.sectionId ? teamOf(user.sectionId) : null, myLeague = myWeek(user.id, h.grade), leagueWeek = themeOf(weekOf());
   const nextBridge = BRIDGE.find(l => !lp.get(l.id)?.passed_at), bridgeDone = BRIDGE.filter(l => lp.get(l.id)?.passed_at).length;
   return (
     <div className="stack">
@@ -68,6 +71,13 @@ export default async function StudentHome() {
             <div className="xp-next"><Bar value={rank.progress * 100} /><span className="small muted">{rank.next ? `${rank.next.xp - xp} XP to ${rank.next.name}` : 'Top rank!'}</span></div>
             <div className="crew-row" aria-label="Your crew">{crewFor(h.grade).map(c => <CrewArt key={c.id} id={c.id} className="crew-chip" label={c.name} />)}</div>
           </div>
+        </section>
+      )}
+      {team && (
+        <section className="card play-callout">
+          <div><div className="eyebrow">VINC League · {team.icon} {team.name}</div><h2>{leagueWeek.icon} {leagueWeek.title}</h2>
+            <p className="small muted">{myLeague.finished ? `You finished this week's challenge and gave your team ${myLeague.points} points.` : myLeague.points ? `You have ${myLeague.points} points so far. Your team needs the rest too!` : 'A new challenge for the whole class, open until Sunday.'}</p></div>
+          <Link className="btn small primary" href="/league">{myLeague.finished ? 'See my team' : 'Open the League'}</Link>
         </section>
       )}
       <section className="card stack" style={{ gap: 14 }}>

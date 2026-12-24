@@ -127,6 +127,12 @@ export default async function DemoHome() {
             <div className="row"><a className="btn primary small" href={go('student-6', '/ai-lab/gate')}>The unfair school gate</a><a className="btn small" href={go('student-6', '/ai-lab/own')}>My own AI</a><a className="btn small" href={go('teacher', '/ai-lab')}>Teacher’s view</a></div>
           </section>
           <section className="card demo-card">
+            <div className="eyebrow">11 · VINC League</div><h2>🏆 A new challenge every Monday</h2>
+            <p className="small muted">Each class is a team. The score is the average of the class, so every student counts and trying again always pays.</p>
+            <ul className="demo-points"><li>Five questions and three boards a week, for each class level</li><li>Medals for reaching a score, so every team can win gold</li><li>Schools choose if they play against others; no child is ever named</li></ul>
+            <div className="row"><a className="btn primary small" href={go('student-5', '/league/play')}>Play this week</a><a className="btn small" href={go('student-6', '/league')}>Team page</a><a className="btn small" href={go('teacher', '/league')}>Teacher’s view</a><a className="btn small" href={go('school', '/league')}>School’s view</a></div>
+          </section>
+          <section className="card demo-card">
             <div className="eyebrow">Also · Parent</div><h2>👪 {parent?.name ?? 'Parent'}</h2>
             <p className="small muted">A parent following two children (Classes 5 and 8): progress, results and certificates.</p>
             <a className="btn primary small" href={go('parent')}>Open parent view</a>
