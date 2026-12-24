@@ -10,7 +10,7 @@ import Observations from '@/components/learn/Observations';
 import { Bar, Empty, pct, when } from '@/components/ui';
 import { requireRole } from '@/lib/auth';
 import { canManageSection, canSeeSection, getSection } from '@/lib/data';
-import { MIN_EVIDENCE, classRecord, logOf, observationsOf, projectStatus, rubricTotal, skillWord } from '@/lib/cbse';
+import { MIN_EVIDENCE, classRecord, logOf, observationsOf, projectStatus, rubricTotal, skillWord, type LogRow } from '@/lib/cbse';
 import { OBS_LEVELS, STRAND_ICON, STRAND_NAME, schoolYear, strandsFor, today } from '@/lib/cbse-rules';
 import { SKILL_INFO, SKILL_LIST } from '@/data/ct/kit';
 import { PROJECTS_A_YEAR, RUBRIC_MAX, projectById } from '@/data/projects';
@@ -18,6 +18,11 @@ import { ROLE_HOME } from '@/lib/types';
 import { deleteLessonAction, logLessonAction, observeAction } from '../../cbse-actions';
 
 export const metadata: Metadata = { title: 'CBSE class record' };
+
+function LogList({ rows, sectionId, manage }: { rows: LogRow[]; sectionId: number; manage: boolean }) {
+  return <div className="log-list">{rows.map(l => <div className="log-item" key={l.id}><span className="small muted">{when(l.day)}<br />{l.minutes} min</span><div><b>{l.topic}</b><br /><span className="small muted">{STRAND_ICON[l.strand]} {STRAND_NAME[l.strand]}{l.by_name ? ` · ${l.by_name}` : ''}</span>{l.note && <p className="small">{l.note}</p>}</div>
+    {manage && <div className="no-print"><ActionForm action={deleteLessonAction} submit="Remove" className="row" buttonClass="btn small quiet"><input type="hidden" name="sectionId" value={sectionId} /><input type="hidden" name="id" value={l.id} /></ActionForm></div>}</div>)}</div>;
+}
 
 export default async function ClassRecordPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireRole('admin', 'school', 'teacher'), section = getSection(Number((await params).id));
@@ -27,7 +32,7 @@ export default async function ClassRecordPage({ params }: { params: Promise<{ id
   const toMark = rec.rows.flatMap(r => r.projects.filter(p => projectStatus(p) === 'Submitted').map(p => ({ r, p })));
   return (
     <Shell user={user}>
-      <div className="stack">
+      <div className="stack record">
         <div className="spread">
           <div><Link href={`/classes/${section.id}`} className="small no-print">← Class {g} · {section.name}</Link><div className="eyebrow" style={{ marginTop: 8 }}>{section.school_name} · School year {year.label}</div><h1>CT and AI class record</h1><p className="muted">Class {g}, Section {section.name} · Teacher: {section.teacher_name ?? 'not assigned yet'} · {when(today())}</p></div>
           <div className="row no-print"><PrintButton /><a className="btn" href={`/api/cbse/${section.id}`} download>Download for Excel (CSV)</a></div>
@@ -75,8 +80,7 @@ export default async function ClassRecordPage({ params }: { params: Promise<{ id
         </section>
 
         <section className="card stack" style={{ gap: 12 }}><h2>Lesson log</h2>
-          {log.length ? <div className="log-list">{log.map(l => <div className="log-item" key={l.id}><span className="small muted">{when(l.day)}<br />{l.minutes} min</span><div><b>{l.topic}</b><br /><span className="small muted">{STRAND_ICON[l.strand]} {STRAND_NAME[l.strand]}{l.by_name ? ` · ${l.by_name}` : ''}</span>{l.note && <p className="small">{l.note}</p>}</div>
-            {manage && <div className="no-print"><ActionForm action={deleteLessonAction} submit="Remove" className="row" buttonClass="btn small quiet"><input type="hidden" name="sectionId" value={section.id} /><input type="hidden" name="id" value={l.id} /></ActionForm></div>}</div>)}</div>
+          {log.length ? <><LogList rows={log.slice(0, 8)} sectionId={section.id} manage={manage} />{log.length > 8 && <details className="more"><summary>Show {log.length - 8} earlier lessons</summary><LogList rows={log.slice(8)} sectionId={section.id} manage={manage} /></details>}<p className="small muted">The full log is in the Excel download.</p></>
             : <Empty>No lessons logged yet. {manage ? 'Add your first one above.' : ''}</Empty>}</section>
         <p className="small muted">A record made with VINC Code to support school assessment. It is not an official CBSE document.</p>
       </div>

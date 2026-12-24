@@ -73,11 +73,11 @@ export default function PuzzlePlayer({ puzzles, start, quiz = false, back, next 
         </div>
       ) : (
         <form className="lc-puzzle" onSubmit={e => { e.preventDefault(); if (over) onward(); else check(); }}>
-          <div className="lc-top">
+          {(!quiz || p.challenge || (done[p.id]?.solved && !reply)) && <div className="lc-top">
             {!quiz && <span className="lc-skill"><i style={{ background: info.color }} />{info.icon} {info.name}</span>}
             {p.challenge && <span className="badge warn">Challenge</span>}
             {done[p.id]?.solved && !reply && <span className="badge good">Solved · {'★'.repeat(done[p.id].stars)}</span>}
-          </div>
+          </div>}
           <h2 className="lc-prompt">{p.prompt}{voiced && <button type="button" className="btn small quiet lc-read" aria-label="Read it to me" onClick={() => speak(p.prompt, true, FRIEND[p.skill])}>🔊</button>}</h2>
           {p.show && <div className="lc-show"><PuzzleShow show={p.show} /></div>}
           {p.kind === 'mcq' && (

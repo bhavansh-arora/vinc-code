@@ -40,7 +40,7 @@ creates the login and a complete **VINC Demo School** by itself on start (also o
 
 - After signing in, a dark tab bar at the top switches the view with one click, no second login:
   **Overview** (the `/demo` guide) · **School** · **Teacher** · **Student** (Class 3, 4, 5, 6, 7 or 8) ·
-  **Parent** · **Assessments** (the class-wise bank) · **Certificates**.
+  **Parent** · **Assessments** (the class-wise bank) · **Certificates** · **CBSE**.
 - The demo school has 60 students in 8 sections (Classes 3–8), two teachers, a parent with two children,
   lesson and game progress, assessments with results, and certificates. Classes 4, 6 and 8 show a student
   who has earned the certificate; Classes 3, 5 and 7 a student who still has lessons and the End of Class test to do.
@@ -129,6 +129,32 @@ Each world has its own looping soundtrack, made with ElevenLabs Music (instrumen
 game-adventure feel): `public/music/<theme>.mp3`. The game crossfades each track into itself so it loops without a gap,
 lowers it while someone is speaking, and falls back to the Web Audio tune in `music.ts` if a file cannot be loaded.
 After replacing a track, raise `MUSIC_VERSION` in `music.ts` so browsers fetch the new file.
+
+## CBSE pack: Think Lab and class record
+
+Follows the CBSE CT and AI curriculum framework for Classes 3 to 8 (2026-27). VINC Code is **not affiliated with or
+approved by CBSE**: the skills, hours, chapter names and module names follow the published framework and handbooks, and all
+puzzles, labs, activities and projects are VINC's own (the handbooks are copyrighted, so do not copy exercises from them).
+
+| Part | Where | Data |
+|---|---|---|
+| 297 thinking puzzles, one set for each of the 68 Maths chapters | `/learn`, `/learn/ct/<class>-<chapter>` | `src/data/ct/` |
+| 12 AI modules for Classes 6 to 8: ideas, lab, class activity, quiz, journal, lesson plan | `/learn/ai/<id>` | `src/data/ai.ts` |
+| 9 guided projects (schools do 2 a year) with a 20-mark rubric | `/learn/project/<id>` | `src/data/projects.ts` |
+| Curriculum map with answers and lesson plans, for staff | `/cbse` | |
+| Class record: hours, skills, AI modules, projects, observation journal, print and CSV | `/classes/<id>/cbse` | `src/lib/cbse.ts` |
+
+- **Answers never reach the student's browser.** `/api/learn/answer` checks each try, gives a hint after a wrong one, and
+  the explanation once it is solved or after three wrong tries. Stars: 3, 2 or 1 for the first, second or a later try.
+- **Skills** are stars earned out of all possible, from puzzles and passed game levels (every level is tagged in
+  `src/data/ct/index.ts`), shown from three tasks on.
+- **Hours taught** come only from the teacher's lesson log. Active time on VINC Code is shown beside them and never added.
+- **Active time** is counted only while the page is in front and in use. The server credits at most the time that really
+  passed and stores one total per student, day and strand. What students type or draw in a lab is never sent.
+- `npm run check:cbse` compares every answer with its explanation and checks hours, modules, projects and links. Run it
+  after any change to the content.
+- Puzzles have no recorded voice yet. To record a class, add it to `PUZZLE_VOICE_GRADES` in `src/lib/voice.ts` and run
+  `npm run voice` (uses ElevenLabs credits). A read-aloud button appears only on puzzles that have a recording.
 
 ## Logging in and signing up
 

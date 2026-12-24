@@ -26,6 +26,8 @@ const WORK: Record<string, string[]> = {
 export function seedCbse(db: DB, a: { sectionId: number; grade: number; teacherId: number; students: { id: number; name: string; star: boolean; share: number }[]; rnd: () => number }) {
   const { grade: g, rnd } = a, year = schoolYear(), start = Date.parse(year.start), span = Math.max(1, Math.floor((Date.now() - start) / DAY)), part = Math.min(1, span / 330);
   const iso = (d: number) => new Date(Math.max(start, Date.now() - d * DAY)).toISOString(), dayOf = (d: number) => { const x = today(new Date(Date.now() - d * DAY)); return x < year.start ? year.start : x; };
+  /** No lessons on Sundays, not even in the demo. */
+  const schoolDay = (d: number) => { const x = dayOf(d); return new Date(x).getUTCDay() === 0 ? dayOf(d + 1) : x; };
   const result = db.prepare('INSERT INTO learn_results (student_id, item_id, tries, stars, solved_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)');
   const time = db.prepare('INSERT INTO learning_time (student_id, day, strand, seconds, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(student_id, day, strand) DO UPDATE SET seconds = seconds + excluded.seconds');
   const log = db.prepare('INSERT INTO lesson_log (section_id, day, strand, minutes, topic, note, by_user, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
@@ -59,7 +61,7 @@ export function seedCbse(db: DB, a: { sectionId: number; grade: number; teacherI
     }
   });
 
-  const lessons = (strand: string, hours: number, topics: string[]) => { const n = Math.round(hours * part * (0.82 + rnd() * 0.16)); for (let k = 0; k < n; k++) { const back = span * (1 - (k + 0.5) / n); log.run(a.sectionId, dayOf(back), strand, 60, topics[Math.floor(k / n * topics.length)], null, a.teacherId, iso(back)); } };
+  const lessons = (strand: string, hours: number, topics: string[]) => { const n = Math.round(hours * part * (0.82 + rnd() * 0.16)); for (let k = 0; k < n; k++) { const back = span * (1 - (k + 0.5) / n); log.run(a.sectionId, schoolDay(back), strand, 60, topics[Math.floor(k / n * topics.length)], null, a.teacherId, iso(back)); } };
   lessons('ct', g <= 5 ? 50 : 40, chapters.slice(0, reached).map(c => `Chapter ${c.n}: ${c.title}`));
   if (g >= 6) { lessons('ai', 20, mods.slice(0, modsReached).map(m => `Module ${m.n}: ${m.title}`)); lessons('project', 40, projects.slice(0, part > 0.55 ? 2 : 1).map(p => p.title)); }
   a.students.slice(0, 5).forEach((s, i) => { const k = SKILL_LIST[i % 4]; obs.run(a.sectionId, s.id, dayOf(4 + i * 9), k, i % 2 ? 2 : i === 0 ? 4 : 3, `${s.name.split(' ')[0]}: ${NOTES[k][i % 2].charAt(0).toLowerCase()}${NOTES[k][i % 2].slice(1)}`, a.teacherId, iso(4 + i * 9)); });

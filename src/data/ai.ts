@@ -34,7 +34,7 @@ export const AI_MODULES: AiModule[] = [
       { icon: '🤖', title: 'What is AI?', text: ['Artificial Intelligence (AI) is when a computer does a job that usually needs human thinking: knowing a face, understanding speech, or guessing the next word.', 'It does this by finding patterns in lots of examples. It does not have feelings, and it does not "know" things the way you do.'], example: 'A phone that groups all the photos of your grandmother is using AI.' },
       { icon: '⚙️', title: 'AI or automation?', text: ['Automation follows fixed rules that a person wrote. It does the same thing every time.', 'AI learns its rules from examples, so it can handle something it has not seen before. It can also get it wrong.'], example: 'A lift that goes to floor 3 when you press 3 is automation. A camera that spots a helmet in any photo is AI.' },
       { icon: '🧠', title: 'People and machines', text: ['Machines are fast, never bored, and good at looking through thousands of examples.', 'People understand meaning, care about others, use common sense, and can learn from just one or two examples.'], example: 'A child learns what a camel is from one trip to a fair. An AI may need many camel photos.' },
-      { icon: '🎓', title: 'Three ways to learn', text: ['Supervised learning: examples come with the right answers, like flash cards.', 'Unsupervised learning: there are no answers. The machine groups things that are alike, like sorting a box of buttons.', 'Reinforcement learning: the machine tries, gets a reward or a penalty, and improves, like training a puppy.'], example: 'Vinc gets a spark when he takes a good path. That is reinforcement learning.' }
+      { icon: '🎓', title: 'Three ways to learn', text: ['Supervised learning: examples come with the right answers, like flash cards.', 'Unsupervised learning: there are no answers. The machine groups things that are alike, like sorting a box of buttons.', 'Reinforcement learning: the machine tries, gets a reward or a penalty, and improves, like training a puppy.'], example: 'A game robot tries many paths and gets a point for each good one. That is reinforcement learning.' }
     ],
     labs: [{ kind: 'sort', title: 'AI or automation?', intro: 'Glitch mixed up the machines. Put each one in the right box.', bins: [{ id: 'ai', label: 'AI: learns from examples', icon: '🧠' }, { id: 'auto', label: 'Automation: fixed rules', icon: '⚙️' }], items: [
       { text: 'A washing machine that runs a 30-minute cycle', bin: 'auto', why: 'It follows the same steps every time.' },
@@ -354,7 +354,7 @@ export const moduleItems = (x: AiModule) => [...x.labs.map((_, i) => labId(x.id,
 /** Five one-hour sessions for the teacher. */
 export const sessionPlan = (x: AiModule) => [
   { title: 'Meet the idea', what: `Read the ${x.cards.length} idea cards together on the big screen. After each one, ask for an example from home.` },
-  { title: 'Hands-on lab', what: x.labs.map(l => l.title).join(' and ') + '. In pairs at a computer, or together on the big screen.' },
+  { title: 'Hands-on lab', what: x.labs.map(l => `"${l.title}"`).join(' and ') + ', in pairs at a computer, or together on the big screen.' },
   { title: `Class activity: ${x.activity.title}`, what: `No computer needed. You need: ${x.activity.needs}.` },
   { title: 'Talk it over', what: x.talk },
   { title: 'Show what you know', what: 'Each student takes the five-question quiz and writes the journal entry. Add what you noticed to the observation journal.' }
