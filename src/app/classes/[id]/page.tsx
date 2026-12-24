@@ -10,6 +10,7 @@ import { lessonsForGrade } from '@/data/lessons';
 import { ASSESSMENTS } from '@/data/assessments';
 import { addStudentsAction, assignAction, removeStudentAction, resetStudentAction, unassignAction } from '@/app/teacher/actions';
 import { ROLE_HOME } from '@/lib/types';
+import { stuckCount } from '@/lib/stuck';
 import { sectionWeak } from '@/lib/practice';
 import { PASS_PCT, certificatesOf } from '@/lib/certificates';
 
@@ -19,7 +20,7 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
   if (!section) notFound();
   if (!canSeeSection(user, section)) redirect(ROLE_HOME[user.role]);
   const manage = canManageSection(user, section);
-  const students = studentsOfSection(section.id);
+  const students = studentsOfSection(section.id), stuck = stuckCount(section.id);
   const lessonTotal = lessonsForGrade(section.grade).length;
   const lessonsDone = lessonsDoneInSection(section.id, section.grade);
   const showAdv = section.grade >= 5, advDone = showAdv ? adventureDoneInSection(section.id) : new Map<number, number>();
@@ -39,7 +40,7 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
           <div className="eyebrow" style={{ marginTop: 8 }}>{section.school_name} · Class {section.grade}</div>
           <h1>Section {section.name}</h1>
           <p className="muted">Teacher: {section.teacher_name ?? 'not assigned yet'}</p>
-        </div><div className="row">{manage && <Link className="btn" href={`/studio?class=${section.id}`}>Vinc Studio</Link>}<Link className="btn primary" href={`/classes/${section.id}/cbse`}>CBSE class record</Link></div></div>
+        </div><div className="row">{manage && <Link className="btn" href={`/studio?class=${section.id}`}>Vinc Studio</Link>}<Link className="btn" href={`/classes/${section.id}/help`}>Who needs help{stuck ? ` (${stuck})` : ''}</Link><Link className="btn primary" href={`/classes/${section.id}/cbse`}>CBSE class record</Link></div></div>
         <div className="stats">
           <Stat label="Students" value={students.length} />
           <Stat label="Game levels done" value={pct(levelAvg)} hint="average for this class's levels" />

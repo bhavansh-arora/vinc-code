@@ -31,3 +31,6 @@ export const ROLE_LABEL: Record<Role, string> = {
   parent: 'Parent',
   sales: 'Sales demo'
 };
+
+/** "Class 3-A", whether the school named the section "A" or "3-A". */
+export const classLabel = (s: { grade: number; name: string }) => `Class ${s.name.startsWith(String(s.grade)) ? s.name : `${s.grade}-${s.name}`}`;

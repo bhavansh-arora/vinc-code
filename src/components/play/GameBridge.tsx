@@ -9,7 +9,7 @@ import Ambient from './Ambient';
 import Buddy, { type BuddyEvent } from './Buddy';
 import { useMusic } from './music';
 import CodeEditor, { type EditorApi } from './CodeEditor';
-import { OopsBubble, TutorCard, WinCard, saveRun, usePlayback } from './GameParts';
+import { OopsBubble, TutorCard, WinCard, saveRun, sendTry, usePlayback } from './GameParts';
 import { localProgress, sfx, speak } from './fx';
 import { checkScript, type ScriptResult } from '@/lib/vincscript';
 import { lessonXp, playStars, unlockedFrom } from '@/lib/playcore';
@@ -58,10 +58,10 @@ export default function GameBridge({ level, user, saved }: { level: Bridge; user
     if (!ready) return;
     sfx('pop'); setWin(null);
     const r = checkScript({ kind: 'script', maps: level.maps, require: level.require }, code); setResult(r);
-    if (!r.runs.length) { setPhase('lost'); sfx('lose'); react('error'); return; }
+    if (!r.runs.length) { sendTry(level.id, code, r.error ?? r.missing?.[0], student); setPhase('lost'); sfx('lose'); react('error'); return; }
     setPhase('run'); react('start');
     const res = await pb.play(r.runs, react);
-    if (!res.ok || !r.passed) { setPhase('lost'); sfx('lose'); react('fail'); return; }
+    if (!res.ok || !r.passed) { sendTry(level.id, code, r.runs[res.board]?.error ?? r.missing[0], student); setPhase('lost'); sfx('lose'); react('fail'); return; }
     const stars = playStars(r.blocks, level.par), newBest = Math.max(best, stars), gained = student ? lessonXp(level.xpType, newBest) - lessonXp(level.xpType, best) : 0;
     lastGood.current = code;
     const saving = saveRun(level.id, code, stars, student);

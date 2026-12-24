@@ -55,8 +55,10 @@ export function startCell(map: string[]): [number, number] {
 }
 const endCell = (map: string[], run: BoardRun): [number, number] => { const t = run.trace.at(-1); return t ? [t.r, t.c] : startCell(map); };
 
+/** Jump is new in Class 4 lesson 7, Code Bridge 6 and Adventure 2-6. Questions about earlier levels must not use it. */
+const knowsJump = (id: string) => !/^(3-L|4-L[1-6]$|br-[1-5]$|adv-1-|adv-2-[1-5]$)/.test(id);
 /** Lines that look almost right: the usual mistakes. */
-export function wrongTwins(line: string): string[] {
+export function wrongTwins(line: string, jump = true): string[] {
   const out: string[] = [], add = (s: string) => { if (s !== line && !out.includes(s)) out.push(s); };
   const bare = line.replace(/"[^"]*"/g, m => ' '.repeat(m.length));
   if (/turn_?[lL]eft|turn_?[rR]ight/.test(bare)) add(turnCode(line, 4));
@@ -67,7 +69,7 @@ export function wrongTwins(line: string): string[] {
   if (/ == /.test(bare)) add(line.replace(' == ', ' != ')); else if (/ != /.test(bare)) add(line.replace(' != ', ' == '));
   if (/ \+ /.test(bare)) add(line.replace(' + ', ' - '));
   if (/\bTrue\b/.test(bare)) add(line.replace(/\bTrue\b/, 'False')); else if (/\bFalse\b/.test(bare)) add(line.replace(/\bFalse\b/, 'True'));
-  if (/^\s*jump\(\)/.test(line)) add(line.replace('jump', 'step')); else if (/^\s*step\(\)/.test(line)) add(line.replace('step', 'jump'));
+  if (/^\s*jump\(\)/.test(line)) add(line.replace('jump', 'step')); else if (jump && /^\s*step\(\)/.test(line)) add(line.replace('step', 'jump'));
   if (/^\s*return /.test(line)) add(line.replace(/return (.+)$/, 'print($1)'));
   if (/crate_ahead/.test(bare)) add(line.replace('crate_ahead', 'at_spark'));
   if (/\bnot in\b/.test(bare)) add(line.replace('not in', 'in'));
@@ -109,7 +111,7 @@ const noSparks = (m: string[]) => m.map(r => r.replace(/\*/g, '.'));
 function tapPrograms(s: Src): { map: string[]; code: string }[] {
   const lang = s.lang === 'blocks' ? 'blocks' as const : 'script' as const, out: { map: string[]; code: string }[] = [];
   const lines = codeLines(s.solution), plain = !SPARK_WORDS.test(s.solution);
-  const tries = [s.solution, ...lines.flatMap((l, i) => wrongTwins(l).map(t => [...lines.slice(0, i), t, ...lines.slice(i + 1)].join('\n')))].filter(canRun);
+  const tries = [s.solution, ...lines.flatMap((l, i) => wrongTwins(l, knowsJump(s.id)).map(t => [...lines.slice(0, i), t, ...lines.slice(i + 1)].join('\n')))].filter(canRun);
   for (const m of s.maps) for (const code of tries) {
     const map = plain ? noSparks(m) : m, run = runBoard(lang, map, code); if (!run) continue;
     const moves = run.trace.filter(t => t.a !== 'turn').length, [r, c] = endCell(map, run), [r0, c0] = startCell(map);
@@ -128,7 +130,7 @@ function gapPrograms(s: Src): { map: string[]; lines: string[]; at: number; opti
     if (/^\s*(def|else)/.test(line)) return;
     const pad = line.match(/^ */)![0], opens = line.trimEnd().endsWith(':');
     const others = opens ? [] : lines.filter(l => !l.trimEnd().endsWith(':')).map(l => pad + l.trim());
-    const wrong = uniq([...wrongTwins(line), ...others, ...(opens ? [] : [pad + (lang === 'blocks' ? 'turnLeft()' : 'turn_left()')])]).filter(o => o.trim() !== line.trim() && !works([...lines.slice(0, at), o, ...lines.slice(at + 1)].join('\n')));
+    const wrong = uniq([...wrongTwins(line, knowsJump(s.id)), ...others, ...(opens ? [] : [pad + (lang === 'blocks' ? 'turnLeft()' : 'turn_left()')])]).filter(o => o.trim() !== line.trim() && !works([...lines.slice(0, at), o, ...lines.slice(at + 1)].join('\n')));
     if (wrong.length >= 2) out.push({ map: s.maps[0], lines, at, options: [line, ...wrong.slice(0, 2)] });
   });
   return out;
@@ -176,7 +178,7 @@ function orderFrom(s: Src, code: string, maps: string[][], check?: Check, requir
   // A long table of data at the top is given, so there are never too many lines to sort.
   const firstDef = all.findIndex(l => /^def /.test(l)), given = all.length > 10 && firstDef > 1 ? all.slice(0, firstDef) : [], lines = all.slice(given.length);
   const want = s.lang === 'blocks' ? (s.grade === 3 || scaffold ? 0 : 1) : s.grade >= 7 && lines.length <= 8 && !scaffold ? 2 : 1;
-  const extra = shuffle(uniq(lines.flatMap(wrongTwins)).filter(l => !lines.includes(l)), s.id + code).slice(0, Math.max(want, lines.length === 2 && !scaffold ? 2 : 0));
+  const extra = shuffle(uniq(lines.flatMap(l => wrongTwins(l, knowsJump(s.id)))).filter(l => !lines.includes(l)), s.id + code).slice(0, Math.max(want, lines.length === 2 && !scaffold ? 2 : 0));
   let pool = shuffle([...lines, ...extra], s.id + 'pool' + code);
   if (pool.join('\n').startsWith(lines.join('\n'))) pool = [...pool.slice(1), pool[0]];
   return { lang: s.lang, maps, pool, count: lines.length, extra: extra.length, ...(given.length ? { given: given.join('\n') } : {}), ...(s.lang === 'python' ? { check } : { require }), solution: code };

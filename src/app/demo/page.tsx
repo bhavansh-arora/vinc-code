@@ -26,6 +26,7 @@ export default async function DemoHome() {
   if (!school || !teacher) {
     return <Shell user={user}><div className="alert warn">The demo school is not set up on this server. Restart it (the demo is built at start), or check that SALES_DEMO is not set to off.</div></Shell>;
   }
+  const helpId = q.get<{ id: number }>('SELECT id FROM sections WHERE teacher_id = ? AND grade = 4 ORDER BY id LIMIT 1', teacher.id)?.id ?? 0;
   const schoolName = q.get<{ name: string }>('SELECT name FROM schools WHERE id = ?', school.school_id)!.name;
   const counts = q.get<{ students: number; sections: number; teachers: number }>(`SELECT
     (SELECT COUNT(*) FROM users WHERE school_id = ? AND role = 'student') AS students,
@@ -112,6 +113,12 @@ export default async function DemoHome() {
             <p className="small muted">Students say what a program will do before they run it. Later they put mixed-up lines in order and change their own program.</p>
             <ul className="demo-points"><li>Five practice questions a day, with hard ideas coming back more often</li><li>Code Bridge: eight levels from picture blocks to typed Python</li><li>Teachers see which ideas the class finds hard</li></ul>
             <div className="row"><a className="btn primary small" href={go('student-5', '/practice')}>Daily practice</a><a className="btn small" href={go('student-4', '/play?track=bridge')}>Code Bridge</a><a className="btn small" href={go('student-3', '/play/3-L11')}>A level that asks first</a></div>
+          </section>
+          <section className="card demo-card">
+            <div className="eyebrow">9 · Teacher kit</div><h2>🧑‍🏫 Ready for the next period</h2>
+            <p className="small muted">A teacher who has never coded can teach with this: every step, every answer, and what to say to a student who is stuck.</p>
+            <ul className="demo-points"><li>72 plans of 40 minutes, with a projector view and worksheets</li><li>25 activities that need no computer</li><li>Who is stuck right now, on what, and what to say</li></ul>
+            <div className="row"><a className="btn primary small" href={go('teacher', '/teach')}>Teacher kit</a><a className="btn small" href={go('teacher', '/teach/show/4-L4')}>Projector mode</a><a className="btn small" href={go('teacher', `/classes/${helpId}/help`)}>Who needs help</a></div>
           </section>
           <section className="card demo-card">
             <div className="eyebrow">Also · Parent</div><h2>👪 {parent?.name ?? 'Parent'}</h2>

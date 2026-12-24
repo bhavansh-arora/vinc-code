@@ -72,7 +72,9 @@ export interface PracticeDay { day: string; items: DayItem[]; finished: boolean;
 /** Today's practice. It is made once and then kept, so a page reload does not change the questions. */
 export function practiceToday(studentId: number, save: boolean): PracticeDay {
   const day = today(), row = q.get<DayRow>('SELECT items, finished_at FROM practice_days WHERE student_id = ? AND day = ?', studentId, day);
-  if (row) return { day, items: readItems(row.items), finished: !!row.finished_at, ready: true, levelsToGo: 0 };
+  // After an update a question may no longer exist: then make today's practice again.
+  if (row && !row.finished_at && readItems(row.items).some(i => !practiceQuestion(i.k))) { if (save) q.run('DELETE FROM practice_days WHERE student_id = ? AND day = ?', studentId, day); }
+  else if (row) return { day, items: readItems(row.items), finished: !!row.finished_at, ready: true, levelsToGo: 0 };
   const passed = [...pools(studentId).values()].reduce((t, l) => t + l.length, 0);
   if (passed < OPENS_AT) return { day, items: [], finished: false, ready: false, levelsToGo: OPENS_AT - passed };
   const items = makeDay(studentId, day);

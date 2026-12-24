@@ -41,7 +41,7 @@ const FAQ = [
   ['Does my child need to know how to type?', 'No. Classes 3 and 4 snap blocks together by tapping or dragging. Typing starts in Class 5, one line at a time, with buttons that insert the code.'],
   ['Is it real coding?', 'Yes. Blocks are real programs with sequences, loops and jumps, and from Class 5 students write real Python that runs in the browser. Every lesson is checked automatically.'],
   ['What does a student need?', 'Any laptop, Chromebook or tablet with a modern browser. Nothing to install. The 3D board falls back to a flat board on older devices.'],
-  ['How do teachers track progress?', 'Teachers see each student\'s lessons, stars, game levels and assessment scores, question by question. They can assign assessments and reset passwords.'],
+  ['How do teachers track progress?', 'Teachers see each student\'s lessons, stars, game levels and assessment scores, question by question. During a lesson they see who is stuck and on what. They can assign assessments and reset passwords.'],
   ['Does it follow the CBSE CT and AI curriculum?', 'Yes, it follows the framework published for 2026–27: four thinking skills in Classes 3 to 8, AI modules and projects in Classes 6 to 8. Teachers get a class record of hours and skills. VINC Code is not affiliated with or approved by CBSE.'],
   ['Is it safe for children?', 'Students have no email address, chat or ads. They sign in with a username from their school, and only their school and linked parents can see their work. What they make in Vinc Studio is shown to their own class after the teacher has checked it, and classmates cannot write comments.'],
   ['How does a school join?', 'Contact VINC Lab. We send a School ID by email; the school registers, then shares joining codes with its teachers and students.']
@@ -202,6 +202,20 @@ export default async function Home() {
               </div>
             </Reveal>
             <Reveal delay={120}><PredictDemo /></Reveal>
+          </div>
+        </section>
+
+        <section className="lp-section" id="teachers">
+          <div className="lp-headrow"><Reveal>
+            <div className="lp-head">
+              <div className="eyebrow">For teachers</div>
+              <h2>Never taught coding? You are ready on Monday.</h2>
+              <p>Every lesson comes with a plan for a 40-minute period, all the answers, and the words to say when a student is stuck.</p>
+            </div>
+          </Reveal><Deco3D kind="cube" /></div>
+          <div className="lp-kit">
+            {([['📋', '72 lesson plans', 'Five timed parts, from the warm-up to the exit question. Print them, or follow them on a phone.'], ['📽️', 'Projector mode', 'Big, calm slides with a live board. Run code together and reveal answers when the class is ready.'], ['✂️', 'No computer? No problem', '25 activities with cards, claps and chalk, and worksheets in four versions.'], ['🙋', 'Who is stuck, and on what', 'See it while the class is coding: the level, the program they wrote, and what to say.']] as const).map(([i, h, t], k) => (
+              <Reveal key={h} delay={k * 80}><div className="lp-kitcard"><span aria-hidden="true">{i}</span><b>{h}</b><p>{t}</p></div></Reveal>))}
           </div>
         </section>
 

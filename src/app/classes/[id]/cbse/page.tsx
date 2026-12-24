@@ -15,6 +15,7 @@ import { OBS_LEVELS, STRAND_ICON, STRAND_NAME, schoolYear, strandsFor, today } f
 import { SKILL_INFO, SKILL_LIST } from '@/data/ct/kit';
 import { PROJECTS_A_YEAR, RUBRIC_MAX, projectById } from '@/data/projects';
 import { ROLE_HOME } from '@/lib/types';
+import { lessonById } from '@/data/lessons';
 import { deleteLessonAction, logLessonAction, observeAction } from '../../cbse-actions';
 
 export const metadata: Metadata = { title: 'CBSE class record' };
@@ -24,10 +25,11 @@ function LogList({ rows, sectionId, manage }: { rows: LogRow[]; sectionId: numbe
     {manage && <div className="no-print"><ActionForm action={deleteLessonAction} submit="Remove" className="row" buttonClass="btn small quiet"><input type="hidden" name="sectionId" value={sectionId} /><input type="hidden" name="id" value={l.id} /></ActionForm></div>}</div>)}</div>;
 }
 
-export default async function ClassRecordPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ClassRecordPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ taught?: string }> }) {
   const user = await requireRole('admin', 'school', 'teacher'), section = getSection(Number((await params).id));
   if (!section) notFound();
   if (!canSeeSection(user, section)) redirect(ROLE_HOME[user.role]);
+  const taught = lessonById((await searchParams).taught ?? '');
   const manage = canManageSection(user, section), rec = classRecord(section), log = logOf(section.id), obs = observationsOf(section.id), g = section.grade, year = schoolYear(), senior = g >= 6;
   const toMark = rec.rows.flatMap(r => r.projects.filter(p => projectStatus(p) === 'Submitted').map(p => ({ r, p })));
   return (
@@ -44,12 +46,12 @@ export default async function ClassRecordPage({ params }: { params: Promise<{ id
           <p className="small muted">Time on VINC Code is shown next to the hours but not added to them, because much of it happens during the lessons you log.{!senior && ' In Classes 3 to 5 these hours are part of Maths and The World Around Us.'}</p>
         </section>
 
-        {manage && <section className="card stack no-print" style={{ gap: 12 }}><h2>Add a lesson</h2>
+        {manage && <section id="add" className="card stack no-print" style={{ gap: 12 }}><h2>Add a lesson</h2>
           <ActionForm action={logLessonAction} submit="Add to the log" className="form-grid"><input type="hidden" name="sectionId" value={section.id} />
             <div className="field"><label htmlFor="l-day">Day</label><input className="input" id="l-day" name="day" type="date" required defaultValue={today()} max={today()} /></div>
             <div className="field"><label htmlFor="l-strand">About</label><select className="input" id="l-strand" name="strand">{strandsFor(g).map(s => <option key={s} value={s}>{STRAND_NAME[s]}</option>)}</select></div>
             <div className="field"><label htmlFor="l-min">Minutes</label><input className="input" id="l-min" name="minutes" type="number" min={5} max={300} required defaultValue={40} /></div>
-            <div className="field"><label htmlFor="l-topic">What you taught</label><input className="input" id="l-topic" name="topic" maxLength={120} required placeholder="e.g. Chapter 4 puzzles" /></div>
+            <div className="field"><label htmlFor="l-topic">What you taught</label><input className="input" id="l-topic" name="topic" maxLength={120} required placeholder="e.g. Chapter 4 puzzles" defaultValue={taught ? `VINC Code lesson ${taught.n}: ${taught.title}` : undefined} /></div>
             <div className="field"><label htmlFor="l-note">Note (if you like)</label><input className="input" id="l-note" name="note" maxLength={500} /></div>
           </ActionForm></section>}
 

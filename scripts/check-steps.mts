@@ -18,6 +18,8 @@ const { hasDashes } = { hasDashes: (t: string) => /\u2014/.test(t) };
 const show = process.argv.includes('--show');
 
 let bad = 0;
+/** Levels before jump is taught. */
+const EARLY = /^(3-L|4-L[1-6]$|br-[1-5]$|adv-1-|adv-2-[1-5]$)/;
 const fail = (id: string, msg: string) => { bad++; console.log('✗', id, msg); };
 const py: { id: string; code: string; check: unknown; pass: boolean }[] = [], ask: { id: string; code: string; inputs: unknown[]; want: string; others: string[] }[] = [];
 const count = { predict: 0, order: 0, change: 0, practice: 0 };
@@ -47,6 +49,10 @@ for (const id of ALL_STEP_LEVELS) {
       if (show) console.log('predict', id, p.pub.code.replace(/\n/g, ' | '), '→', r, cc, r === r0 && cc === c0 ? '(stays)' : '', p.why);
       if (p.pub.code.trim() === src.solution.trim()) fail(id, 'the predict step shows the answer');
     }
+  }
+  if (EARLY.test(id)) {
+    const seen = [p?.pub, S.orderOf(id)?.pool, S.changeOf(id), ...S.practiceKeys(id).map(k => S.practiceQuestion(k)?.pub)];
+    if (seen.some(x => /jump/.test(JSON.stringify(x ?? '')))) fail(id, 'uses jump before it is taught');
   }
   const o = S.orderOf(id);
   if (o) {

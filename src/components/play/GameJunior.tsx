@@ -10,7 +10,7 @@ import { useMusic } from './music';
 import { StoryGate, storySeen } from './Cutscene';
 import JuniorStrip from './JuniorStrip';
 import CodePeek from './CodePeek';
-import { OopsBubble, TutorCard, WinCard, saveRun, usePlayback } from './GameParts';
+import { OopsBubble, TutorCard, WinCard, saveRun, sendTry, usePlayback } from './GameParts';
 import { localProgress, sfx, speak } from './fx';
 import { blocksToText, checkBlocks, flatten, parseBlocks, type Block, type BlocksResult } from '@/lib/blocks';
 import { lessonXp, playStars, unlockedFrom } from '@/lib/playcore';
@@ -59,8 +59,8 @@ export default function GameJunior({ level, user, saved, xp }: { level: Junior; 
     setResult(r); setPhase('run'); setWin(null);
     react('start');
     const res = await pb.play(r.runs, react);
-    if (!res.ok && r.runs[res.board]?.ok === false) { setPhase('lost'); sfx('lose'); react('fail'); speak(r.runs[res.board].error ?? 'Not yet. Try again!', false, 'glitch'); return; }
-    if (!r.passed) { setPhase('lost'); sfx('lose'); react('fail'); speak(r.missing[0] ?? 'Not yet!', false, 'glitch'); return; }
+    if (!res.ok && r.runs[res.board]?.ok === false) { sendTry(level.id, blocksToText(prog), r.runs[res.board].error, student); setPhase('lost'); sfx('lose'); react('fail'); speak(r.runs[res.board].error ?? 'Not yet. Try again!', false, 'glitch'); return; }
+    if (!r.passed) { sendTry(level.id, blocksToText(prog), r.missing[0], student); setPhase('lost'); sfx('lose'); react('fail'); speak(r.missing[0] ?? 'Not yet!', false, 'glitch'); return; }
     const stars = playStars(r.blocks, level.par), newBest = Math.max(best, stars);
     const gained = student ? lessonXp(level.xpType, newBest) - lessonXp(level.xpType, best) : 0;
     lastGood.current = blocksToText(prog);

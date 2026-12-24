@@ -8,7 +8,7 @@ import GameTop from './GameTop';
 import Ambient from './Ambient';
 import Buddy, { type BuddyEvent } from './Buddy';
 import CodeEditor, { type EditorApi } from './CodeEditor';
-import { OopsBubble, TutorCard, WinCard, usePlayback } from './GameParts';
+import { OopsBubble, TutorCard, WinCard, usePlayback, sendTry } from './GameParts';
 import { localProgress, saveLocal, sfx, speak } from './fx';
 import { useMusic } from './music';
 import { StoryGate, storySeen } from './Cutscene';
@@ -86,6 +86,7 @@ export default function GamePython({ level, user, saved, xp }: { level: Py; user
     if (isBoard && r.runs.length) { const res = await pb.play(r.runs, react); ok = ok && res.ok; }
     else await new Promise(res => setTimeout(res, 900));
     if (!ok) {
+      sendTry(level.id, code, r.error?.split('\n')[0] ?? r.missing?.[0] ?? 'The program ran, but it did not do what the task asks.', student);
       setPhase('lost'); sfx('lose'); setPulse(p => ({ kind: 'oops', n: (p?.n ?? 0) + 1 }));
       speak(r.error?.split('\n')[0] ?? r.missing?.[0] ?? 'Not yet!', false, 'glitch'); return;
     }

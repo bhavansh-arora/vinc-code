@@ -56,6 +56,12 @@ export async function saveRun(id: string, code: string, stars: number, student: 
   } catch { return null; }
 }
 
+/** Tells the server about a run that did not solve the level, so the teacher can see who is stuck. Never blocks the game. */
+export function sendTry(id: string, code: string, message: string | null | undefined, student: boolean) {
+  if (!student) return;
+  fetch('/api/play/try', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, code: code.slice(0, 4000), message: (message ?? '').slice(0, 200) }) }).catch(() => {});
+}
+
 /** A crew member's speech card, read aloud when the player taps the button. */
 export function TutorCard({ tutor, title, text, button, onGo, onlyRecorded }: { tutor: CharId; title: string; text: string; button: string; onGo: () => void; /** Stay silent when this line has no recorded voice. */ onlyRecorded?: boolean }) {
   const recorded = useRecorded(text, tutor), voice = recorded || !onlyRecorded;

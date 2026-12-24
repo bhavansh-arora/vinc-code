@@ -14,10 +14,11 @@ import { ASSESSMENTS, grade as gradeAttempt, type Assessment } from '../data/ass
 import { levelsForGrade } from './levels';
 import { seedCbse } from './demo-cbse';
 import { seedStudio } from './demo-studio';
+import { seedTeach } from './demo-teach';
 import { seedSteps } from './demo-steps';
 
 /** Raise this when the demo data changes, so live servers rebuild it. */
-export const DEMO_VERSION = 4;
+export const DEMO_VERSION = 5;
 const STALE_DAYS = 7;
 
 const user = (key: string) => DEMO_PROFILES.find(p => p.key === key)!.username;
@@ -115,7 +116,7 @@ function build(db: DB) {
       if (star) featured[g] = id;
       // Lessons for the class: the featured students are the stars of the demo.
       const n = star ? (CERTIFIED_FEATURED.has(g) ? lessons.length : lessons.length - 3)
-        : i <= 2 ? lessons.length : 3 + Math.floor(rnd() * (lessons.length - 3));
+        : i <= 2 ? lessons.length : isA && i === 4 ? done[3] : 3 + Math.floor(rnd() * (lessons.length - 3)); // two students on the same lesson, for "who needs help"
       done.push(n);
       lessons.forEach((l, k) => {
         if (k > n) return;
@@ -163,6 +164,7 @@ function build(db: DB) {
     });
     const gC = assign(cc.id, 3, 10);
     ids.forEach((sid, i) => { if (i % 2 === 1) take(gC, cc, sid, Math.round(cc.questions.length * (0.5 + rnd() * 0.5)), rnd() * 2); });
+    seedTeach(db, { grade: g, students: ids, done, isA, rnd });
   }
 
   // A parent with two children in the school.

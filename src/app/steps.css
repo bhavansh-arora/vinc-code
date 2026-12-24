@@ -49,7 +49,7 @@ button.dl-cell:focus-visible { outline: 3px solid #5B3FB0; outline-offset: -3px;
 .dl-code code, .dl-line code, .dl-slot code, .gb-tile code { font-family: var(--mono); white-space: pre; }
 .dl-no { flex: none; width: 1.5em; text-align: right; font-family: var(--mono); font-size: .8em; color: #9BA1BF; }
 .dl-code.text li.on { background: rgba(255, 224, 106, .28); box-shadow: inset 4px 0 0 #FFE06A; } .dl-code li.err { background: rgba(233, 85, 142, .35); }
-.dl-code.blocks { background: #DCEBF7; gap: 6px; }
+.dl-code.blocks { background: #DCEBF7; color: #2B1A10; gap: 6px; }
 .dl-code.blocks .dl-no { color: #4A6A86; }
 .dl-code.blocks li.on { background: #FFF0A8; box-shadow: 0 0 0 3px #F0A83A; }
 .dl-brow { display: inline-flex; align-items: center; gap: 10px; font-family: var(--game); font-size: 1.02rem; }

@@ -159,6 +159,25 @@ Each of the 112 levels has up to three extra steps, called gems:
 Code: `src/lib/steps.ts` (makes and checks the steps), `src/lib/practice.ts`, `src/lib/steps-db.ts`, `src/components/steps/`,
 `src/data/steps/`.
 
+## Teacher kit (`/teach`)
+
+For teachers, schools and admins. Students cannot open it, because the answers are in the pages.
+
+- **Plans** (`/teach/plan/3-L4`): a 40-minute period in five parts (6 warm-up, 7 show and predict, 17 coding, 5 talk, 5 exit
+  question) for each of the 72 lessons, with answers, what students often get wrong, and what to say. Made for printing.
+- **Projector mode** (`/teach/show/3-L4`): nine full-screen slides with a live board and editor, a timer, and answers that
+  appear when the teacher asks for them. Keys: arrows to move, **F** full screen, **B** blank.
+- **Worksheets** (`/teach/worksheet/3-L4`): six questions on paper, in four versions with an answer key each. The questions
+  come from daily practice, so `npm run check:steps` has already proved them.
+- **No computer needed**: 25 activities, and a page of command cards to cut out (`/teach/cards`).
+- **Who needs help** (`/classes/<id>/help`): a student is shown after three runs of a level that did not work, with their
+  program and what to say, and disappears when the level is solved. It also lists levels that two or more students are stuck
+  on, students who are ready for more, and students with no work for a week. The page updates every 20 seconds.
+
+The game sends each failed run of an unsolved level to `/api/play/try`, which keeps the count and the latest program (table
+`level_tries`). Text: `src/data/teach/`. Plan and worksheet builder: `src/lib/teach.ts`. Help page: `src/lib/stuck.ts`.
+`npm run check:teach` checks every plan and worksheet, and proves the exit answers that a computer can check.
+
 ## CBSE pack: Think Lab and class record
 
 Follows the CBSE CT and AI curriculum framework for Classes 3 to 8 (2026-27). VINC Code is **not affiliated with or

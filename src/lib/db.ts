@@ -126,6 +126,7 @@ function open(): DB {
   migrateV6(db);
   migrateV7(db);
   migrateV8(db);
+  migrateV9(db);
   bootstrapAdmin(db);
   bootstrapSales(db);
   try { ensureDemoSchool(db); } catch (e) { console.error('Could not build the VINC Demo School:', e); }
@@ -425,6 +426,28 @@ function migrateV8(db: DB) {
         PRIMARY KEY (student_id, day)
       );`);
     db.exec('PRAGMA user_version = 8');
+    db.exec('COMMIT');
+  } catch (e) { db.exec('ROLLBACK'); throw e; }
+}
+
+/** Version 9: failed runs of a level, so that a teacher sees who is stuck and on what. */
+function migrateV9(db: DB) {
+  const version = (db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version;
+  if (version >= 9) return;
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS level_tries (
+        student_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        level_id TEXT NOT NULL,
+        tries INTEGER NOT NULL DEFAULT 0,
+        code TEXT NOT NULL DEFAULT '',
+        message TEXT NOT NULL DEFAULT '',
+        first_at TEXT NOT NULL,
+        last_at TEXT NOT NULL,
+        PRIMARY KEY (student_id, level_id)
+      );`);
+    db.exec('PRAGMA user_version = 9');
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
 }

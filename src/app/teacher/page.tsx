@@ -1,3 +1,5 @@
+import { classLabel } from '@/lib/types';
+import { stuckCount } from '@/lib/stuck';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { Bar, Empty, ScoreBadge, Stat, pct } from '@/components/ui';
@@ -17,6 +19,7 @@ export default async function TeacherHome({ searchParams }: { searchParams: Prom
     const pending = assignments.reduce((t, a) => t + Math.max(0, students.length - a.submitted), 0);
     return { ...s, studentCount: students.length, levelPct, assignments: assignments.length, pending };
   });
+  const help = sections.map(s => ({ ...s, stuck: stuckCount(s.id) })).filter(s => s.stuck);
   const waiting = waitingIn(sections.map(s => s.id)).length;
   const totalStudents = sections.reduce((t, s) => t + s.studentCount, 0);
   const scored = sections.filter(s => s.avg_score !== null);
@@ -25,6 +28,7 @@ export default async function TeacherHome({ searchParams }: { searchParams: Prom
       {pw && <div className="alert ok">Your password has been changed.</div>}
       <div><div className="eyebrow">Teacher</div><h1>Hello, {user.name.split(' ')[0]}!</h1></div>
       {waiting > 0 && <div className="alert info spread"><span><b>{waiting} student creation{waiting === 1 ? '' : 's'}</b> in Vinc Studio {waiting === 1 ? 'is' : 'are'} waiting for your check.</span><Link className="btn small" href="/studio">Look at {waiting === 1 ? 'it' : 'them'}</Link></div>}
+      {help.length > 0 && <div className="alert info spread"><span>{help.map(s => <span key={s.id} style={{ marginRight: 14 }}><b>{s.stuck}</b> stuck in <Link href={`/classes/${s.id}/help`}>{classLabel(s)}</Link></span>)}</span><Link className="btn small" href="/teach">Plan the next lesson</Link></div>}
       <div className="stats">
         <Stat label="Sections" value={sections.length} />
         <Stat label="Students" value={totalStudents} />
