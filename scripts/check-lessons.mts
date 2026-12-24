@@ -61,6 +61,8 @@ for (const c of CHAPTERS) {
   if (c.levels.length < 6) fail(c.key, 'chapter has fewer than 6 levels');
   for (const id of c.levels) if (!playLevel(id)) fail(c.key, 'unknown level ' + id);
 }
+const { BRIDGE } = await import('../src/data/bridge');
+for (const l of BRIDGE) { if (ids.has(l.id)) fail(l.id, 'duplicate id'); ids.add(l.id); if (!checkScript(l.check, l.solution).passed) fail(l.id, 'model solution fails'); }
 console.log(`${ADVENTURE.length} adventure levels and ${CHAPTERS.length} chapters checked`);
 
 const py = LESSONS.filter(l => l.check.kind !== 'blocks');

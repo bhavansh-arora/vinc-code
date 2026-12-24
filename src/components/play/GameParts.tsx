@@ -5,6 +5,7 @@ import CrewArt from '@/components/CrewArt';
 import { crewMember, type CharId } from '@/lib/crew';
 import type { BoardRun } from '@/lib/blocks';
 import { saveLocal, sfx, speak } from './fx';
+import { useRecorded } from '@/components/steps/useRecorded';
 
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
@@ -56,7 +57,8 @@ export async function saveRun(id: string, code: string, stars: number, student: 
 }
 
 /** A crew member's speech card, read aloud when the player taps the button. */
-export function TutorCard({ tutor, title, text, button, onGo }: { tutor: CharId; title: string; text: string; button: string; onGo: () => void }) {
+export function TutorCard({ tutor, title, text, button, onGo, onlyRecorded }: { tutor: CharId; title: string; text: string; button: string; onGo: () => void; /** Stay silent when this line has no recorded voice. */ onlyRecorded?: boolean }) {
+  const recorded = useRecorded(text, tutor), voice = recorded || !onlyRecorded;
   const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => { ref.current?.focus(); }, []);
   return (
@@ -68,8 +70,8 @@ export function TutorCard({ tutor, title, text, button, onGo }: { tutor: CharId;
           <h2 id="gm-tutor-t">{title}</h2>
           <p>{text}</p>
           <div className="gm-row">
-            <button ref={ref} type="button" className="gm-bigbtn" onClick={() => { sfx('pop'); speak(text, false, tutor); onGo(); }}>{button} ▶</button>
-            <button type="button" className="gm-round" onClick={() => speak(text, true, tutor)} aria-label="Read it to me">🔊</button>
+            <button ref={ref} type="button" className="gm-bigbtn" onClick={() => { sfx('pop'); if (voice) speak(text, false, tutor); onGo(); }}>{button} ▶</button>
+            {voice && <button type="button" className="gm-round" onClick={() => speak(text, true, tutor)} aria-label="Read it to me">🔊</button>}
           </div>
         </div>
       </div>
@@ -81,8 +83,8 @@ import { WIN_CHEERS as CHEERS, winLine } from '@/lib/voice';
 const CONFETTI = Array.from({ length: 40 }, (_, i) => ({ l: (i * 37) % 100, d: (i % 10) * 0.06, t: 1.5 + (i % 5) * 0.3, c: ['#D98A1C', '#1F6F66', '#C2502A', '#8C3557', '#4C7424', '#E8B030', '#4FA9D8'][i % 7] }));
 
 /** The level-complete screen: stars dropping onto the scene, XP, and Replay / Next / Map. */
-export function WinCard({ stars, par, unit, xpGained, next, mapHref, onReplay, guest }: {
-  stars: number; par: number; unit: string; xpGained: number; next: string | null; mapHref: string; onReplay: () => void; guest: boolean;
+export function WinCard({ stars, par, unit, xpGained, next, mapHref, onReplay, guest, extra }: {
+  stars: number; par: number; unit: string; xpGained: number; next: string | null; mapHref: string; onReplay: () => void; guest: boolean; /** The invitation to go deeper. */ extra?: React.ReactNode;
 }) {
   const cheer = CHEERS[(par + stars) % CHEERS.length];
   const ref = useRef<HTMLAnchorElement>(null);
@@ -98,6 +100,7 @@ export function WinCard({ stars, par, unit, xpGained, next, mapHref, onReplay, g
         <p>{!unit ? (stars === 3 ? 'Perfect! No hints needed.' : 'Solved! Next time, try it with fewer hints for 3 stars.') : stars === 3 ? `Perfect! ${par} ${unit} or fewer.` : `Solved! Can you do it in ${par} ${unit} for 3 stars?`}</p>
         {xpGained > 0 && <p className="gm-xp">+{xpGained} XP</p>}
         {guest && <p className="gm-small">Playing as a guest: stars are saved on this device. <Link href="/login">Log in</Link> to keep them.</p>}
+        {extra}
         <div className="gm-row center">
           <button type="button" className="gm-round big pink" onClick={onReplay} aria-label="Play this level again">↺</button>
           <Link ref={ref} href={next ? `/play/${next}` : mapHref} className="gm-round big blue" aria-label={next ? 'Next level' : 'Back to the map'}>{next ? '»' : '🗺'}</Link>

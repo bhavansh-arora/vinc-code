@@ -10,6 +10,7 @@ import { lessonsForGrade } from '@/data/lessons';
 import { ASSESSMENTS } from '@/data/assessments';
 import { addStudentsAction, assignAction, removeStudentAction, resetStudentAction, unassignAction } from '@/app/teacher/actions';
 import { ROLE_HOME } from '@/lib/types';
+import { sectionWeak } from '@/lib/practice';
 import { PASS_PCT, certificatesOf } from '@/lib/certificates';
 
 export default async function ClassPage({ params }: { params: Promise<{ id: string }> }) {
@@ -27,6 +28,7 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
   const available = ASSESSMENTS.filter(a => a.grade <= section.grade && !assigned.has(a.id)).sort((a, b) => b.grade - a.grade);
   const levelAvg = students.length ? students.reduce((t, s) => t + s.levelsDone / s.levelsTotal, 0) / students.length * 100 : null;
   const certs = certificatesOf({ sectionIds: [section.id] });
+  const hard = sectionWeak(section.id);
   const back = user.role === 'admin' ? `/admin/schools/${section.school_id}` : ROLE_HOME[user.role];
 
   return (
@@ -63,6 +65,16 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
               ))}</tbody>
             </table></div>
           ) : <Empty>No students yet.{manage ? ' Add them below, then print their login cards.' : ''}</Empty>}
+        </section>
+
+        <section className="card">
+          <div className="card-head"><h2>Ideas to go over again</h2><span className="small muted">From daily practice and predictions</span></div>
+          {hard.length ? (
+            <div className="table-wrap"><table className="data">
+              <thead><tr><th>Idea</th><th>Finding it hard now</th><th>What to say</th></tr></thead>
+              <tbody>{hard.slice(0, 6).map(h => <tr key={h.concept}><td><b>{h.icon} {h.name}</b></td><td style={{ minWidth: 180 }}><Bar amber value={h.students.length / Math.max(1, students.length) * 100} label={`${h.students.length} of ${students.length} students`} /><span className="small muted">{h.students.slice(0, 6).join(', ')}{h.students.length > 6 ? ` and ${h.students.length - 6} more` : ''}</span></td><td className="small">{h.tip.replace(/`/g, '')}</td></tr>)}</tbody>
+            </table></div>
+          ) : <Empty>Nothing stands out yet. Ideas appear here when students get practice questions or predictions wrong.</Empty>}
         </section>
 
         <section className="card">

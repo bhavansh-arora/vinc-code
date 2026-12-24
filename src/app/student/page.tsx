@@ -7,7 +7,12 @@ import { lessonProgressOf, studentHome } from '@/lib/data';
 import { lessonsForGrade } from '@/data/lessons';
 import CrewArt from '@/components/CrewArt';
 import { crewFor } from '@/lib/crew';
-import { rankOf, totalXp } from '@/lib/xp';
+import { rankOf } from '@/lib/xp';
+import { xpOf } from '@/lib/steps-db';
+import { conceptViews, practiceToday, practiceWeek } from '@/lib/practice';
+import ConceptList from '@/components/steps/ConceptList';
+import { WeekDots } from '@/components/steps/PracticePlayer';
+import { BRIDGE } from '@/data/bridge';
 import { ADVENTURE } from '@/data/adventure';
 import { q } from '@/lib/db';
 import { certProgressOf } from '@/lib/certificates';
@@ -31,13 +36,15 @@ export default async function StudentHome() {
   const lp = lessonProgressOf(user.id);
   const lessonsDone = myLessons.filter(l => lp.get(l.id)?.passed_at).length;
   const nextLesson = myLessons.find(l => !lp.get(l.id)?.passed_at);
-  const xp = totalXp([...lp.values()].map(r => [r.lesson_id, r.stars] as [string, number])), rank = rankOf(xp);
+  const xp = xpOf(user.id, [...lp.values()].map(r => [r.lesson_id, r.stars] as [string, number])), rank = rankOf(xp);
   const lessonStars = myLessons.reduce((t, l) => t + (lp.get(l.id)?.stars ?? 0), 0);
   const junior = h.grade <= 4, lessonHref = (id: string) => `/play/${id}`;
   const certs = certProgressOf(user.id);
   const chapters = chapterProgress(h.grade, resultsOf(user.id)), puzzlesDone = chapters.reduce((t, c) => t + c.done, 0), puzzlesAll = chapters.reduce((t, c) => t + c.c.puzzles.length, 0);
   const advDone = ADVENTURE.filter(l => lp.get(l.id)?.passed_at).length, nextAdv = ADVENTURE.find(l => !lp.get(l.id)?.passed_at);
   const made = itemsOf(user.id), back = made.find(i => i.status === 'returned'), shared = made.filter(isLive).length, classmates = user.sectionId ? gallery(user.sectionId, user.id).filter(c => !c.mine) : [], fresh = classmates.filter(c => !c.mineDone).length;
+  const practice = practiceToday(user.id, false), ideas = conceptViews(user.id), leftToday = practice.items.filter(i => i.a === null).length;
+  const nextBridge = BRIDGE.find(l => !lp.get(l.id)?.passed_at), bridgeDone = BRIDGE.filter(l => lp.get(l.id)?.passed_at).length;
   return (
     <div className="stack">
       <section className="card" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto', gap: 20, alignItems: 'center' }}>
@@ -64,6 +71,14 @@ export default async function StudentHome() {
         </section>
       )}
       <section className="card stack" style={{ gap: 14 }}>
+        <div className="spread">
+          <div><div className="eyebrow">Daily practice</div><h2>{!practice.ready ? 'Practice opens soon' : practice.finished ? 'Done for today. Well done!' : leftToday < practice.items.length ? `${leftToday} question${leftToday === 1 ? '' : 's'} to go` : `${practice.items.length} quick questions for you`}</h2>
+            <p className="small muted">{practice.ready ? 'Questions from levels you have solved. Ideas that were hard come back more often.' : `Finish ${practice.levelsToGo} more ${practice.levelsToGo === 1 ? 'level' : 'levels'} to open it.`}</p></div>
+          <div style={{ display: 'grid', gap: 10, justifyItems: 'center' }}><WeekDots week={practiceWeek(user.id)} />{practice.ready && !practice.finished && <Link className="btn small primary" href="/practice">🧠 {leftToday < practice.items.length ? 'Go on' : 'Warm up'}</Link>}</div>
+        </div>
+        {ideas.length > 0 && <ConceptList list={ideas.slice(0, 6)} tips />}
+      </section>
+      <section className="card stack" style={{ gap: 14 }}>
         <div className="spread"><div><div className="eyebrow">Think Lab</div><h2>{puzzlesDone} of {puzzlesAll} thinking puzzles solved</h2><p className="small muted">Puzzles for every chapter of your Maths book{h.grade >= 6 ? ', AI labs and projects' : ''}.</p></div>
           <div style={{ minWidth: 220, display: 'grid', gap: 8 }}><Bar value={puzzlesDone / puzzlesAll * 100} label="puzzles solved" /><Link className="btn small primary" href="/learn">Open the Think Lab</Link></div></div>
         <SkillMeters skills={skillsOfStudent(user.id)} />
@@ -77,6 +92,13 @@ export default async function StudentHome() {
         <section className="card stack" style={{ gap: 12 }}>
           <div className="card-head"><h2>My certificates</h2><span className="small muted">Finish your class to earn one</span></div>
           <CertificateProgress list={certs} grade={h.grade} />
+        </section>
+      )}
+      {(h.grade === 4 || h.grade === 5) && nextBridge && (
+        <section className="card play-callout">
+          <div><div className="eyebrow">Code Bridge</div><h2>{bridgeDone ? `${bridgeDone} of ${BRIDGE.length} bridge levels done` : 'Ready for real code?'}</h2>
+            <p className="small muted">{BRIDGE.length} short levels take you from picture blocks to typing Python.</p></div>
+          <Link className="btn small primary" href={`/play/${nextBridge.id}`}>🌉 {bridgeDone ? 'Go on' : 'Cross the bridge'}</Link>
         </section>
       )}
       {!junior && (

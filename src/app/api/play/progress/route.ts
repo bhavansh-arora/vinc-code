@@ -30,7 +30,7 @@ export async function POST(req: Request) {
       passed = !!body.passed;
       const h = Math.max(0, Math.floor(Number(body.hints) || 0));
       if (passed) stars = h === 0 ? 3 : h === 1 ? 2 : 1;
-    } else if (level.kind === 'adventure') {
+    } else if (level.kind === 'adventure' || level.kind === 'bridge') {
       const r = checkScript(level.level.check, code);
       passed = r.passed; if (passed) stars = playStars(r.blocks, level.par);
     }

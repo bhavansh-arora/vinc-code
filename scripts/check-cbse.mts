@@ -37,7 +37,7 @@ for (const p of PUZZLES) {
   }
   if ('answer' in publicPuzzle(p) || 'explain' in publicPuzzle(p)) fail(p.id, 'the answer reaches the browser');
 }
-if (TAGGED_LEVELS.size !== 104) fail('levels', `${TAGGED_LEVELS.size} tagged levels, expected 104`);
+if (TAGGED_LEVELS.size !== 112) fail('levels', `${TAGGED_LEVELS.size} tagged levels, expected 112`);
 const by = (f: (p: (typeof PUZZLES)[number]) => string) => PUZZLES.reduce<Record<string, number>>((a, p) => ((a[f(p)] = (a[f(p)] ?? 0) + 1), a), {});
 console.log(`${PUZZLES.length} puzzles in ${CT_CHAPTERS.length} chapters`, by(p => 'Class ' + p.grade), by(p => p.skill));
 console.log('Game levels by skill', [...TAGGED_LEVELS.values()].reduce<Record<string, number>>((a, s) => ((a[s] = (a[s] ?? 0) + 1), a), {}));

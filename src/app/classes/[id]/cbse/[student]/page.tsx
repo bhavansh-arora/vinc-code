@@ -17,6 +17,8 @@ import { SKILL_INFO, SKILL_LIST } from '@/data/ct/kit';
 import { moduleById, modulesForGrade } from '@/data/ai';
 import { RUBRIC, RUBRIC_LEVELS, projectById } from '@/data/projects';
 import { q } from '@/lib/db';
+import { conceptViews, practiceWeek } from '@/lib/practice';
+import ConceptList from '@/components/steps/ConceptList';
 import { ROLE_HOME } from '@/lib/types';
 import { markProjectAction, observeAction } from '../../../cbse-actions';
 
@@ -35,6 +37,7 @@ export default async function StudentRecord({ params }: { params: Promise<{ id: 
       <div className="stack">
         <div className="spread"><div><Link href={`/classes/${section.id}/cbse`} className="small no-print">← Class record</Link><div className="eyebrow" style={{ marginTop: 8 }}>{section.school_name} · Class {section.grade}, Section {section.name} · {schoolYear().label}</div><h1>{r.name}</h1><p className="muted">{r.puzzles} of {r.puzzlesTotal} class puzzles solved. On VINC Code this year: {strandsFor(section.grade).map(s => `${r.minutes[s]} min ${STRAND_NAME[s].toLowerCase()}`).join(', ')}.</p></div><div className="no-print"><PrintButton /></div></div>
         <section className="card stack" style={{ gap: 14 }}><h2>Thinking skills</h2><SkillMeters skills={r.skills} /></section>
+        <section className="card stack" style={{ gap: 12 }}><div className="spread"><h2>Coding ideas</h2><span className="small muted">Practice finished on {practiceWeek(r.id).filter(d => d.done).length} of the last 7 days</span></div><ConceptList list={conceptViews(r.id)} tips /></section>
         <section className="card stack" style={{ gap: 12 }}><h2>Observation journal</h2>
           {manage && <div className="check-list no-print">{SKILL_LIST.map(k => { const s = r.skills[k]; return (
             <details key={k} className="more"><summary>{SKILL_INFO[k].icon} Write about {SKILL_INFO[k].name.toLowerCase()}</summary>

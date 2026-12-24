@@ -1,4 +1,5 @@
 'use client';
+import '@/app/steps.css';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import CrewArt from '@/components/CrewArt';
@@ -13,7 +14,7 @@ import type { GameUser, MapChapter, TrackId } from './types';
 const SPOTS = [[13, 64], [37, 34], [62, 62], [86, 32]];
 const PATH = 'M 4 78 C 10 72, 10 66, 13 64 S 26 40, 37 34 S 52 66, 62 62 S 78 30, 86 32 S 96 22, 99 18';
 
-export default function PlayMap({ chapters, tracks, serverStars, user, initialTrack, grade = null }: {
+export default function PlayMap({ gems, gemTotals, chapters, tracks, serverStars, user, initialTrack, grade = null }: { gems: Record<string, number>; gemTotals: Record<string, number>;
   chapters: MapChapter[]; tracks: Record<TrackId, { title: string; who: string; blurb: string }>;
   serverStars: Record<string, number> | null; user: GameUser | null; initialTrack: TrackId; grade?: number | null;
 }) {
@@ -46,6 +47,9 @@ export default function PlayMap({ chapters, tracks, serverStars, user, initialTr
     })();
   }, [serverStars, isStudent]);
 
+  // Guests keep their gems in this browser.
+  const [won, setWon] = useState(gems);
+  useEffect(() => { if (user) return; try { const g = JSON.parse(localStorage.getItem('vinc-gems') || '{}') as Record<string, Record<string, { solved: boolean }>>; setWon(Object.fromEntries(Object.entries(g).map(([id, s]) => [id, Object.values(s).filter(x => x.solved).length]))); } catch { /* private window */ } }, [user]);
   const list = chapters.filter(c => c.track === track);
   const done = useMemo(() => new Set(Object.keys(stars)), [stars]);
   const staff = !!user && user.role !== 'student' && user.role !== 'parent';
@@ -75,9 +79,10 @@ export default function PlayMap({ chapters, tracks, serverStars, user, initialTr
             <h1>Where shall Vinc go today?</h1>
             <p>{tracks[track].blurb}</p>
           </div>
+          {isStudent && <Link href="/practice" className="pm-story" onClick={() => sfx('pop')}>🧠 Daily practice</Link>}
           <button type="button" className="pm-story" onClick={() => setMovie('prologue')}>🎬 Watch the story</button>
           <div className="pm-tracks" role="tablist" aria-label="Choose a game">
-            {(['junior', 'adventure', 'python'] as TrackId[]).map(t => (
+            {(['junior', 'bridge', 'adventure', 'python'] as TrackId[]).map(t => (
               <button key={t} type="button" role="tab" aria-selected={track === t} className={'pm-track' + (track === t ? ' on' : '')} onClick={() => { sfx('click'); setTrack(t); setSheet(null); }}>
                 <b>{tracks[t].title}</b><span>{tracks[t].who}</span>
               </button>
@@ -132,6 +137,7 @@ export default function PlayMap({ chapters, tracks, serverStars, user, initialTr
                       </Link>
                     ) : <span className="pm-stone locked" aria-label={`Level ${l.n}: locked`}><b>🔒</b></span>}
                     <span className="pm-stone-stars" aria-hidden="true">{[1, 2, 3].map(k => <i key={k} className={st && k <= st ? 'on' : ''}>★</i>)}</span>
+                    {st > 0 && gemTotals[l.id] > 0 && <span className="pm-gems" aria-label={`${won[l.id] ?? 0} of ${gemTotals[l.id]} gems`}>💎 {won[l.id] ?? 0}/{gemTotals[l.id]}</span>}
                     <span className="pm-stone-name">{l.title}</span>
                   </li>
                 );

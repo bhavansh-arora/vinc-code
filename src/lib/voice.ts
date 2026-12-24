@@ -37,6 +37,8 @@ export function voiceKey(text: string, who: Speaker = 'narrator') {
 }
 
 /** Classes whose Think Lab puzzles have been recorded. Add a class here, then run `npm run voice` (it uses ElevenLabs credits). */
+/** Set to true once the Code Bridge lines may be recorded. Until then those levels stay silent instead of using a robot voice. */
+export const BRIDGE_VOICE: boolean = false;
 export const PUZZLE_VOICE_GRADES: number[] = [3, 4];
 /** The friend who reads puzzles of each thinking skill. */
 export const PUZZLE_VOICE = { abstract: 'hoot', pattern: 'loopa', decompose: 'pocket', algorithm: 'pip' } as const;

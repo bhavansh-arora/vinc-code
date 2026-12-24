@@ -5,7 +5,7 @@
 const { CHAPTERS, playLevel } = await import('../src/data/play');
 const { PROLOGUE, CHAPTER_STORIES } = await import('../src/data/stories');
 const { PUZZLES } = await import('../src/data/ct');
-const { VOICES, voiceKey, speechText, WIN_CHEERS, winLine, PUZZLE_VOICE, PUZZLE_VOICE_GRADES } = await import('../src/lib/voice');
+const { VOICES, voiceKey, speechText, WIN_CHEERS, winLine, PUZZLE_VOICE, PUZZLE_VOICE_GRADES, BRIDGE_VOICE } = await import('../src/lib/voice');
 type Speaker = keyof typeof VOICES;
 
 /** Read-aloud form for the voice model: camelCase split, symbols and code operators said as words. */
@@ -37,6 +37,7 @@ const add = (text: string | undefined, who: Speaker, tag = VOICES[who].tag, say?
 
 for (const ch of CHAPTERS) for (const id of ch.levels) {
   const p = playLevel(id)!;
+  if (p.kind === 'bridge' && !BRIDGE_VOICE) continue;
   if (p.kind === 'junior') {
     const l = p.lesson, tutor = (l.guide ?? (l.type === 'Catch Glitch' ? 'glitch' : ch.tutor)) as Speaker;
     add(`${l.intro} ${l.task}`, tutor); l.hints.forEach(h => add(h, tutor));

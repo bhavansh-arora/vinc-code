@@ -13,6 +13,7 @@ import { OopsBubble, TutorCard, WinCard, saveRun, usePlayback } from './GamePart
 import { localProgress, sfx, speak } from './fx';
 import { checkScript, type ScriptResult } from '@/lib/vincscript';
 import { lessonXp, playStars, unlockedFrom } from '@/lib/playcore';
+import Deeper, { DeeperInvite, GemButton, PredictCard, useGems } from '@/components/steps/Deeper';
 import type { GameLevel, GameUser } from './types';
 
 type Adv = Extract<GameLevel, { kind: 'adventure' }>;
@@ -29,7 +30,7 @@ const SNIPPETS: { label: string; text: string; from: number }[] = [
 export default function GameAdventure({ level, user, saved, xp }: { level: Adv; user: GameUser | null; saved: { code: string | null; stars: number } | null; xp: number }) {
   const student = user?.role === 'student', staff = !!user && user.role !== 'student' && user.role !== 'parent';
   const [code, setCode] = useState(saved?.code ?? level.starter);
-  const [phase, setPhase] = useState<'intro' | 'edit' | 'run' | 'won' | 'lost' | 'locked'>('intro');
+  const [phase, setPhase] = useState<'intro' | 'predict' | 'edit' | 'run' | 'won' | 'lost' | 'locked'>('intro');
   const [result, setResult] = useState<ScriptResult | null>(null);
   const [best, setBest] = useState(saved?.stars ?? 0);
   const [win, setWin] = useState<{ stars: number; xp: number } | null>(null);
@@ -39,6 +40,7 @@ export default function GameAdventure({ level, user, saved, xp }: { level: Adv; 
   const [view, setView] = useState(0);
   const ed = useRef<EditorApi>(null);
   const pb = usePlayback();
+  const gem = useGems(level.id, level.gemState, !user), [deep, setDeep] = useState(false);
   const [bev, setBev] = useState<{ kind: BuddyEvent; n: number } | null>(null);
   const react = useCallback((kind: BuddyEvent) => setBev(b => ({ kind, n: (b?.n ?? 0) + 1 })), []);
   useMusic(level.theme);
@@ -47,9 +49,12 @@ export default function GameAdventure({ level, user, saved, xp }: { level: Adv; 
   useEffect(() => { setStory(level.levelNo === 1 && !storySeen(level.chapterKey)); }, [level]);
   const mapHref = '/play?track=adventure';
   void xp;
+  // The latest program that solved the level: the one the student changes in "Go deeper".
+  const lastGood = useRef(saved?.stars ? saved.code ?? level.starter : level.starter);
 
   useEffect(() => {
     if (user) return;
+    const mine = localProgress()[level.id]; if (mine) { setBest(b => Math.max(b, mine.stars)); lastGood.current = mine.code; }
     if (!unlockedFrom(level.trackChapters, new Set(Object.keys(localProgress()))).open.has(level.id)) setPhase('locked');
   }, [user, level]);
 
@@ -68,6 +73,7 @@ export default function GameAdventure({ level, user, saved, xp }: { level: Adv; 
     if (!res.ok || !r.passed) { setPhase('lost'); sfx('lose'); react('fail'); return; }
     const stars = playStars(r.blocks, level.par), newBest = Math.max(best, stars);
     const gained = student ? lessonXp(level.xpType, newBest) - lessonXp(level.xpType, best) : 0;
+    lastGood.current = code;
     const saving = saveRun(level.id, code, stars, student);
     await new Promise(res2 => setTimeout(res2, 1100));
     sfx('win'); react('win'); setWin({ stars, xp: gained }); setPhase('won');
@@ -105,11 +111,12 @@ export default function GameAdventure({ level, user, saved, xp }: { level: Adv; 
       <GameTop user={user} back={{ href: mapHref, label: 'Map' }}>
         <span className="gm-badge">{level.chapterNo}-{level.levelNo}</span><b>{level.title}</b>
         {best > 0 && <span className="gm-best" aria-label={`Best: ${best} stars`}>{'★'.repeat(best)}{'☆'.repeat(3 - best)}</span>}
+        {best > 0 && <GemButton gems={level.gems} state={gem.state} onOpen={() => { pb.stop(); if (phase === 'run') setPhase('edit'); setDeep(true); }} />}
       </GameTop>
       <div className="ga-main">
         <div className="gm-stage">
           <Ambient theme={level.theme} layer="bg" />
-          <Board3D map={map} trace={phase === 'edit' || phase === 'intro' ? [] : pb.trace} frame={phase === 'edit' || phase === 'intro' ? -1 : pb.frame} won={!!result?.passed && lastBoard} stepMs={pb.stepMs}
+          <Board3D map={map} trace={phase === 'edit' || phase === 'intro' || phase === 'predict' ? [] : pb.trace} frame={phase === 'edit' || phase === 'intro' || phase === 'predict' ? -1 : pb.frame} won={!!result?.passed && lastBoard} stepMs={pb.stepMs}
             theme={level.theme} className="gm-board" hint={false} onTile={onTile} marks={measure?.marks} />
           <Ambient theme={level.theme} layer="fg" />
           {phase !== 'intro' && phase !== 'lost' && <Buddy who={level.tutor} event={bev} />}
@@ -146,9 +153,12 @@ export default function GameAdventure({ level, user, saved, xp }: { level: Adv; 
         </section>
       </div>
       {story === true && <StoryGate id={level.chapterKey} resumeTheme={level.theme} onDone={() => setStory(false)} />}
-      {phase === 'intro' && story === false && <TutorCard tutor={level.tutor} title={level.title} text={level.say} button="OK" onGo={() => setPhase('edit')} />}
-      {phase === 'won' && win && <WinCard stars={win.stars} par={level.par} unit="lines" xpGained={win.xp} next={level.next} mapHref={mapHref} guest={!user}
-        onReplay={() => { pb.stop(); setPhase('edit'); setWin(null); }} />}
+      {phase === 'intro' && story === false && <TutorCard tutor={level.tutor} title={level.title} text={level.say} button="OK" onGo={() => setPhase(level.predict && !gem.state.predict && !best ? 'predict' : 'edit')} />}
+      {phase === 'predict' && level.predict && <PredictCard levelId={level.id} q={level.predict} tutor={level.tutor} onGem={f => gem.win('predict', f)} onDone={() => setPhase('edit')} />}
+      {phase === 'won' && win && !deep && <WinCard stars={win.stars} par={level.par} unit="lines" xpGained={win.xp} next={level.next} mapHref={mapHref} guest={!user}
+        onReplay={() => { pb.stop(); setPhase('edit'); setWin(null); }}
+        extra={<DeeperInvite gems={level.gems} state={gem.state} onOpen={() => setDeep(true)} />} />}
+      {deep && <Deeper levelId={level.id} title={level.title} gems={level.gems} state={gem.state} tutor={level.tutor} code={lastGood.current} onGem={gem.win} onClose={() => setDeep(false)} />}
     </div>
   );
 }

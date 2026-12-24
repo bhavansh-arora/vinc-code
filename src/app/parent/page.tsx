@@ -14,6 +14,8 @@ import { STRAND_NAME, strandsFor } from '@/lib/cbse-rules';
 import { RUBRIC_MAX, projectById } from '@/data/projects';
 import { KIND_ICON, KIND_NAME } from '@/lib/studio';
 import { isLive, itemsOf } from '@/lib/studio-db';
+import { conceptViews, practiceWeek } from '@/lib/practice';
+import ConceptList from '@/components/steps/ConceptList';
 import CertificateProgress from '@/components/CertificateProgress';
 
 export const metadata: Metadata = { title: 'My children' };
@@ -49,6 +51,7 @@ export default async function ParentHome() {
             <div className="stack" style={{ gap: 10 }}><h3>Thinking skills</h3><SkillMeters skills={skillsOfStudent(k.id)} />
               <p className="small muted">Learning time on VINC Code this school year: {strandsFor(h.grade).map(s => `${STRAND_NAME[s].toLowerCase()} ${mins[s]} min`).join(', ')}.</p>
               {projects.map(w => <p key={w.project_id} className="small"><b>Project: {projectById(w.project_id)!.title}</b> · {w.marked_at ? `${rubricTotal(w.rubric)} of ${RUBRIC_MAX}` : projectStatus(w).toLowerCase()}{w.marked_at && w.feedback ? ` · "${w.feedback}"` : ''}</p>)}</div>
+            <div className="stack" style={{ gap: 8 }}><h3>Coding ideas</h3><p className="small muted">From daily practice. {(n => n ? `Practice finished on ${n} of the last 7 days.` : 'No practice in the last 7 days. Five questions take about five minutes.')(practiceWeek(k.id).filter(d => d.done).length)}</p><ConceptList list={conceptViews(k.id)} tips /></div>
             <CertificateProgress list={certProgressOf(k.id)} grade={h.grade} you={false} />
             {made.length > 0 && <div><h3 style={{ marginBottom: 8 }}>Made in Vinc Studio</h3><div className="cert-chips">{made.map(i => <Link key={i.id} className="cert-chip" href={`/studio/${i.id}`}>{KIND_ICON[i.kind]} <b>{i.live_title}</b> <span className="small muted">{KIND_NAME[i.kind]}</span></Link>)}</div></div>}
             <div className="grid-2">

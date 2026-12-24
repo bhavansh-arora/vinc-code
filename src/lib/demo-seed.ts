@@ -14,9 +14,10 @@ import { ASSESSMENTS, grade as gradeAttempt, type Assessment } from '../data/ass
 import { levelsForGrade } from './levels';
 import { seedCbse } from './demo-cbse';
 import { seedStudio } from './demo-studio';
+import { seedSteps } from './demo-steps';
 
 /** Raise this when the demo data changes, so live servers rebuild it. */
-export const DEMO_VERSION = 3;
+export const DEMO_VERSION = 4;
 const STALE_DAYS = 7;
 
 const user = (key: string) => DEMO_PROFILES.find(p => p.key === key)!.username;
@@ -139,6 +140,7 @@ function build(db: DB) {
     // Assessments: a checkpoint everyone took, the end-of-class test for those who finished, and a practice challenge.
     const ids = db.prepare(`SELECT id FROM users WHERE section_id = ? ORDER BY id`).all(sectionId).map(r => (r as { id: number }).id);
     seedCbse(db, { sectionId, grade: g, teacherId: teachers[plan.teacher], rnd, students: ids.map((id, i) => ({ id, name: plan.names[i], star: isA && i === 0, share: done[i] / lessons.length })) });
+    seedSteps(db, { grade: g, students: ids, isA, rnd });
     seedStudio(db, { sectionId, grade: g, teacherId: teachers[plan.teacher], students: ids, rnd });
     const assign = (aid: string, createdDaysAgo: number, dueInDays: number) =>
       run(`INSERT INTO assignments (assessment_id, section_id, assigned_by, due_at, created_at) VALUES (?, ?, ?, ?, ?)`,

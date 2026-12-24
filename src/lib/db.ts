@@ -125,6 +125,7 @@ function open(): DB {
   migrateV5(db);
   migrateV6(db);
   migrateV7(db);
+  migrateV8(db);
   bootstrapAdmin(db);
   bootstrapSales(db);
   try { ensureDemoSchool(db); } catch (e) { console.error('Could not build the VINC Demo School:', e); }
@@ -384,6 +385,46 @@ function migrateV7(db: DB) {
         PRIMARY KEY (item_id, student_id)
       );`);
     db.exec('PRAGMA user_version = 7');
+    db.exec('COMMIT');
+  } catch (e) { db.exec('ROLLBACK'); throw e; }
+}
+
+/** Version 8: the extra steps of a level (predict, build, change), and daily practice that brings back weak ideas. */
+function migrateV8(db: DB) {
+  const version = (db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version;
+  if (version >= 8) return;
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS level_steps (
+        student_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        level_id TEXT NOT NULL,
+        step TEXT NOT NULL CHECK (step IN ('predict','order','change')),
+        tries INTEGER NOT NULL DEFAULT 0,
+        first_right INTEGER NOT NULL DEFAULT 0,
+        solved_at TEXT,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (student_id, level_id, step)
+      );
+      CREATE TABLE IF NOT EXISTS practice_skills (
+        student_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        concept TEXT NOT NULL,
+        box INTEGER NOT NULL DEFAULT 0,
+        due TEXT NOT NULL,
+        asked INTEGER NOT NULL DEFAULT 0,
+        correct INTEGER NOT NULL DEFAULT 0,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (student_id, concept)
+      );
+      CREATE TABLE IF NOT EXISTS practice_days (
+        student_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        day TEXT NOT NULL,
+        items TEXT NOT NULL,
+        finished_at TEXT,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (student_id, day)
+      );`);
+    db.exec('PRAGMA user_version = 8');
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
 }

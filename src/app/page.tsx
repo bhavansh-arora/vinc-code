@@ -17,6 +17,7 @@ import { RANKS } from '@/lib/xp';
 import CrewArt from '@/components/CrewArt';
 import CountUp from '@/components/landing/CountUp';
 import LessonDemo from '@/components/landing/LessonDemo';
+import PredictDemo from '@/components/landing/PredictDemo';
 import Deco3D from '@/components/landing/Deco3D';
 import { TrailerButton } from '@/components/play/Cutscene';
 import { AI_MODULES } from '@/data/ai';
@@ -181,6 +182,26 @@ export default async function Home() {
               </div>
             </Reveal>
             <Reveal delay={120}><LessonDemo /></Reveal>
+          </div>
+        </section>
+
+        <section className="lp-section" id="deeper">
+          <div className="lp-split">
+            <Reveal>
+              <div className="lp-head" style={{ marginBottom: 0 }}>
+                <div className="eyebrow">Learning that stays</div>
+                <h2>Read it. Build it. Change it.</h2>
+                <p>Solving a level once is only the start. Every level has gems to win that make children think about the code, not only finish it.</p>
+                <ul className="lp-ticks">
+                  <li><b>Predict:</b> say what the program will do before it runs</li>
+                  <li><b>Build:</b> put mixed-up lines in the right order</li>
+                  <li><b>Change:</b> take your own program and make it do something new</li>
+                  <li><b>Daily practice:</b> five quick questions, with the hard ideas coming back more often</li>
+                  <li><b>Code Bridge:</b> eight levels that lead from picture blocks to typed Python</li>
+                </ul>
+              </div>
+            </Reveal>
+            <Reveal delay={120}><PredictDemo /></Reveal>
           </div>
         </section>
 

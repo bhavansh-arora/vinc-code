@@ -1,6 +1,7 @@
 /** Lesson XP and ranks. XP comes from the lesson type plus 5 per star (best stars per lesson). */
 import { LESSONS, lessonXp, type LessonType } from '@/data/lessons';
 import { ADVENTURE } from '@/data/adventure';
+import { BRIDGE } from '@/data/bridge';
 
 export const RANKS = [
   { xp: 0, name: 'Spark Rookie', icon: '✦' },
@@ -21,7 +22,8 @@ export function rankOf(xp: number) {
 
 const TYPE = new Map<string, LessonType>([
   ...LESSONS.map(l => [l.id, l.type] as [string, LessonType]),
-  ...ADVENTURE.map(l => [l.id, l.boss ? 'Boss' : l.debug ? 'Catch Glitch' : 'Puzzle'] as [string, LessonType])
+  ...ADVENTURE.map(l => [l.id, l.boss ? 'Boss' : l.debug ? 'Catch Glitch' : 'Puzzle'] as [string, LessonType]),
+  ...BRIDGE.map(l => [l.id, l.boss ? 'Boss' : 'Learn'] as [string, LessonType])
 ]);
 /** Total XP from a student's best stars, keyed by lesson id. */
 export function totalXp(stars: Iterable<[string, number]>) {

@@ -108,6 +108,12 @@ export default async function DemoHome() {
             <div className="row"><a className="btn primary small" href={go('student-5', '/studio')}>Studio as a student</a><a className="btn small" href={go('teacher', '/studio')}>Teacher&apos;s check</a></div>
           </section>
           <section className="card demo-card">
+            <div className="eyebrow">8 · Deeper learning</div><h2>💎 Predict, build, change</h2>
+            <p className="small muted">Students say what a program will do before they run it. Later they put mixed-up lines in order and change their own program.</p>
+            <ul className="demo-points"><li>Five practice questions a day, with hard ideas coming back more often</li><li>Code Bridge: eight levels from picture blocks to typed Python</li><li>Teachers see which ideas the class finds hard</li></ul>
+            <div className="row"><a className="btn primary small" href={go('student-5', '/practice')}>Daily practice</a><a className="btn small" href={go('student-4', '/play?track=bridge')}>Code Bridge</a><a className="btn small" href={go('student-3', '/play/3-L11')}>A level that asks first</a></div>
+          </section>
+          <section className="card demo-card">
             <div className="eyebrow">Also · Parent</div><h2>👪 {parent?.name ?? 'Parent'}</h2>
             <p className="small muted">A parent following two children (Classes 5 and 8): progress, results and certificates.</p>
             <a className="btn primary small" href={go('parent')}>Open parent view</a>

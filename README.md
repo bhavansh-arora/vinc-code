@@ -70,6 +70,7 @@ when a student logs in, those levels are re-checked and saved to their account. 
 | Track | Who | Chapters | How you code |
 |---|---|---|---|
 | **Junior** | Classes 3–4 | First Steps · Big Plans · Loop Hill · Jumping River (24 levels: the Class 3–4 block lessons) | Drag or tap **picture-only blocks** into a row of slots, press the big ▶ |
+| **Code Bridge** | Classes 4–5 | From Blocks to Code (8 levels, `src/data/bridge.ts`) | Match pictures with Python lines, fill in missing words, then type |
 | **Adventure** | Classes 5–8 | Spark Island · Loop Lagoon · Sensor Jungle · Function Factory (32 levels, `src/data/adventure.ts`) | Type **VincScript**: `step(3)`, `turn_left()`, `for`, `while`, `if/elif/else`, `def` (`src/lib/vincscript.ts`) |
 
 - A world map with chapter medallions (each with its crew tutor), progress, stars and locks: finish a chapter to open the next.
@@ -129,6 +130,34 @@ Each world has its own looping soundtrack, made with ElevenLabs Music (instrumen
 game-adventure feel): `public/music/<theme>.mp3`. The game crossfades each track into itself so it loops without a gap,
 lowers it while someone is speaking, and falls back to the Web Audio tune in `music.ts` if a file cannot be loaded.
 After replacing a track, raise `MUSIC_VERSION` in `music.ts` so browsers fetch the new file.
+
+## Deeper levels: gems, daily practice and Code Bridge
+
+Each of the 112 levels has up to three extra steps, called gems:
+
+| Gem | When | What |
+|---|---|---|
+| 🔮 Predict | Before coding (can be skipped) | Say where Vinc stops or what gets printed, then watch the program run. One try; a surprise still wins the gem |
+| 🧱 Build | After solving ("Go deeper") | Put mixed-up lines in order; one or two lines do not belong. The five shortest levels have no build step |
+| ✏️ Change | After solving | Start from your own working program and make it do something new. Too hard? Build it from ready lines |
+
+- **Daily practice** (`/practice`): five short questions a day from levels the student has solved, open after three levels.
+  Every idea (loops, turns, lists…) comes back after 1, 3, 7, 14 and 30 days while the answers are right, and the next day
+  after a wrong one. Ideas show as *Needs practice*, *Growing* or *Strong* to the student, the parent and the teacher; the
+  class page lists the ideas most students find hard, with a tip for the lesson.
+- **Blocks as Python**: the 🐍 button in the Junior game shows the picture program as Python, with the running line lit up
+  (offered from level 7 of Class 3, open from the start in Class 4 on wide screens).
+- **Answers stay on the server** (`/api/play/steps`, `/api/practice`). Board programs are run again on the server; Python
+  steps run in the student's browser, as Python lessons do.
+- **XP**: 5 for each gem (2 for a wrong prediction) and 10 for a finished practice day. Stars, certificates and CBSE skill
+  numbers do not change.
+- The text of the new steps is on screen only. The read-aloud button appears when a line has a recording: to record the
+  Code Bridge levels, set `BRIDGE_VOICE` to `true` in `src/lib/voice.ts` and run `npm run voice` (uses ElevenLabs credits).
+- `npm run check:steps` solves every step and every practice question, and checks that no other choice is also right. It
+  needs `python3`. Run it after changing a level or `src/data/steps/`.
+
+Code: `src/lib/steps.ts` (makes and checks the steps), `src/lib/practice.ts`, `src/lib/steps-db.ts`, `src/components/steps/`,
+`src/data/steps/`.
 
 ## CBSE pack: Think Lab and class record
 
