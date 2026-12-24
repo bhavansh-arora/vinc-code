@@ -96,6 +96,12 @@ export default async function DemoHome() {
             <div className="row"><a className="btn primary small" href={go('school', '/certificates')}>See all certificates</a>{sample?.prog?.cert && <a className="btn small" href={go(`student-${sample.g}`, `/certificates/${sample.prog.cert.code}`)}>Open a sample certificate</a>}</div>
           </section>
           <section className="card demo-card">
+            <div className="eyebrow">6 · CBSE CT and AI</div><h2>📘 Built around the CBSE framework</h2>
+            <p className="small muted">Thinking puzzles for every Maths chapter, AI modules and projects for Classes 6 to 8, and a class record of hours, skills and teacher notes.</p>
+            <ul className="demo-points"><li>Hours taught against the hours CBSE suggests</li><li>Four thinking skills for every student</li><li>Print it, or download it for Excel</li></ul>
+            <div className="row"><a className="btn primary small" href={go('teacher', '/cbse')}>Open the CBSE page</a><a className="btn small" href={go('student-6', '/learn')}>Think Lab as a student</a></div>
+          </section>
+          <section className="card demo-card">
             <div className="eyebrow">Also · Parent</div><h2>👪 {parent?.name ?? 'Parent'}</h2>
             <p className="small muted">A parent following two children (Classes 5 and 8): progress, results and certificates.</p>
             <a className="btn primary small" href={go('parent')}>Open parent view</a>

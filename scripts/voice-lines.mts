@@ -4,7 +4,8 @@
  */
 const { CHAPTERS, playLevel } = await import('../src/data/play');
 const { PROLOGUE, CHAPTER_STORIES } = await import('../src/data/stories');
-const { VOICES, voiceKey, speechText, WIN_CHEERS, winLine } = await import('../src/lib/voice');
+const { PUZZLES } = await import('../src/data/ct');
+const { VOICES, voiceKey, speechText, WIN_CHEERS, winLine, PUZZLE_VOICE, PUZZLE_VOICE_GRADES } = await import('../src/lib/voice');
 type Speaker = keyof typeof VOICES;
 
 /** Read-aloud form for the voice model: camelCase split, symbols and code operators said as words. */
@@ -46,6 +47,8 @@ for (const c of WIN_CHEERS) for (const n of [1, 2, 3]) add(winLine(c, n), 'narra
 ['Vinc bumped into a crate!', 'Vinc bumped into the edge of the board!', 'Vinc jumped right off the board!', 'Vinc landed on a crate!', 'Not yet. Try again!', 'Not yet!',
   'Use a repeat block.', 'Use a jump() block.', 'Add some blocks first!', 'Vinc got tired after 400 moves.', 'Not quite. The program should print:'].forEach(t => add(t, 'glitch'));
 for (let total = 1; total <= 8; total++) for (let got = 0; got < total; got++) add(`Vinc stopped with ${got} of ${total} sparks.`, 'glitch');
+
+for (const p of PUZZLES) if (PUZZLE_VOICE_GRADES.includes(p.grade)) add(p.prompt, PUZZLE_VOICE[p.skill]);
 
 if (process.argv.includes('--check')) {
   const fs = await import('node:fs'), path = await import('node:path');

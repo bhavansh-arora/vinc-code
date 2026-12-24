@@ -32,12 +32,12 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
   return (
     <Shell user={user}>
       <div className="stack">
-        <div>
+        <div className="spread"><div>
           <Link href={back} className="small">← Back</Link>
           <div className="eyebrow" style={{ marginTop: 8 }}>{section.school_name} · Class {section.grade}</div>
           <h1>Section {section.name}</h1>
           <p className="muted">Teacher: {section.teacher_name ?? 'not assigned yet'}</p>
-        </div>
+        </div><Link className="btn primary" href={`/classes/${section.id}/cbse`}>CBSE class record</Link></div>
         <div className="stats">
           <Stat label="Students" value={students.length} />
           <Stat label="Game levels done" value={pct(levelAvg)} hint="average for this class's levels" />

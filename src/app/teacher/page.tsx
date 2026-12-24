@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { Bar, Empty, ScoreBadge, Stat, pct } from '@/components/ui';
+import SchoolHours from '@/components/learn/SchoolHours';
 import { requireRole } from '@/lib/auth';
 import { assignmentsOfSection, sectionsOfTeacher, studentsOfSection } from '@/lib/data';
 
@@ -39,6 +40,7 @@ export default async function TeacherHome({ searchParams }: { searchParams: Prom
           ))}
         </div>
       ) : <Empty>You have no sections yet. Ask your school admin to add you as the teacher of a section.</Empty>}
+      {sections.length > 0 && <section className="card"><div className="card-head"><h2>CBSE CT and AI hours</h2><Link className="small" href="/cbse">Curriculum map, lesson plans and answers</Link></div><SchoolHours sections={sections} /></section>}
     </div>
   );
 }

@@ -6,6 +6,7 @@ import GamePython from '@/components/play/GamePython';
 import { getCurrentUser } from '@/lib/auth';
 import { getSection, lessonProgressOf } from '@/lib/data';
 import { chaptersOf, nextLevel, playLevel, unlocked } from '@/data/play';
+import TimeBeat from '@/components/learn/TimeBeat';
 import { totalXp } from '@/lib/xp';
 import type { GameLevel } from '@/components/play/types';
 
@@ -61,7 +62,9 @@ export default async function LevelPage({ params }: { params: Promise<{ id: stri
     };
   }
   const u = user ? { name: user.name, role: user.role } : null;
-  if (level.kind === 'junior') return <GameJunior key={id} level={level} user={u} saved={saved} xp={xp} />;
-  if (level.kind === 'python') return <GamePython key={id} level={level} user={u} saved={saved} xp={xp} />;
-  return <GameAdventure key={id} level={level} user={u} saved={saved} xp={xp} />;
+  // Every game level practises one of the CBSE thinking skills, so its time counts as computational thinking.
+  const beat = user?.role === 'student' && !user.readOnly ? <TimeBeat strand="ct" /> : null;
+  if (level.kind === 'junior') return <>{beat}<GameJunior key={id} level={level} user={u} saved={saved} xp={xp} /></>;
+  if (level.kind === 'python') return <>{beat}<GamePython key={id} level={level} user={u} saved={saved} xp={xp} /></>;
+  return <>{beat}<GameAdventure key={id} level={level} user={u} saved={saved} xp={xp} /></>;
 }

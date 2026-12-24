@@ -4,6 +4,7 @@ import ActionForm from '@/components/ActionForm';
 import { Bar, Empty, ScoreBadge, Stat, pct, when } from '@/components/ui';
 import { requireRole } from '@/lib/auth';
 import { getSchool, gradeSummary, schoolCodes, schoolStats, sectionsOfSchool, teachersOfSchool } from '@/lib/data';
+import SchoolHours from '@/components/learn/SchoolHours';
 import { certificatesOf } from '@/lib/certificates';
 import { createSectionAction, createTeacherAction, newCodesAction, resetTeacherAction, setSectionTeacherAction } from './actions';
 
@@ -32,6 +33,10 @@ export default async function SchoolHome({ searchParams }: { searchParams: Promi
             <ActionForm action={newCodesAction} submit="Make a new student code" className="row" buttonClass="btn small quiet"><input type="hidden" name="kind" value="student" /></ActionForm></div>
         </div>
       </section>
+      {sections.length > 0 && <section className="card">
+        <div className="card-head"><h2>CBSE CT and AI hours</h2><Link className="small" href="/cbse">See the curriculum map</Link></div>
+        <SchoolHours sections={sections} />
+      </section>}
       <section className="card">
         <div className="card-head"><h2>How each class is doing</h2></div>
         {grades.length ? <div className="table-wrap"><table className="data">

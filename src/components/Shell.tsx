@@ -6,12 +6,12 @@ import { logoutAction } from '@/app/login/actions';
 import { ROLE_HOME, ROLE_LABEL, type User } from '@/lib/types';
 
 const NAV: Record<User['role'], { href: string; label: string }[]> = {
-  admin: [{ href: '/admin', label: 'Overview' }, { href: '/admin/messages', label: 'Messages' }, { href: '/lessons', label: 'Lessons' }, { href: '/assessments', label: 'Assessment bank' }],
-  school: [{ href: '/school', label: 'Overview' }, { href: '/lessons', label: 'Lessons' }, { href: '/assessments', label: 'Assessment bank' }, { href: '/certificates', label: 'Certificates' }],
-  teacher: [{ href: '/teacher', label: 'My classes' }, { href: '/lessons', label: 'Lessons' }, { href: '/assessments', label: 'Assessment bank' }, { href: '/certificates', label: 'Certificates' }],
-  student: [{ href: '/student', label: 'My dashboard' }, { href: '/play', label: 'Play and learn' }, { href: '/game', label: 'Workshop' }],
+  admin: [{ href: '/admin', label: 'Overview' }, { href: '/admin/messages', label: 'Messages' }, { href: '/lessons', label: 'Lessons' }, { href: '/assessments', label: 'Assessment bank' }, { href: '/cbse', label: 'CBSE' }],
+  school: [{ href: '/school', label: 'Overview' }, { href: '/lessons', label: 'Lessons' }, { href: '/assessments', label: 'Assessment bank' }, { href: '/certificates', label: 'Certificates' }, { href: '/cbse', label: 'CBSE' }],
+  teacher: [{ href: '/teacher', label: 'My classes' }, { href: '/lessons', label: 'Lessons' }, { href: '/assessments', label: 'Assessment bank' }, { href: '/certificates', label: 'Certificates' }, { href: '/cbse', label: 'CBSE' }],
+  student: [{ href: '/student', label: 'My dashboard' }, { href: '/play', label: 'Play and learn' }, { href: '/learn', label: 'Think Lab' }, { href: '/game', label: 'Workshop' }],
   parent: [{ href: '/parent', label: 'My children' }],
-  sales: [{ href: '/demo', label: 'Demo guide' }, { href: '/play', label: 'Play the games' }]
+  sales: [{ href: '/demo', label: 'Demo guide' }, { href: '/play', label: 'Play the games' }, { href: '/learn', label: 'Think Lab' }]
 };
 
 export default function Shell({ user, children }: { user: User; children: React.ReactNode }) {

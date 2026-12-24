@@ -13,7 +13,7 @@ const MAX_TRIES = 3;
  */
 export async function POST(req: Request) {
   const u = await getCurrentUser();
-  if (!u || !(u.role === 'student' || staffRole(u))) return NextResponse.json({ error: 'Log in to play.' }, { status: 401 });
+  if (!u || !(u.role === 'student' || u.role === 'sales' || staffRole(u))) return NextResponse.json({ error: 'Log in to play.' }, { status: 401 });
   const text = await req.text();
   if (text.length > 8000) return NextResponse.json({ error: 'Too large.' }, { status: 413 });
   let body: { id?: string; given?: unknown; tries?: number };

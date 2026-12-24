@@ -6,6 +6,11 @@ import { childrenOfParent, lessonProgressOf } from '@/lib/data';
 import { lessonsForGrade } from '@/data/lessons';
 import { linkChildAction } from './actions';
 import { certProgressOf } from '@/lib/certificates';
+import '@/app/cbse.css';
+import SkillMeters from '@/components/learn/SkillMeters';
+import { minutesOf, projectStatus, projectsOf, rubricTotal, skillsOfStudent } from '@/lib/cbse';
+import { STRAND_NAME, strandsFor } from '@/lib/cbse-rules';
+import { RUBRIC_MAX, projectById } from '@/data/projects';
 import CertificateProgress from '@/components/CertificateProgress';
 
 export const metadata: Metadata = { title: 'My children' };
@@ -22,6 +27,7 @@ export default async function ParentHome() {
         const kidLessons = lessonsForGrade(h.grade), kp = lessonProgressOf(k.id), lessonsDone = kidLessons.filter(l => kp.get(l.id)?.passed_at).length;
         const finished = h.assignments.filter(a => a.score !== null), todo = h.assignments.filter(a => a.score === null);
         const avg = finished.length ? finished.reduce((t, a) => t + a.score! / a.max_score!, 0) / finished.length * 100 : null;
+        const mins = minutesOf(k.id), projects = projectsOf(k.id).filter(w => projectById(w.project_id));
         const recent = h.levels.filter(l => l.stars > 0).slice(-5).reverse();
         return (
           <section className="card stack" style={{ gap: 16 }} key={k.id}>
@@ -36,6 +42,9 @@ export default async function ParentHome() {
               <div className="stat"><span className="label">Assessments</span><span className="value">{finished.length} done</span><span className="hint">{todo.length ? `${todo.length} still to do` : 'nothing pending'}</span></div>
             </div>
             <div><span className="small">Game progress for their class</span><Bar value={h.levels.length ? done / h.levels.length * 100 : 0} /></div>
+            <div className="stack" style={{ gap: 10 }}><h3>Thinking skills</h3><SkillMeters skills={skillsOfStudent(k.id)} />
+              <p className="small muted">Learning time on VINC Code this school year: {strandsFor(h.grade).map(s => `${STRAND_NAME[s].toLowerCase()} ${mins[s]} min`).join(', ')}.</p>
+              {projects.map(w => <p key={w.project_id} className="small"><b>Project: {projectById(w.project_id)!.title}</b> · {w.marked_at ? `${rubricTotal(w.rubric)} of ${RUBRIC_MAX}` : projectStatus(w).toLowerCase()}{w.marked_at && w.feedback ? ` · "${w.feedback}"` : ''}</p>)}</div>
             <CertificateProgress list={certProgressOf(k.id)} grade={h.grade} you={false} />
             <div className="grid-2">
               <div>

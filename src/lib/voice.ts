@@ -36,6 +36,11 @@ export function voiceKey(text: string, who: Speaker = 'narrator') {
   return (h >>> 0).toString(36);
 }
 
+/** Classes whose Think Lab puzzles have been recorded. Add a class here, then run `npm run voice` (it uses ElevenLabs credits). */
+export const PUZZLE_VOICE_GRADES: number[] = [];
+/** The friend who reads puzzles of each thinking skill. */
+export const PUZZLE_VOICE = { abstract: 'hoot', pattern: 'loopa', decompose: 'pocket', algorithm: 'pip' } as const;
+
 /** Win cheers (spoken as "<cheer> <n> stars!"). */
 export const WIN_CHEERS = ['Brilliant!', 'You did it!', 'Super coder!', 'Amazing!', 'Fantastic!'];
 export const winLine = (cheer: string, stars: number) => `${cheer} ${stars} ${stars === 1 ? 'star' : 'stars'}!`;

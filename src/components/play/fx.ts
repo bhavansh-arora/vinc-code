@@ -55,11 +55,11 @@ export function sfx(kind: Sfx) {
 /* ---------------- narration ---------------- */
 // 1. Recorded natural voices (public/voice, made by `npm run voice`), one voice per character.
 // 2. Otherwise the most natural voice this device has (neural / "Natural" / premium voices first).
-let manifest: Set<string> | null = null;
+let manifest: Set<string> | null = null, manifestReady: Promise<void> = Promise.resolve();
 function loadManifest() {
   if (manifest || typeof window === 'undefined') return;
   manifest = new Set();
-  fetch('/voice/manifest.json').then(r => (r.ok ? r.json() : [])).then((keys: string[]) => { keys.forEach(k => manifest!.add(k)); }).catch(() => {});
+  manifestReady = fetch('/voice/manifest.json').then(r => (r.ok ? r.json() : [])).then((keys: string[]) => { keys.forEach(k => manifest!.add(k)); }).catch(() => {});
 }
 if (typeof window !== 'undefined') loadManifest();
 
@@ -87,6 +87,8 @@ function pickVoice(): SpeechSynthesisVoice | null {
 }
 if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.addEventListener?.('voiceschanged', () => { voiceCache = undefined; });
 
+/** True once we know this exact line has a recorded ElevenLabs voice. */
+export async function hasRecording(text: string, who: Speaker = 'narrator') { loadManifest(); await manifestReady; return !!manifest?.has(voiceKey(text, who)); }
 export const canSpeak = () => typeof window !== 'undefined' && ('speechSynthesis' in window || typeof Audio !== 'undefined');
 const tell = (on: boolean) => window.dispatchEvent(new CustomEvent('vinc-speak', { detail: on }));
 let clip: HTMLAudioElement | null = null;

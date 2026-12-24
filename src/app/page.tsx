@@ -19,6 +19,9 @@ import CountUp from '@/components/landing/CountUp';
 import LessonDemo from '@/components/landing/LessonDemo';
 import Deco3D from '@/components/landing/Deco3D';
 import { TrailerButton } from '@/components/play/Cutscene';
+import { AI_MODULES } from '@/data/ai';
+import { CT_CHAPTERS, PUZZLES, SKILL_INFO, SKILL_LIST } from '@/data/ct';
+import { PROJECTS } from '@/data/projects';
 import SiteFooter from '@/components/SiteFooter';
 
 export const metadata: Metadata = { title: 'VINC Code · Learn to code with Vinc the robot' };
@@ -38,6 +41,7 @@ const FAQ = [
   ['Is it real coding?', 'Yes. Blocks are real programs with sequences, loops and jumps, and from Class 5 students write real Python that runs in the browser. Every lesson is checked automatically.'],
   ['What does a student need?', 'Any laptop, Chromebook or tablet with a modern browser. Nothing to install. The 3D board falls back to a flat board on older devices.'],
   ['How do teachers track progress?', 'Teachers see each student\'s lessons, stars, game levels and assessment scores, question by question. They can assign assessments and reset passwords.'],
+  ['Does it follow the CBSE CT and AI curriculum?', 'Yes, it follows the framework published for 2026–27: four thinking skills in Classes 3 to 8, AI modules and projects in Classes 6 to 8. Teachers get a class record of hours and skills. VINC Code is not affiliated with or approved by CBSE.'],
   ['Is it safe for children?', 'Students have no email address, chat or ads. They sign in with a username from their school, and only their school and linked parents can see their work.'],
   ['How does a school join?', 'Contact VINC Lab. We send a School ID by email; the school registers, then shares joining codes with its teachers and students.']
 ];
@@ -63,6 +67,7 @@ export default async function Home() {
         <nav aria-label="Sections">
           <a href="#how">How it works</a>
           <a href="#classes">Classes 3–8</a>
+          <a href="#cbse">CBSE</a>
           <a href="#crew">The crew</a>
           <a href="#schools">For schools</a>
           <Link href="/contact">Contact</Link>
@@ -248,6 +253,21 @@ export default async function Home() {
               <p><b>Built for children.</b> No ads, no chat, and no email addresses for students. Children sign in with a username and password from their teacher, and only their own school can see their work.</p>
             </div>
           </Reveal>
+        </section>
+
+        <section className="lp-section" id="cbse">
+          <div className="lp-headrow"><Reveal>
+            <div className="lp-head">
+              <div className="eyebrow">CBSE CT and AI curriculum, 2026–27</div>
+              <h2>Built around the new CBSE framework.</h2>
+              <p>Computational thinking from Class 3, artificial intelligence and projects from Class 6, and a class record that keeps the hours.</p>
+            </div>
+          </Reveal><Deco3D kind="blocks" /></div>
+          <div className="lp-numbers four">
+            {[[PUZZLES.length, 'thinking puzzles'], [CT_CHAPTERS.length, 'Maths chapters covered'], [AI_MODULES.length, 'AI modules with labs'], [PROJECTS.length, 'guided projects']].map(([n, l]) => <div key={l} className="lp-stat"><b><CountUp to={n as number} /></b><span>{l}</span></div>)}
+          </div>
+          <div className="lp-roles">{SKILL_LIST.map((k, i) => <Reveal key={k} delay={i * 80}><div className="lp-role"><h3>{SKILL_INFO[k].icon} {SKILL_INFO[k].name}</h3><p>{SKILL_INFO[k].what}.</p></div></Reveal>)}</div>
+          <p className="small muted" style={{ marginTop: 16 }}>VINC Code is not affiliated with or approved by CBSE. It follows the skills, hours, chapter names and module names of the published framework; all puzzles, labs and projects are our own.</p>
         </section>
 
         <section className="lp-section" id="faq">
