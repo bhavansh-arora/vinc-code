@@ -21,11 +21,18 @@ function spoken(t: string) {
     .replaceAll('the *', 'the stars').replaceAll('3x4', '3 by 4');
 }
 
+/** Puzzles are full of pictures, units and maths signs: say them as words, and turn brackets into a pause. */
+const PUZZLE_WORDS: [RegExp, string][] = [[/\s*\(([^)]*)\)/g, ', $1,'], [/,([.,?!:])/g, '$1'], [/(\d)▒(?=\d)/g, '$1, blank, '], [/(\d)▒/g, '$1 blank'], [/▒/g, 'blank'],
+  [/☐/g, 'box'], [/🐘/g, 'elephant'], [/🐯/g, 'tiger'], [/🧺/g, 'basket picture'], [/▲/g, 'triangle'], [/●/g, 'circle'], [/ \?$/g, ' question mark?'],
+  [/ \+(\d)/g, ' forward $1'], [/alive, peel, leaf,/, 'alive, like a peel or a leaf,'], [/around, half turn/, 'around, half a turn'], [/What is tiger/, 'What is the tiger'], [/ [−–] (?=\d)/g, ' minus '], [/ × /g, ' times '], [/ ÷ /g, ' divided by '], [/(\d) mL\b/g, '$1 millilitres'], [/(\d) kg\b/g, '$1 kilograms'],
+  [/(\d) g\b/g, '$1 grams'], [/(\d) cm\b/g, '$1 centimetres'], [/\bcm\b/g, 'centimetres'], [/\b1 (kilogram|litre|metre)s\b/g, '1 $1']];
+const spokenPuzzle = (t: string) => PUZZLE_WORDS.reduce((x, [a, b]) => x.replace(a, b), t.replace(/`/g, '')).replace(/,,/g, ',').replace(/\s+/g, ' ').trim();
+
 const lines = new Map<string, { key: string; text: string; say: string; voice: string; tag: string; who: string }>();
-const add = (text: string | undefined, who: Speaker, tag = VOICES[who].tag) => {
+const add = (text: string | undefined, who: Speaker, tag = VOICES[who].tag, say?: string) => {
   if (!text || !speechText(text)) return;
   const key = voiceKey(text, who), v = VOICES[who];
-  lines.set(key, { key, text: speechText(text), say: spoken(speechText(text)), voice: v.voice, tag, who });
+  lines.set(key, { key, text: speechText(text), say: spoken(say ?? speechText(text)), voice: v.voice, tag, who });
 };
 
 for (const ch of CHAPTERS) for (const id of ch.levels) {
@@ -48,7 +55,7 @@ for (const c of WIN_CHEERS) for (const n of [1, 2, 3]) add(winLine(c, n), 'narra
   'Use a repeat block.', 'Use a jump() block.', 'Add some blocks first!', 'Vinc got tired after 400 moves.', 'Not quite. The program should print:'].forEach(t => add(t, 'glitch'));
 for (let total = 1; total <= 8; total++) for (let got = 0; got < total; got++) add(`Vinc stopped with ${got} of ${total} sparks.`, 'glitch');
 
-for (const p of PUZZLES) if (PUZZLE_VOICE_GRADES.includes(p.grade)) add(p.prompt, PUZZLE_VOICE[p.skill]);
+for (const p of PUZZLES) if (PUZZLE_VOICE_GRADES.includes(p.grade)) add(p.prompt, PUZZLE_VOICE[p.skill], undefined, spokenPuzzle(p.prompt));
 
 if (process.argv.includes('--check')) {
   const fs = await import('node:fs'), path = await import('node:path');

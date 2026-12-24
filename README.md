@@ -97,7 +97,7 @@ when a student logs in, those levels are re-checked and saved to their account. 
 ### Recorded voices
 
 Narration is recorded ahead of time with **ElevenLabs** voices with Indian English accents, one voice per character
-(`src/lib/voice.ts`), into `public/voice/` (466 short MP3 clips). Lines that change at run time (for example Python
+(`src/lib/voice.ts`), into `public/voice/` (575 short MP3 clips). Lines that change at run time (for example Python
 error messages) use the device's best voice, Indian English first.
 
 | Character | ElevenLabs voice | Read |
@@ -153,8 +153,9 @@ puzzles, labs, activities and projects are VINC's own (the handbooks are copyrig
   passed and stores one total per student, day and strand. What students type or draw in a lab is never sent.
 - `npm run check:cbse` compares every answer with its explanation and checks hours, modules, projects and links. Run it
   after any change to the content.
-- Puzzles have no recorded voice yet. To record a class, add it to `PUZZLE_VOICE_GRADES` in `src/lib/voice.ts` and run
-  `npm run voice` (uses ElevenLabs credits). A read-aloud button appears only on puzzles that have a recording.
+- The puzzles of Classes 3 and 4 are read aloud in recorded voices: Hoot (abstract thinking), Loopa (patterns), Pocket
+  (decomposition) and Pip (algorithms). To record another class, add it to `PUZZLE_VOICE_GRADES` in `src/lib/voice.ts` and
+  run `npm run voice` (uses ElevenLabs credits). The read-aloud button appears only on puzzles that have a recording.
 
 ## Logging in and signing up
 
