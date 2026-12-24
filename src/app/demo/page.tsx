@@ -121,6 +121,12 @@ export default async function DemoHome() {
             <div className="row"><a className="btn primary small" href={go('teacher', '/teach')}>Teacher kit</a><a className="btn small" href={go('teacher', '/teach/show/4-L4')}>Projector mode</a><a className="btn small" href={go('teacher', `/classes/${helpId}/help`)}>Who needs help</a></div>
           </section>
           <section className="card demo-card">
+            <div className="eyebrow">10 · AI Lab</div><h2>🤖 Train Vinc yourself</h2>
+            <p className="small muted">Students train a real, small AI in the browser, see it fail for some people, and repair it with better data.</p>
+            <ul className="demo-points"><li>Six missions of about 15 minutes, for Classes 3 to 8</li><li>A free lab with camera, drawings or sounds</li><li>Photos and sounds never leave the computer</li></ul>
+            <div className="row"><a className="btn primary small" href={go('student-6', '/ai-lab/gate')}>The unfair school gate</a><a className="btn small" href={go('student-6', '/ai-lab/own')}>My own AI</a><a className="btn small" href={go('teacher', '/ai-lab')}>Teacher’s view</a></div>
+          </section>
+          <section className="card demo-card">
             <div className="eyebrow">Also · Parent</div><h2>👪 {parent?.name ?? 'Parent'}</h2>
             <p className="small muted">A parent following two children (Classes 5 and 8): progress, results and certificates.</p>
             <a className="btn primary small" href={go('parent')}>Open parent view</a>

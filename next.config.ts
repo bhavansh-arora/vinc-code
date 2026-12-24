@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },
+      // The one page with a camera and microphone button. Links to it are plain links, so that the browser reads this header.
+      { source: '/ai-lab/own', headers: [{ key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), geolocation=()' }] },
       // Recorded voice clips are named after their text, so a changed line gets a new file.
       { source: '/voice/:file([a-z0-9]+\\.mp3)', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
       // World soundtracks are requested with ?v=MUSIC_VERSION (src/components/play/music.ts), bumped when one is replaced.

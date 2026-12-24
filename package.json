@@ -15,6 +15,7 @@
     "check:studio": "node --conditions=react-server --import tsx scripts/check-studio.mts",
     "check:lessons": "node --conditions=react-server --import tsx scripts/check-lessons.mts",
     "check:teach": "node --conditions=react-server --import tsx scripts/check-teach.mts",
+    "check:ailab": "node --conditions=react-server --import tsx scripts/check-ailab.mts",
     "check:steps": "node --conditions=react-server --import tsx scripts/check-steps.mts",
     "voice": "node --conditions=react-server --import tsx scripts/voice-lines.mts > .voice-lines.json && node scripts/voice-render.mjs .voice-lines.json",
     "check:voice": "node --conditions=react-server --import tsx scripts/voice-lines.mts --check"

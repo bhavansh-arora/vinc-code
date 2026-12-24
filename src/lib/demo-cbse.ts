@@ -1,4 +1,5 @@
 /** CBSE pack data for the VINC Demo School: puzzles, AI modules, projects, lesson log and observation notes. Invented people, invented work. */
+import { MISSIONS, missionKey } from '../data/ailab';
 import type { DatabaseSync as DB } from 'node:sqlite';
 import { chaptersForGrade, SKILL_LIST, type Skill } from '../data/ct';
 import { labId, modulesForGrade } from '../data/ai';
@@ -50,6 +51,8 @@ export function seedCbse(db: DB, a: { sectionId: number; grade: number; teacherI
       m.quiz.forEach((p, z) => { if (full || z < 3) { const n = stars(4); result.run(s.id, p.id, 4 - n, n, iso(back), iso(back)); } });
       time.run(s.id, dayOf(back), 'ai', 900 + Math.floor(rnd() * 1500), iso(back));
     });
+    // The AI Lab: the featured student is nearly through, the others are somewhere on the way.
+    MISSIONS.slice(0, s.star ? 4 : Math.floor(s.share * 4) + (i % 3)).forEach((m, k) => { const back = Math.min(span, 24 - k * 5 - (i % 4)); result.run(s.id, missionKey(m.id), 1, 3, iso(back), iso(back)); });
     if (s.star && JOURNAL[g]) db.prepare('INSERT INTO journal (student_id, ref, text, updated_at) VALUES (?, ?, ?, ?)').run(s.id, g === 8 ? mods[Math.min(1, modsReached - 1)].id : mods[0].id, JOURNAL[g], iso(20));
     if (projects.length && i < 4) {
       const p: Project = projects[0], texts = WORK[p.id], boxes = p.stages.flatMap(x => x.write), marked = i < 2, sent = i < 3;

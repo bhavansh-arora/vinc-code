@@ -40,7 +40,7 @@ creates the login and a complete **VINC Demo School** by itself on start (also o
 
 - After signing in, a dark tab bar at the top switches the view with one click, no second login:
   **Overview** (the `/demo` guide) · **School** · **Teacher** · **Student** (Class 3, 4, 5, 6, 7 or 8) ·
-  **Parent** · **Assessments** (the class-wise bank) · **Certificates** · **CBSE** · **Studio**.
+  **Parent** · **Assessments** (the class-wise bank) · **Certificates** · **CBSE** · **AI Lab** · **Studio**.
 - The demo school has 60 students in 8 sections (Classes 3–8), two teachers, a parent with two children,
   lesson and game progress, assessments with results, and certificates. Classes 4, 6 and 8 show a student
   who has earned the certificate; Classes 3, 5 and 7 a student who still has lessons and the End of Class test to do.
@@ -204,6 +204,31 @@ puzzles, labs, activities and projects are VINC's own (the handbooks are copyrig
 - The puzzles of Classes 3 and 4 are read aloud in recorded voices: Hoot (abstract thinking), Loopa (patterns), Pocket
   (decomposition) and Pip (algorithms). To record another class, add it to `PUZZLE_VOICE_GRADES` in `src/lib/voice.ts` and
   run `npm run voice` (uses ElevenLabs credits). The read-aloud button appears only on puzzles that have a recording.
+
+## AI Lab (`/ai-lab`)
+
+Six missions in which a student trains a small, real model (softmax regression, written from scratch in
+`src/lib/ailab/`), tests it on examples it has never seen, and repairs it by changing the data. Then "My own AI":
+photos from a camera or files, drawings, or sounds, in two to four groups.
+
+| Mission | What goes wrong | What the student does |
+| --- | --- | --- |
+| The two bins | nothing: this is how learning from examples works | gives 12 photos a label |
+| Good ears | nothing: sounds become pictures of numbers | gives 12 sounds a label |
+| Glitch and the labels | 6 of 16 labels are wrong | finds and corrects them |
+| The blue sky trick | the model learned the background | mixes the places |
+| What is this thing? | it only knows two words, and is sure of them | adds a "Something else" group |
+| The unfair school gate | nobody in a wheelchair is in the photos | shares 12 photos better |
+
+- The mission photos are drawn by the program and the sounds are made by it, so there are no pictures of real people.
+- Training runs in the browser. **Photos, drawings, sounds and group names are never sent or saved**, and are gone
+  when the page closes. The server only learns that a mission was finished (`learn_results`, `lab-<id>`), and trusts
+  the browser for that.
+- Camera and microphone are allowed on `/ai-lab/own` only (`Permissions-Policy` in `next.config.ts`). Use plain
+  `<a>` links to that page: the browser reads the header when a page is loaded, not when Next.js swaps it.
+  They also need HTTPS, or `localhost`.
+- Teachers see who has finished what at the bottom of `/ai-lab`. Time in the lab counts as AI hours in the CBSE record.
+- `npm run check:ailab` trains every mission and proves that the surprise and the repair both really happen.
 
 ## Vinc Studio (`/studio`)
 

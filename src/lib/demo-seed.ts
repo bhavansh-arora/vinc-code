@@ -18,7 +18,7 @@ import { seedTeach } from './demo-teach';
 import { seedSteps } from './demo-steps';
 
 /** Raise this when the demo data changes, so live servers rebuild it. */
-export const DEMO_VERSION = 5;
+export const DEMO_VERSION = 6;
 const STALE_DAYS = 7;
 
 const user = (key: string) => DEMO_PROFILES.find(p => p.key === key)!.username;

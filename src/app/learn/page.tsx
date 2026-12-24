@@ -41,11 +41,11 @@ export default async function ThinkLab({ searchParams }: { searchParams: Promise
       </section>
       {mods.length > 0 ? (
         <section className="stack" style={{ gap: 12 }} id="ai">
-          <h2>🤖 Artificial intelligence</h2>
+          <div className="spread"><h2>🤖 Artificial intelligence</h2><Link className="btn small" href="/ai-lab">Open the AI Lab: train Vinc yourself</Link></div>
           <div className="grid-2">{mods.map(m => { const items = moduleItems(m), d = items.filter(i => results.get(i)?.solved_at).length; return (
             <Link key={m.id} href={`/learn/ai/${m.id}`} className="card module-card"><div className="eyebrow">Module {m.n} · 5 hours</div><h3>{m.title}</h3><p className="small muted">{m.focus}</p><span className="small">Lab: {m.labs.map(l => l.title).join(', ')}</span><Bar value={d / items.length * 100} label="module done" /></Link>); })}</div>
         </section>
-      ) : <div className="alert info">AI modules and projects start in Class 6. Until then, puzzles and the games build the thinking skills you need for them.</div>}
+      ) : <div className="alert info">AI modules and projects start in Class 6. You can already train Vinc yourself in the <Link href="/ai-lab">AI Lab</Link>.</div>}
       {projects.length > 0 && (
         <section className="stack" style={{ gap: 12 }} id="projects">
           <div className="spread"><h2>🛠️ Projects</h2><span className="small muted">Do {PROJECTS_A_YEAR} this year. Your teacher helps you choose.</span></div>

@@ -1,3 +1,4 @@
+import LabPeek from '@/components/ailab/LabPeek';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -305,6 +306,17 @@ export default async function Home() {
             <Reveal delay={240}><div className="lp-role"><span className="lp-role-tag" style={{ background: 'var(--slate)' }}>🕹️ Games</span><ul><li>Draw a map and pick a hero</li><li>Write rules: when this happens, do that</li><li>Win it once, then challenge the class</li></ul></div></Reveal>
           </div>
           <p className="small muted" style={{ marginTop: 16 }}>The teacher checks everything before classmates see it. There are no comments, only four friendly reactions.</p>
+        </section>
+
+        <section className="lp-section" id="ailab">
+          <div className="lp-peekrow">
+            <Reveal><div className="lp-head">
+              <div className="eyebrow">AI Lab</div>
+              <h2>They train the AI. Then they find out why it is unfair.</h2>
+              <p>Six missions with a real, small AI that learns in the browser: sorting waste, hearing a bell, a door that forgets some students. Then a free lab, where children train Vinc with their own drawings, photos and sounds. Nothing leaves the computer.</p>
+            </div></Reveal>
+            <LabPeek />
+          </div>
         </section>
 
         <section className="lp-section" id="cbse">
