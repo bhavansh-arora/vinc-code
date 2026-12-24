@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { Bar, Empty, ScoreBadge, Stat, pct } from '@/components/ui';
 import SchoolHours from '@/components/learn/SchoolHours';
+import { waitingIn } from '@/lib/studio-db';
 import { requireRole } from '@/lib/auth';
 import { assignmentsOfSection, sectionsOfTeacher, studentsOfSection } from '@/lib/data';
 
@@ -16,12 +17,14 @@ export default async function TeacherHome({ searchParams }: { searchParams: Prom
     const pending = assignments.reduce((t, a) => t + Math.max(0, students.length - a.submitted), 0);
     return { ...s, studentCount: students.length, levelPct, assignments: assignments.length, pending };
   });
+  const waiting = waitingIn(sections.map(s => s.id)).length;
   const totalStudents = sections.reduce((t, s) => t + s.studentCount, 0);
   const scored = sections.filter(s => s.avg_score !== null);
   return (
     <div className="stack">
       {pw && <div className="alert ok">Your password has been changed.</div>}
       <div><div className="eyebrow">Teacher</div><h1>Hello, {user.name.split(' ')[0]}!</h1></div>
+      {waiting > 0 && <div className="alert info spread"><span><b>{waiting} student creation{waiting === 1 ? '' : 's'}</b> in Vinc Studio {waiting === 1 ? 'is' : 'are'} waiting for your check.</span><Link className="btn small" href="/studio">Look at {waiting === 1 ? 'it' : 'them'}</Link></div>}
       <div className="stats">
         <Stat label="Sections" value={sections.length} />
         <Stat label="Students" value={totalStudents} />

@@ -40,7 +40,7 @@ creates the login and a complete **VINC Demo School** by itself on start (also o
 
 - After signing in, a dark tab bar at the top switches the view with one click, no second login:
   **Overview** (the `/demo` guide) · **School** · **Teacher** · **Student** (Class 3, 4, 5, 6, 7 or 8) ·
-  **Parent** · **Assessments** (the class-wise bank) · **Certificates** · **CBSE**.
+  **Parent** · **Assessments** (the class-wise bank) · **Certificates** · **CBSE** · **Studio**.
 - The demo school has 60 students in 8 sections (Classes 3–8), two teachers, a parent with two children,
   lesson and game progress, assessments with results, and certificates. Classes 4, 6 and 8 show a student
   who has earned the certificate; Classes 3, 5 and 7 a student who still has lessons and the End of Class test to do.
@@ -157,6 +157,30 @@ puzzles, labs, activities and projects are VINC's own (the handbooks are copyrig
   (decomposition) and Pip (algorithms). To record another class, add it to `PUZZLE_VOICE_GRADES` in `src/lib/voice.ts` and
   run `npm run voice` (uses ElevenLabs credits). The read-aloud button appears only on puzzles that have a recording.
 
+## Vinc Studio (`/studio`)
+
+Students make their own **levels**, **stories** and **games** and share them with their class.
+
+- **Level**: paint a board (up to 9 × 7), choose the blocks players may use, or typed code from Class 5 (up to three
+  boards for one program). The maker's own solution sets the 3-star target.
+- **Story**: up to 8 scenes with characters, props, movements, effects, captions and music. Student stories play with
+  music and captions; they have no recorded voice.
+- **Game**: a 12 × 8 map, a hero, up to three kinds of characters, and up to 10 rules ("When Vinc touches Glitch, lose a
+  life"). Arrow keys, WASD or on-screen buttons.
+- **Sharing**: work saves by itself and stays private until the student sends it. The server first checks that the level
+  is really solved or the game really won (it plays the recorded moves again) and looks for phone numbers, email
+  addresses, links and rude words. Then the class teacher (or school admin) opens it, reads every word in one list, and
+  shares it, or sends it back with a note. Classmates always get the approved copy: a changed version needs a new yes.
+- **Who can see it**: the maker, their class, the class teacher, the school, VINC admin and the maker's linked parents.
+  Moving a student to another class hides their work until the new teacher approves it.
+- **Classmates** can play, pick one of four reactions, and remix (copy it and change it). There are no comments.
+  Stars from classmates' work do not count as XP, so nobody can collect points from easy levels.
+- `npm run check:studio` solves every example level, wins every example game with a small robot player and tests the
+  cleaning and safety rules. Run it after changing `src/lib/gamekit.ts`, `src/lib/studio.ts` or the ideas.
+
+Code: `src/lib/studio.ts` (formats, limits, checks), `src/lib/gamekit.ts` (game engine), `src/lib/studio-db.ts` (who sees
+what), `src/components/studio/`, `src/data/studioIdeas.ts`.
+
 ## Logging in and signing up
 
 `/login` and `/signup` are one page with two tabs, **Log in** and **Create account**.
@@ -185,6 +209,7 @@ joining code from their dashboard.
 | Add students and print login cards | | ✓ (any section) | ✓ (own sections) | |
 | Reset a student's password, remove a student | | ✓ | ✓ | |
 | Assign assessments, see results, allow a retake | | ✓ | ✓ | |
+| Check, share and take down students' Studio work | | ✓ | ✓ (own sections) | |
 | See every school's numbers | ✓ | own school | own sections | own work |
 | Play the game, take assessments | | | | ✓ |
 | Issue School IDs for self-registration | ✓ | | | |
@@ -283,7 +308,8 @@ scripts/                      seed, content checks, game build
   out after 12 hours (shared school computers), staff after 7 days.
 - 5 wrong passwords lock a username for 10 minutes.
 - Schools, teachers and school admins get temporary passwords and must choose their own at first sign-in.
-- Students have no email address or personal data beyond their name. India's DPDP Act requires
+- Students have no email address or personal data beyond their name and their work, which includes what they write in
+  projects, journals and Vinc Studio. India's DPDP Act requires
   verifiable parental consent for children's data, so collect consent through the school before go-live.
 
 ## Deploying

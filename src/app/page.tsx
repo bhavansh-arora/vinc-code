@@ -42,7 +42,7 @@ const FAQ = [
   ['What does a student need?', 'Any laptop, Chromebook or tablet with a modern browser. Nothing to install. The 3D board falls back to a flat board on older devices.'],
   ['How do teachers track progress?', 'Teachers see each student\'s lessons, stars, game levels and assessment scores, question by question. They can assign assessments and reset passwords.'],
   ['Does it follow the CBSE CT and AI curriculum?', 'Yes, it follows the framework published for 2026–27: four thinking skills in Classes 3 to 8, AI modules and projects in Classes 6 to 8. Teachers get a class record of hours and skills. VINC Code is not affiliated with or approved by CBSE.'],
-  ['Is it safe for children?', 'Students have no email address, chat or ads. They sign in with a username from their school, and only their school and linked parents can see their work.'],
+  ['Is it safe for children?', 'Students have no email address, chat or ads. They sign in with a username from their school, and only their school and linked parents can see their work. What they make in Vinc Studio is shown to their own class after the teacher has checked it, and classmates cannot write comments.'],
   ['How does a school join?', 'Contact VINC Lab. We send a School ID by email; the school registers, then shares joining codes with its teachers and students.']
 ];
 
@@ -67,6 +67,7 @@ export default async function Home() {
         <nav aria-label="Sections">
           <a href="#how">How it works</a>
           <a href="#classes">Classes 3–8</a>
+          <a href="#studio">Studio</a>
           <a href="#cbse">CBSE</a>
           <a href="#crew">The crew</a>
           <a href="#schools">For schools</a>
@@ -253,6 +254,22 @@ export default async function Home() {
               <p><b>Built for children.</b> No ads, no chat, and no email addresses for students. Children sign in with a username and password from their teacher, and only their own school can see their work.</p>
             </div>
           </Reveal>
+        </section>
+
+        <section className="lp-section" id="studio">
+          <div className="lp-headrow"><Reveal>
+            <div className="lp-head">
+              <div className="eyebrow">Vinc Studio</div>
+              <h2>Then they make their own.</h2>
+              <p>Children build levels, stories and games with Vinc and his friends, and share them with their class.</p>
+            </div>
+          </Reveal><Deco3D kind="blocks" /></div>
+          <div className="lp-roles">
+            <Reveal delay={0}><div className="lp-role"><span className="lp-role-tag" style={{ background: 'var(--teal)' }}>🧩 Levels</span><ul><li>Place crates and sparks on a 3D board</li><li>Choose picture blocks or typed code</li><li>Solve it yourself before anyone else plays</li></ul></div></Reveal>
+            <Reveal delay={120}><div className="lp-role"><span className="lp-role-tag" style={{ background: 'var(--plum)' }}>🎬 Stories</span><ul><li>Drag characters onto twelve stages</li><li>Make them walk, dance, sneak and fly</li><li>Write the words, then watch it play</li></ul></div></Reveal>
+            <Reveal delay={240}><div className="lp-role"><span className="lp-role-tag" style={{ background: 'var(--slate)' }}>🕹️ Games</span><ul><li>Draw a map and pick a hero</li><li>Write rules: when this happens, do that</li><li>Win it once, then challenge the class</li></ul></div></Reveal>
+          </div>
+          <p className="small muted" style={{ marginTop: 16 }}>The teacher checks everything before classmates see it. There are no comments, only four friendly reactions.</p>
         </section>
 
         <section className="lp-section" id="cbse">

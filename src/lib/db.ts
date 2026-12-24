@@ -124,6 +124,7 @@ function open(): DB {
   migrateV4(db);
   migrateV5(db);
   migrateV6(db);
+  migrateV7(db);
   bootstrapAdmin(db);
   bootstrapSales(db);
   try { ensureDemoSchool(db); } catch (e) { console.error('Could not build the VINC Demo School:', e); }
@@ -341,6 +342,48 @@ function migrateV6(db: DB) {
         PRIMARY KEY (student_id, ref)
       );`);
     db.exec('PRAGMA user_version = 6');
+    db.exec('COMMIT');
+  } catch (e) { db.exec('ROLLBACK'); throw e; }
+}
+
+/** Version 7: Vinc Studio. Levels, stories and games made by students, and what classmates did with them. */
+function migrateV7(db: DB) {
+  const version = (db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version;
+  if (version >= 7) return;
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS studio_items (
+        id INTEGER PRIMARY KEY,
+        student_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        kind TEXT NOT NULL CHECK (kind IN ('level','story','game')),
+        title TEXT NOT NULL DEFAULT '',
+        data TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','sent','live','returned')),
+        sent_at TEXT,
+        feedback TEXT,
+        live_title TEXT,
+        live_data TEXT,
+        live_section INTEGER REFERENCES sections(id) ON DELETE SET NULL,
+        live_at TEXT,
+        checked_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+        remix_of INTEGER REFERENCES studio_items(id) ON DELETE SET NULL,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_studio_student ON studio_items(student_id);
+      CREATE INDEX IF NOT EXISTS idx_studio_live ON studio_items(live_section, live_at);
+      CREATE TABLE IF NOT EXISTS studio_plays (
+        item_id INTEGER NOT NULL REFERENCES studio_items(id) ON DELETE CASCADE,
+        student_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        done INTEGER NOT NULL DEFAULT 0,
+        stars INTEGER NOT NULL DEFAULT 0,
+        score INTEGER NOT NULL DEFAULT 0,
+        reaction TEXT CHECK (reaction IN ('fun','clever','tricky','pretty')),
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (item_id, student_id)
+      );`);
+    db.exec('PRAGMA user_version = 7');
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
 }

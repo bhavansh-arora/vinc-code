@@ -14,6 +14,7 @@ import { certProgressOf } from '@/lib/certificates';
 import '@/app/cbse.css';
 import SkillMeters from '@/components/learn/SkillMeters';
 import { chapterProgress, resultsOf, skillsOfStudent } from '@/lib/cbse';
+import { itemsOf, isLive, gallery } from '@/lib/studio-db';
 import CertificateProgress from '@/components/CertificateProgress';
 
 export const metadata: Metadata = { title: 'My dashboard' };
@@ -36,6 +37,7 @@ export default async function StudentHome() {
   const certs = certProgressOf(user.id);
   const chapters = chapterProgress(h.grade, resultsOf(user.id)), puzzlesDone = chapters.reduce((t, c) => t + c.done, 0), puzzlesAll = chapters.reduce((t, c) => t + c.c.puzzles.length, 0);
   const advDone = ADVENTURE.filter(l => lp.get(l.id)?.passed_at).length, nextAdv = ADVENTURE.find(l => !lp.get(l.id)?.passed_at);
+  const made = itemsOf(user.id), back = made.find(i => i.status === 'returned'), shared = made.filter(isLive).length, classmates = user.sectionId ? gallery(user.sectionId, user.id).filter(c => !c.mine) : [], fresh = classmates.filter(c => !c.mineDone).length;
   return (
     <div className="stack">
       <section className="card" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto', gap: 20, alignItems: 'center' }}>
@@ -65,6 +67,11 @@ export default async function StudentHome() {
         <div className="spread"><div><div className="eyebrow">Think Lab</div><h2>{puzzlesDone} of {puzzlesAll} thinking puzzles solved</h2><p className="small muted">Puzzles for every chapter of your Maths book{h.grade >= 6 ? ', AI labs and projects' : ''}.</p></div>
           <div style={{ minWidth: 220, display: 'grid', gap: 8 }}><Bar value={puzzlesDone / puzzlesAll * 100} label="puzzles solved" /><Link className="btn small primary" href="/learn">Open the Think Lab</Link></div></div>
         <SkillMeters skills={skillsOfStudent(user.id)} />
+      </section>
+      <section className="card play-callout">
+        <div><div className="eyebrow">Vinc Studio</div><h2>{fresh ? `${fresh} new thing${fresh === 1 ? '' : 's'} from your class to play` : 'Make your own level, story or game'}</h2>
+          <p className="small muted">{back ? `Your teacher left a note on "${back.title}".` : made.length ? `You made ${made.length} so far${shared ? `, and ${shared} ${shared === 1 ? 'is' : 'are'} shared with your class` : ''}.` : 'Your classmates can play it once your teacher says yes.'}</p></div>
+        <Link className="btn small primary" href="/studio">Open the Studio</Link>
       </section>
       {certs.length > 0 && (
         <section className="card stack" style={{ gap: 12 }}>

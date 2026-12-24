@@ -26,7 +26,8 @@ export const DEMO_TABS: { id: string; label: string; as: string; next?: string }
   { id: 'parent', label: 'Parent', as: 'parent' },
   { id: 'assessments', label: 'Assessments', as: 'teacher', next: '/assessments' },
   { id: 'certificates', label: 'Certificates', as: 'school', next: '/certificates' },
-  { id: 'cbse', label: 'CBSE', as: 'teacher', next: '/cbse' }
+  { id: 'cbse', label: 'CBSE', as: 'teacher', next: '/cbse' },
+  { id: 'studio', label: 'Studio', as: 'student-5', next: '/studio' }
 ];
 
 /** Only same-site paths may follow a profile switch. */

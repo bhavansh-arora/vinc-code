@@ -9,7 +9,7 @@ import { DEMO_GRADES, demoProfile } from '@/lib/demo';
 export default function DemoBar({ as }: { as: string | null }) {
   const path = usePathname();
   const group = demoProfile(as)?.group ?? null;
-  const tab = path.startsWith('/assessments') ? 'assessments' : path.startsWith('/certificates') ? 'certificates' : path.startsWith('/cbse') || /^\/classes\/\d+\/cbse/.test(path) ? 'cbse' : path === '/demo' ? 'home' : group;
+  const tab = path.startsWith('/assessments') ? 'assessments' : path.startsWith('/certificates') ? 'certificates' : path.startsWith('/cbse') || /^\/classes\/\d+\/cbse/.test(path) ? 'cbse' : path === '/studio' ? 'studio' : path === '/demo' ? 'home' : group;
   const go = (key: string, next?: string) => `/demo/as/${key}${next ? `?next=${encodeURIComponent(next)}` : ''}`;
   const T = ({ id, href, children }: { id: string; href: string; children: React.ReactNode }) =>
     <a href={href} className={'demo-tab' + (tab === id ? ' on' : '')} aria-current={tab === id ? 'page' : undefined}>{children}</a>;
@@ -29,6 +29,7 @@ export default function DemoBar({ as }: { as: string | null }) {
           <T id="assessments" href={go('teacher', '/assessments')}>📝 Assessments</T>
           <T id="certificates" href={go('school', '/certificates')}>🏅 Certificates</T>
           <T id="cbse" href={go('teacher', '/cbse')}>📘 CBSE</T>
+          <T id="studio" href={go('student-5', '/studio')}>🎨 Studio</T>
         </div>
       </div>
     </div>

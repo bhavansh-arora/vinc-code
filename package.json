@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "predev": "node scripts/build-game.mjs",
     "check:cbse": "node --conditions=react-server --import tsx scripts/check-cbse.mts",
+    "check:studio": "node --conditions=react-server --import tsx scripts/check-studio.mts",
     "check:lessons": "node --conditions=react-server --import tsx scripts/check-lessons.mts",
     "voice": "node --conditions=react-server --import tsx scripts/voice-lines.mts > .voice-lines.json && node scripts/voice-render.mjs .voice-lines.json",
     "check:voice": "node --conditions=react-server --import tsx scripts/voice-lines.mts --check"

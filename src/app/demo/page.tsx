@@ -102,6 +102,12 @@ export default async function DemoHome() {
             <div className="row"><a className="btn primary small" href={go('teacher', '/cbse')}>Open the CBSE page</a><a className="btn small" href={go('student-6', '/learn')}>Think Lab as a student</a></div>
           </section>
           <section className="card demo-card">
+            <div className="eyebrow">7 · Vinc Studio</div><h2>🎨 Students make their own</h2>
+            <p className="small muted">Children build levels, stories and games with Vinc and his friends. Classmates can play them once the teacher has said yes.</p>
+            <ul className="demo-points"><li>A level must be solved, and a game won, by its maker first</li><li>The teacher reads every word before the class does</li><li>Classmates react and remix; there are no comments</li></ul>
+            <div className="row"><a className="btn primary small" href={go('student-5', '/studio')}>Studio as a student</a><a className="btn small" href={go('teacher', '/studio')}>Teacher&apos;s check</a></div>
+          </section>
+          <section className="card demo-card">
             <div className="eyebrow">Also · Parent</div><h2>👪 {parent?.name ?? 'Parent'}</h2>
             <p className="small muted">A parent following two children (Classes 5 and 8): progress, results and certificates.</p>
             <a className="btn primary small" href={go('parent')}>Open parent view</a>

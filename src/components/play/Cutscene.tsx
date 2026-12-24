@@ -8,7 +8,7 @@ import { playMusic, stopMusic } from './music';
 import { crewMember, type CharId } from '@/lib/crew';
 import { CHAPTER_STORIES, PROLOGUE, type Actor, type Prop, type Story } from '@/data/stories';
 
-const PROPS: Record<Prop, () => React.JSX.Element> = {
+export const PROPS: Record<Prop, () => React.JSX.Element> = {
   rocket: () => (<svg viewBox="0 0 100 140"><path d="M50 4 C 74 26 78 70 70 104 H30 C 22 70 26 26 50 4Z" fill="#FFF9EF" stroke="#2B1A10" strokeWidth="4" /><circle cx="50" cy="52" r="13" fill="#4FA9D8" stroke="#2B1A10" strokeWidth="4" /><path d="M30 80 L12 112 L32 104Z M70 80 L88 112 L68 104Z" fill="#C2502A" stroke="#2B1A10" strokeWidth="4" strokeLinejoin="round" /><path className="cs-flame" d="M36 106 Q50 140 64 106Z" fill="#F0A83A" /></svg>),
   part: () => (<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="17" fill="#F0B44C" stroke="#2B1A10" strokeWidth="3" /><path d="M30 4 V14 M30 46 V56 M4 30 H14 M46 30 H56 M12 12 L19 19 M41 41 L48 48 M48 12 L41 19 M12 48 L19 41" stroke="#2B1A10" strokeWidth="6" strokeLinecap="round" /><circle cx="30" cy="30" r="6" fill="#FFF9EF" /></svg>),
   crate: () => (<svg viewBox="0 0 60 60"><rect x="4" y="4" width="52" height="52" rx="4" fill="#A47246" stroke="#6B4325" strokeWidth="5" /><path d="M8 8 L52 52" stroke="#6B4325" strokeWidth="6" /></svg>),
@@ -16,7 +16,7 @@ const PROPS: Record<Prop, () => React.JSX.Element> = {
   chest: () => (<svg viewBox="0 0 70 56"><rect x="4" y="22" width="62" height="30" rx="4" fill="#A47246" stroke="#5E3A20" strokeWidth="4" /><path d="M4 26 Q 35 -4 66 26Z" fill="#C2814E" stroke="#5E3A20" strokeWidth="4" /><rect x="30" y="24" width="10" height="12" rx="2" fill="#F0B44C" stroke="#5E3A20" strokeWidth="2" /></svg>),
   map: () => (<svg viewBox="0 0 120 80"><path d="M6 10 L40 4 L80 10 L114 4 V70 L80 76 L40 70 L6 76Z" fill="#FFF3D6" stroke="#8A5A10" strokeWidth="3" /><path d="M16 60 Q 34 30 52 46 T 86 26 T 104 18" fill="none" stroke="#C2502A" strokeWidth="3" strokeDasharray="5 5" /><circle cx="16" cy="60" r="5" fill="#6CB33F" /><circle cx="52" cy="46" r="5" fill="#F0A83A" /><circle cx="86" cy="26" r="5" fill="#2DA8E0" /><path d="M100 12 l8 8 M108 12 l-8 8" stroke="#C2502A" strokeWidth="3" /></svg>)
 };
-const isProp = (w: string): w is Prop => w in PROPS;
+export const isProp = (w: string): w is Prop => w in PROPS;
 
 function Typed({ text }: { text: string }) {
   const [n, setN] = useState(0);
@@ -58,21 +58,28 @@ function OnTop({ children }: { children: React.ReactNode }) {
 }
 
 /** Plays a story: scenes advance by themselves, with captions read aloud and music. */
-export default function Cutscene({ story, onClose, resumeTheme }: { story: Story; onClose: () => void; resumeTheme?: string }) {
+export default function Cutscene({ story, onClose, resumeTheme, quiet, onFinished }: {
+  story: Story; onClose: () => void; resumeTheme?: string;
+  /** Stories made by students have no recorded voices, so they play with music and captions only. */
+  quiet?: boolean;
+  /** Called when the last scene has been played, not when the story is skipped. */
+  onFinished?: () => void;
+}) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const close = useRef(onClose); close.current = onClose;
+  const finished = useRef(onFinished); finished.current = onFinished;
   const scene = story.scenes[i];
-  const next = useCallback(() => { sfx('click'); setI(n => { if (n + 1 >= story.scenes.length) { close.current(); return n; } return n + 1; }); }, [story]);
+  const next = useCallback(() => { sfx('click'); if (i + 1 >= story.scenes.length) { finished.current?.(); close.current(); } else setI(i + 1); }, [story, i]);
 
   useEffect(() => { playMusic(story.music); return () => { stopSpeaking(); if (resumeTheme) playMusic(resumeTheme); else stopMusic(); }; }, [story, resumeTheme]);
   useEffect(() => {
     if (paused) { stopSpeaking(); return; }
-    if (settings.voice) speak(scene.caption, false, scene.speaker ?? 'narrator');
+    if (settings.voice && !quiet) speak(scene.caption, false, scene.speaker ?? 'narrator');
     sfx('pop');
-    const t = setTimeout(next, scene.dur * 1000 + (settings.voice ? 600 : 0));
+    const t = setTimeout(next, scene.dur * 1000 + (settings.voice && !quiet ? 600 : 0));
     return () => clearTimeout(t);
-  }, [i, paused, scene, next]);
+  }, [i, paused, scene, next, quiet]);
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') close.current(); else if (e.key === ' ') { e.preventDefault(); setPaused(p => !p); } else if (e.key === 'ArrowRight') next(); };
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);

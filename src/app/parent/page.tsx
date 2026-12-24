@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import ActionForm from '@/components/ActionForm';
 import { Bar, Empty, ScoreBadge, Stars, when } from '@/components/ui';
@@ -11,6 +12,8 @@ import SkillMeters from '@/components/learn/SkillMeters';
 import { minutesOf, projectStatus, projectsOf, rubricTotal, skillsOfStudent } from '@/lib/cbse';
 import { STRAND_NAME, strandsFor } from '@/lib/cbse-rules';
 import { RUBRIC_MAX, projectById } from '@/data/projects';
+import { KIND_ICON, KIND_NAME } from '@/lib/studio';
+import { isLive, itemsOf } from '@/lib/studio-db';
 import CertificateProgress from '@/components/CertificateProgress';
 
 export const metadata: Metadata = { title: 'My children' };
@@ -28,6 +31,7 @@ export default async function ParentHome() {
         const finished = h.assignments.filter(a => a.score !== null), todo = h.assignments.filter(a => a.score === null);
         const avg = finished.length ? finished.reduce((t, a) => t + a.score! / a.max_score!, 0) / finished.length * 100 : null;
         const mins = minutesOf(k.id), projects = projectsOf(k.id).filter(w => projectById(w.project_id));
+        const made = itemsOf(k.id).filter(isLive);
         const recent = h.levels.filter(l => l.stars > 0).slice(-5).reverse();
         return (
           <section className="card stack" style={{ gap: 16 }} key={k.id}>
@@ -46,6 +50,7 @@ export default async function ParentHome() {
               <p className="small muted">Learning time on VINC Code this school year: {strandsFor(h.grade).map(s => `${STRAND_NAME[s].toLowerCase()} ${mins[s]} min`).join(', ')}.</p>
               {projects.map(w => <p key={w.project_id} className="small"><b>Project: {projectById(w.project_id)!.title}</b> · {w.marked_at ? `${rubricTotal(w.rubric)} of ${RUBRIC_MAX}` : projectStatus(w).toLowerCase()}{w.marked_at && w.feedback ? ` · "${w.feedback}"` : ''}</p>)}</div>
             <CertificateProgress list={certProgressOf(k.id)} grade={h.grade} you={false} />
+            {made.length > 0 && <div><h3 style={{ marginBottom: 8 }}>Made in Vinc Studio</h3><div className="cert-chips">{made.map(i => <Link key={i.id} className="cert-chip" href={`/studio/${i.id}`}>{KIND_ICON[i.kind]} <b>{i.live_title}</b> <span className="small muted">{KIND_NAME[i.kind]}</span></Link>)}</div></div>}
             <div className="grid-2">
               <div>
                 <h3 style={{ marginBottom: 8 }}>Recently finished levels</h3>
