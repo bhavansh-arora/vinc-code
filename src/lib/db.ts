@@ -123,6 +123,7 @@ function open(): DB {
   migrateV3(db);
   migrateV4(db);
   migrateV5(db);
+  migrateV6(db);
   bootstrapAdmin(db);
   bootstrapSales(db);
   try { ensureDemoSchool(db); } catch (e) { console.error('Could not build the VINC Demo School:', e); }
@@ -266,6 +267,82 @@ function migrateV5(db: DB) {
   } finally {
     db.exec('PRAGMA foreign_keys = ON');
   }
+}
+
+/**
+ * v6: the CBSE pack. Puzzle, quiz and lab results, active learning time (minutes a day, no other tracking),
+ * the teacher's lesson log and observation journal, project work and student journals.
+ */
+function migrateV6(db: DB) {
+  const version = (db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version;
+  if (version >= 6) return;
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS learn_results (
+        student_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        item_id TEXT NOT NULL,
+        tries INTEGER NOT NULL DEFAULT 0,
+        stars INTEGER NOT NULL DEFAULT 0,
+        solved_at TEXT,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (student_id, item_id)
+      );
+      CREATE TABLE IF NOT EXISTS learning_time (
+        student_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        day TEXT NOT NULL,
+        strand TEXT NOT NULL CHECK (strand IN ('ct','ai','project')),
+        seconds INTEGER NOT NULL DEFAULT 0,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (student_id, day, strand)
+      );
+      CREATE TABLE IF NOT EXISTS lesson_log (
+        id INTEGER PRIMARY KEY,
+        section_id INTEGER NOT NULL REFERENCES sections(id) ON DELETE CASCADE,
+        day TEXT NOT NULL,
+        strand TEXT NOT NULL CHECK (strand IN ('ct','ai','project')),
+        minutes INTEGER NOT NULL CHECK (minutes BETWEEN 5 AND 300),
+        topic TEXT NOT NULL,
+        note TEXT,
+        by_user INTEGER REFERENCES users(id) ON DELETE SET NULL,
+        created_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_log_section ON lesson_log(section_id, day);
+      CREATE TABLE IF NOT EXISTS observations (
+        id INTEGER PRIMARY KEY,
+        section_id INTEGER NOT NULL REFERENCES sections(id) ON DELETE CASCADE,
+        student_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+        day TEXT NOT NULL,
+        skill TEXT NOT NULL,
+        level INTEGER NOT NULL CHECK (level BETWEEN 1 AND 4),
+        note TEXT NOT NULL,
+        by_user INTEGER REFERENCES users(id) ON DELETE SET NULL,
+        created_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_obs_section ON observations(section_id, day);
+      CREATE TABLE IF NOT EXISTS project_work (
+        student_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        project_id TEXT NOT NULL,
+        team TEXT,
+        notes TEXT NOT NULL DEFAULT '{}',
+        submitted_at TEXT,
+        rubric TEXT,
+        feedback TEXT,
+        marked_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+        marked_at TEXT,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (student_id, project_id)
+      );
+      CREATE TABLE IF NOT EXISTS journal (
+        student_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        ref TEXT NOT NULL,
+        text TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (student_id, ref)
+      );`);
+    db.exec('PRAGMA user_version = 6');
+    db.exec('COMMIT');
+  } catch (e) { db.exec('ROLLBACK'); throw e; }
 }
 
 /**
