@@ -12,7 +12,7 @@ import PartIcon from '@/components/landing/PartIcon';
 import { getCurrentUser } from '@/lib/auth';
 import { ROLE_HOME } from '@/lib/types';
 import { ASSESSMENTS } from '@/data/assessments';
-import { LEVELS } from '@/lib/levels';
+import { ALL_PLAY_IDS } from '@/data/play';
 import { LESSONS } from '@/data/lessons';
 import { CREW } from '@/lib/crew';
 import { RANKS } from '@/lib/xp';
@@ -21,6 +21,7 @@ import CountUp from '@/components/landing/CountUp';
 import LessonDemo from '@/components/landing/LessonDemo';
 import PredictDemo from '@/components/landing/PredictDemo';
 import Deco3D from '@/components/landing/Deco3D';
+import HearFriend from '@/components/landing/HearFriend';
 import { TrailerButton } from '@/components/play/Cutscene';
 import { AI_MODULES } from '@/data/ai';
 import { CT_CHAPTERS, PUZZLES, SKILL_INFO, SKILL_LIST } from '@/data/ct';
@@ -71,8 +72,9 @@ export default async function Home() {
           <a href="#how">How it works</a>
           <a href="#classes">Classes 3–8</a>
           <a href="#studio">Studio</a>
+          <a href="#ailab">AI Lab</a>
+          <a href="#league">League</a>
           <a href="#cbse">CBSE</a>
-          <a href="#crew">The crew</a>
           <a href="#schools">For schools</a>
           <Link href="/contact">Contact</Link>
         </nav>
@@ -98,7 +100,7 @@ export default async function Home() {
             </div>
             <p className="lp-free lp-rise" style={{ animationDelay: '280ms' }}>Free to play, no login needed. Log in to save stars to your account.</p>
             <ul className="lp-facts lp-rise" style={{ animationDelay: '320ms' }}>
-              <li><b>{LEVELS.length}</b> playable 3D levels</li>
+              <li><b>{ALL_PLAY_IDS.length}</b> game levels to play</li>
               <li><b>{ASSESSMENTS.length}</b> assessments, <b>{questions}</b> questions</li>
               <li><b>{LESSONS.length}</b> block and Python lessons</li>
               <li><b>6</b> classes, one part each</li>
@@ -119,7 +121,7 @@ export default async function Home() {
         </div></div>
 
         <section className="lp-numbers" aria-label="VINC Code in numbers">
-          {[[LESSONS.length, 'lessons'], [LEVELS.length, '3D game levels'], [ASSESSMENTS.length, 'assessments'], [questions, 'quiz questions'], [CREW.length, 'characters'], [6, 'classes']].map(([n, l]) => (
+          {[[LESSONS.length, 'lessons'], [ALL_PLAY_IDS.length, 'game levels'], [ASSESSMENTS.length, 'assessments'], [questions, 'quiz questions'], [CREW.length, 'characters'], [6, 'classes']].map(([n, l]) => (
             <div key={l as string} className="lp-stat"><b><CountUp to={n as number} /></b><span>{l}</span></div>
           ))}
         </section>
@@ -180,6 +182,7 @@ export default async function Home() {
                   <li>Classes 5 to 8 write real Python that runs in the browser</li>
                   <li>Fewer blocks or fewer hints earn more stars</li>
                   <li>Every bump shows exactly which block went wrong</li>
+                  <li>Tap 🔊 and a friend reads the story and the task aloud</li>
                 </ul>
               </div>
             </Reveal>
@@ -227,6 +230,7 @@ export default async function Home() {
               <div className="eyebrow">Meet the crew</div>
               <h2>A new friend joins every class.</h2>
               <p>The cast grows as children do. Each friend stands for one big coding idea and explains it in the lessons. Hover or tap a card to meet them.</p>
+              <p>Every friend has their own recorded voice in natural Indian English, and every world has its own music. Press 🔊 to hear them.</p>
             </div>
           </Reveal><Deco3D kind="orbit" /></div>
           <div className="lp-crew">
@@ -246,6 +250,7 @@ export default async function Home() {
                     </div>
                   </div>
                 </div>
+                <HearFriend who={c.id} name={c.name} text={c.hear} />
               </Reveal>
             ))}
           </div>
@@ -279,7 +284,7 @@ export default async function Home() {
           </Reveal><Deco3D kind="blocks" /></div>
           <div className="lp-roles">
             <Reveal delay={0}><div className="lp-role"><span className="lp-role-tag" style={{ background: 'var(--amber)' }}>Students</span>
-              <ul><li>{LESSONS.length} lessons and {LEVELS.length} levels in 3D</li><li>Stars, XP, ranks, hats and paint jobs</li><li>Short quizzes with explanations for every answer</li><li>Progress saved to their own account</li></ul></div></Reveal>
+              <ul><li>{ALL_PLAY_IDS.length} game levels, with {LESSONS.length} full lessons among them</li><li>Stars, XP, ranks, hats and paint jobs</li><li>Short quizzes with explanations for every answer</li><li>Progress saved to their own account</li></ul></div></Reveal>
             <Reveal delay={120}><div className="lp-role"><span className="lp-role-tag" style={{ background: 'var(--teal)' }}>Teachers</span>
               <ul><li>Add a whole class in a minute</li><li>Print login cards, reset passwords</li><li>Assign class-wise assessments</li><li>See results question by question</li></ul></div></Reveal>
             <Reveal delay={240}><div className="lp-role"><span className="lp-role-tag" style={{ background: 'var(--plum)' }}>Schools</span>

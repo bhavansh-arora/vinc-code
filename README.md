@@ -355,7 +355,7 @@ and in `npm run check:lessons`. Fewer blocks earn more stars: the model solution
 **Stars and XP.** Block lessons: 3 stars at par, 2 within two blocks, 1 otherwise. Python lessons: 3 stars with no hints, 2 with one.
 XP = 10–40 by lesson type + 5 per star; ranks run from Spark Rookie to Vinc Legend (`src/lib/xp.ts`).
 
-**The crew** (`src/lib/crew.ts`, art in `src/components/CrewArt.tsx`). A new friend joins each class and explains its idea:
+**The crew** (`src/lib/crew.ts`, art in `src/components/CrewArt.tsx`; `hear` is the recorded line that plays on the landing page). A new friend joins each class and explains its idea:
 Pip (sequencing, Class 3), Loopa (loops, 4), Hoot (if/else, 5), Pocket (variables, 6), Chef Tadka (functions, 7) and Nova
 (data and AI, 8), alongside Vinc and Glitch.
 

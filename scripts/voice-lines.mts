@@ -6,6 +6,7 @@ const { CHAPTERS, playLevel } = await import('../src/data/play');
 const { PROLOGUE, CHAPTER_STORIES } = await import('../src/data/stories');
 const { PUZZLES } = await import('../src/data/ct');
 const { VOICES, voiceKey, speechText, WIN_CHEERS, winLine, PUZZLE_VOICE, PUZZLE_VOICE_GRADES, BRIDGE_VOICE, BRIDGE_HINT_VOICE } = await import('../src/lib/voice');
+const { CREW } = await import('../src/lib/crew');
 type Speaker = keyof typeof VOICES;
 
 /** Read-aloud form for the voice model: camelCase split, symbols and code operators said as words. */
@@ -52,6 +53,8 @@ for (const ch of CHAPTERS) for (const id of ch.levels) {
   }
 }
 for (const s of [PROLOGUE, ...Object.values(CHAPTER_STORIES)]) for (const sc of s.scenes) add(sc.caption, (sc.speaker ?? 'narrator') as Speaker);
+// Lines on the landing page. They come from the game and the stories, so they normally add no new recording.
+for (const c of CREW) if (!lines.has(voiceKey(c.hear, c.id))) add(c.hear, c.id);
 for (const c of WIN_CHEERS) for (const n of [1, 2, 3]) add(winLine(c, n), 'narrator', '[excited]');
 // Common results Glitch reads out in the Junior game.
 ['Vinc bumped into a crate!', 'Vinc bumped into the edge of the board!', 'Vinc jumped right off the board!', 'Vinc landed on a crate!', 'Not yet. Try again!', 'Not yet!',
