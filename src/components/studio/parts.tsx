@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useRef, useState, useTransition } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import CrewArt from '@/components/CrewArt';
 import GameTop from '@/components/play/GameTop';
@@ -61,15 +61,26 @@ export function useDraft<T extends StudioData>(kind: Kind, start: Draft<T>, demo
 
 const SAVE_WORD: Record<SaveState, string> = { new: 'Saves by itself', saving: 'Saving…', saved: 'Saved ✓', dirty: 'Saving…', demo: 'Demo: not saved', error: 'Not saved' };
 
+const never = () => () => {};
+/**
+ * The page is drawn before its program has arrived. Until then no button works, and a quick click would simply be lost.
+ * So `off` holds everything back, and `word` says "Getting ready…" when that takes longer than a moment.
+ */
+export function useReady() {
+  const ready = useSyncExternalStore(never, () => true, () => false);
+  return { off: !ready, word: !ready && <p className="st-ready" role="status">Getting ready…</p> };
+}
+
 /** The frame of every maker: name, the three steps, and the sharing step. */
 export function Maker<T extends StudioData>({ kind, d, props, steps, step, setStep, theme, children }: {
   kind: Kind; d: ReturnType<typeof useDraft<T>>; props: MakerProps<T>; steps: [string, string]; step: 0 | 1 | 2; setStep: (n: 0 | 1 | 2) => void; theme: string; children: React.ReactNode;
 }) {
-  const go = (n: 0 | 1 | 2) => { sfx('click'); setStep(n); if (n) void d.push(); };
+  const { off, word } = useReady(), go = (n: 0 | 1 | 2) => { sfx('click'); setStep(n); if (n) void d.push(); };
   return (
     <div className={'gm st gm-theme-' + theme}>
       <GameTop user={props.user} back={{ href: '/studio', label: 'Studio' }}><span className="gm-badge">{KIND_ICON[kind]} {KIND_NAME[kind]}</span></GameTop>
-      <div className="st-bar">
+      {word}
+      <div inert={off} style={{ display: 'contents' }}><div className="st-bar">
         <label className="st-name"><span className="sr-only">Name of your {KIND_NAME[kind].toLowerCase()}</span><input value={d.title} maxLength={40} placeholder={`Name your ${KIND_NAME[kind].toLowerCase()}`} onChange={e => d.rename(e.target.value)} /></label>
         <div className="st-steps" role="tablist" aria-label="Steps">
           {[...steps, 'Share'].map((s, i) => <button key={s} type="button" role="tab" aria-selected={step === i} className={step === i ? 'on' : ''} onClick={() => go(i as 0 | 1 | 2)}><i>{i + 1}</i> {s}</button>)}
@@ -79,7 +90,7 @@ export function Maker<T extends StudioData>({ kind, d, props, steps, step, setSt
       {d.error && <div className="st-note bad" role="alert">{d.error}</div>}
       {props.feedback && step === 0 && <div className="st-note"><b>Your teacher says:</b> {props.feedback}</div>}
       {props.remixOf && step === 0 && !props.feedback && <div className="st-note">This started as {props.remixOf}’s {KIND_NAME[kind].toLowerCase()}. Change it and make it your own!</div>}
-      {step === 2 ? <Share kind={kind} d={d} live={props.live} demo={props.demo} onFix={() => go(0)} /> : children}
+      {step === 2 ? <Share kind={kind} d={d} live={props.live} demo={props.demo} onFix={() => go(0)} /> : children}</div>
     </div>
   );
 }

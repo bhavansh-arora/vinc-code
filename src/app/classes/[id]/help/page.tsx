@@ -40,7 +40,7 @@ export default async function HelpPage({ params }: { params: Promise<{ id: strin
         </section>
 
         <div className="grid-2">
-          <section className="card stack" style={{ gap: 10 }}><h2>Ready for more</h2>{h.ahead.length ? <><p>{h.ahead.map(k => k.name).join(', ')}</p><p className="small muted">Ask them to help a friend, or let them build a level in <Link href="/studio">Vinc Studio</Link>.</p></> : <p className="muted">Nobody has finished all 12 lessons yet.</p>}</section>
+          <section className="card stack" style={{ gap: 10 }}><h2>Ready for more</h2>{h.ahead.length ? <><p>{h.ahead.map(k => k.name).join(', ')}</p><p className="small muted">Ask them to help a friend, or let them build a level in <a href="/studio">Vinc Studio</a>.</p></> : <p className="muted">Nobody has finished all 12 lessons yet.</p>}</section>
           <section className="card stack" style={{ gap: 10 }}><h2>Not seen lately</h2>{h.quiet.length ? <><ul className="tk-quiet">{h.quiet.map(k => <li key={k.id}>{k.name}<span className="small muted">{k.last ? `last seen ${when(k.last)}` : 'has not started'}</span></li>)}</ul><p className="small muted">They may have forgotten the password. You can reset it on the class page.</p></> : <p className="muted">Everybody has worked in the last week.</p>}</section>
         </div>
       </div>

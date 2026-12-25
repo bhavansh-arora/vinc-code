@@ -105,7 +105,7 @@ export default async function StudentHome() {
       <section className="card play-callout">
         <div><div className="eyebrow">Vinc Studio</div><h2>{fresh ? `${fresh} new thing${fresh === 1 ? '' : 's'} from your class to play` : 'Make your own level, story or game'}</h2>
           <p className="small muted">{back ? `Your teacher left a note on "${back.title}".` : made.length ? `You made ${made.length} so far${shared ? `, and ${shared} ${shared === 1 ? 'is' : 'are'} shared with your class` : ''}.` : 'Your classmates can play it once your teacher says yes.'}</p></div>
-        <Link className="btn small primary" href="/studio">Open the Studio</Link>
+        <a className="btn small primary" href="/studio">Open the Studio</a>
       </section>
       {certs.length > 0 && (
         <section className="card stack" style={{ gap: 12 }}>

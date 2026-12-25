@@ -43,7 +43,7 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
           <div className="eyebrow" style={{ marginTop: 8 }}>{section.school_name} · Class {section.grade}</div>
           <h1>Section {section.name}</h1>
           <p className="muted">Teacher: {section.teacher_name ?? 'not assigned yet'}</p>
-        </div><div className="row">{manage && <Link className="btn" href={`/studio?class=${section.id}`}>Vinc Studio</Link>}<Link className="btn" href={`/classes/${section.id}/help`}>Who needs help{stuck ? ` (${stuck})` : ''}</Link><Link className="btn primary" href={`/classes/${section.id}/cbse`}>CBSE class record</Link></div></div>
+        </div><div className="row">{manage && <a className="btn" href={`/studio?class=${section.id}`}>Vinc Studio</a>}<Link className="btn" href={`/classes/${section.id}/help`}>Who needs help{stuck ? ` (${stuck})` : ''}</Link><Link className="btn primary" href={`/classes/${section.id}/cbse`}>CBSE class record</Link></div></div>
         <div className="stats">
           <Stat label="Students" value={students.length} />
           <Stat label="Game levels done" value={pct(levelAvg)} hint="average for this class's levels" />

@@ -11,6 +11,7 @@ import { playStars } from '@/lib/playcore';
 import { gameStars } from '@/lib/gamekit';
 import { KIND_ICON, KIND_NAME, REACTIONS, textsOf, toStory, type GameDraft, type Kind, type LevelData, type Reaction, type Status, type StoryData, type StudioData } from '@/lib/studio';
 import { approveAction, remixAction, returnAction, sendAction, takeBackAction, takeDownAction } from '@/app/studio/actions';
+import { useReady } from './parts';
 import { Still } from './StoryMaker';
 import type { GameEnd } from './GameRun';
 import LevelRun from './LevelRun';
@@ -26,7 +27,7 @@ export interface PlayProps {
 export default function StudioPlay(p: PlayProps) {
   const [round, setRound] = useState(0), [end, setEnd] = useState<{ ok: boolean; stars: number; text: string } | null>(null), [watching, setWatching] = useState(false);
   const [re, setRe] = useState(p.reactions), [mine, setMine] = useState(p.reacted), [top, setTop] = useState(p.top);
-  const kids = p.view === 'class', theme = p.kind === 'story' ? (p.data as StoryData).scenes[0].bg : (p.data as LevelData).theme;
+  const { off, word } = useReady(), kids = p.view === 'class', theme = p.kind === 'story' ? (p.data as StoryData).scenes[0].bg : (p.data as LevelData).theme;
 
   const report = async (body: object) => {
     try {
@@ -42,7 +43,8 @@ export default function StudioPlay(p: PlayProps) {
   return (
     <div className={'gm st sp gm-theme-' + theme}>
       <GameTop user={p.user} back={p.back}><span className="gm-badge">{KIND_ICON[p.kind]}</span><b>{p.title}</b><span className="sp-by">by {p.mine ? 'you' : p.author}{p.remixOf ? `, from ${p.remixOf}’s idea` : ''}</span></GameTop>
-      <div className={'sp-main' + (p.view === 'staff' || p.view === 'owner' ? ' two' : '')}>
+      {word}
+      <div inert={off} className={'sp-main' + (p.view === 'staff' || p.view === 'owner' ? ' two' : '')}>
         <div className="st-play">
           {p.kind === 'level' && <LevelRun key={round} data={p.data as LevelData} code="" onSolved={solved} />}
           {p.kind === 'game' && <AnyGame round={round} owner={p.owner} data={p.data as GameDraft} title={p.title} onEnd={over} />}

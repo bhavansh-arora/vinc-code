@@ -205,3 +205,4 @@ button.st-actor { cursor: grab; touch-action: none; } button.st-actor.on { outli
   .st-play > .sa, .sp-main .st-play > .sa { grid-template-columns: minmax(0, 1fr); height: auto; } .sa > .sg { height: calc(100dvh - 300px); min-height: 400px !important; } .sa-side { grid-row: 1; border-left: 0; border-bottom: 4px solid #3A2416; padding: 10px 12px; gap: 8px; }
   .sa-sense { grid-template-columns: 130px minmax(0, 1fr); align-items: start; } .sa-side .sa-signs, .sa-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sa-setup { overflow: visible; padding: 14px 10px; } .sa-box { padding: 16px 14px; }
 }
+.st-ready { position: fixed; left: 50%; bottom: 24px; translate: -50% 0; z-index: 9; padding: 8px 20px; border-radius: 999px; background: #3A2416; color: #FFF7EA; font-weight: 700; animation: cel-fade .2s .4s both; }

@@ -62,7 +62,7 @@ export default async function ParentHome() {
                 : <p className="small muted">Not started yet. In the AI Lab children train a small AI themselves and find out why it can be wrong or unfair. Each mission takes about 15 minutes.</p>}
               <p className="small muted">Photos, drawings and sounds that your child uses in the lab never leave their computer, so we cannot show them here.</p></div>
             <CertificateProgress list={certProgressOf(k.id)} grade={h.grade} you={false} />
-            {made.length > 0 && <div><h3 style={{ marginBottom: 8 }}>Made in Vinc Studio</h3><div className="cert-chips">{made.map(i => <Link key={i.id} className="cert-chip" href={`/studio/${i.id}`}>{KIND_ICON[i.kind]} <b>{i.live_title}</b> <span className="small muted">{KIND_NAME[i.kind]}</span></Link>)}</div></div>}
+            {made.length > 0 && <div><h3 style={{ marginBottom: 8 }}>Made in Vinc Studio</h3><div className="cert-chips">{made.map(i => <a key={i.id} className="cert-chip" href={`/studio/${i.id}`}>{KIND_ICON[i.kind]} <b>{i.live_title}</b> <span className="small muted">{KIND_NAME[i.kind]}</span></a>)}</div></div>}
             <div className="grid-2">
               <div>
                 <h3 style={{ marginBottom: 8 }}>Recently finished levels</h3>

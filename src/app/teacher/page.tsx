@@ -27,7 +27,7 @@ export default async function TeacherHome({ searchParams }: { searchParams: Prom
     <div className="stack">
       {pw && <div className="alert ok">Your password has been changed.</div>}
       <div><div className="eyebrow">Teacher</div><h1>Hello, {user.name.split(' ')[0]}!</h1></div>
-      {waiting > 0 && <div className="alert info spread"><span><b>{waiting} student creation{waiting === 1 ? '' : 's'}</b> in Vinc Studio {waiting === 1 ? 'is' : 'are'} waiting for your check.</span><Link className="btn small" href="/studio">Look at {waiting === 1 ? 'it' : 'them'}</Link></div>}
+      {waiting > 0 && <div className="alert info spread"><span><b>{waiting} student creation{waiting === 1 ? '' : 's'}</b> in Vinc Studio {waiting === 1 ? 'is' : 'are'} waiting for your check.</span><a className="btn small" href="/studio">Look at {waiting === 1 ? 'it' : 'them'}</a></div>}
       {help.length > 0 && <div className="alert info spread"><span>{help.map(s => <span key={s.id} style={{ marginRight: 14 }}><b>{s.stuck}</b> stuck in <Link href={`/classes/${s.id}/help`}>{classLabel(s)}</Link></span>)}</span><Link className="btn small" href="/teach">Plan the next lesson</Link></div>}
       <div className="stats">
         <Stat label="Sections" value={sections.length} />

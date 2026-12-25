@@ -10,6 +10,8 @@ export default function NavLinks({ links }: { links: { href: string; label: stri
     <nav className="nav" aria-label="Main">
       {links.map(l => {
         const active = l.href === best;
+        // The Studio is really loaded, not swapped in: only then does the browser allow the camera there (next.config.ts).
+        if (l.href === '/studio') return <a key={l.href} href={l.href} aria-current={active ? 'page' : undefined}>{l.label}</a>;
         return <Link key={l.href} href={l.href} aria-current={active ? 'page' : undefined}>{l.label}</Link>;
       })}
     </nav>

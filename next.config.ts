@@ -15,7 +15,7 @@ const nextConfig: NextConfig = {
     return [
       { source: '/:path*', headers: securityHeaders },
       // The pages with a camera and microphone button. The browser reads this header only when a page is really loaded: links to
-      // "My own AI" are plain links, and a Studio game loads itself once more when it was opened from another part of the site.
+      // "My own AI" and into the Studio are plain links (<a>, not <Link>). A game that was reached another way loads itself once more.
       ...['/ai-lab/own', '/studio', '/studio/:path*'].map(source => ({ source, headers: [{ key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), geolocation=()' }] })),
       // Recorded voice clips are named after their text, so a changed line gets a new file.
       { source: '/voice/:file([a-z0-9]+\\.mp3)', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
