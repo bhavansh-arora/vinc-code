@@ -66,7 +66,7 @@ function Quiz({ m, done, onRight }: { m: Mission; done: boolean; onRight: (wrong
   return (
     <section className="card stack" style={{ gap: 12 }} aria-label="One question"><div className="spread"><div className="eyebrow">One question</div><Listen line={askLine(m)} /></div><h2>{check.ask}</h2>
       <div className="al-answers">{order.map(i => <button type="button" key={i} className={'al-answer' + (pick === 0 && i === 0 ? ' right' : tries.includes(i) ? ' wrong' : '')} disabled={pick === 0 || tries.includes(i)} onClick={() => choose(i)}>{all[i]}</button>)}</div>
-      {pick === 0 ? <Say kind="good" line={whyLine(m)}><b>Exactly.</b><p>{check.why}</p></Say> : pick !== null ? <Say who="hoot" kind="hint"><b>Not that one.</b><p>Look at your results once more, then try again.</p></Say> : null}
+      {pick === 0 ? <Say who="hoot" kind="good" line={whyLine(m)}><b>Exactly.</b><p>{check.why}</p></Say> : pick !== null ? <Say who="hoot" kind="hint"><b>Not that one.</b><p>Look at your results once more, then try again.</p></Say> : null}
     </section>);
 }
 /** Tells the server that a mission is done, and how many wrong answers came before the right one. Nothing else is sent. */

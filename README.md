@@ -98,7 +98,7 @@ when a student logs in, those levels are re-checked and saved to their account. 
 ### Recorded voices
 
 Narration is recorded ahead of time with **ElevenLabs** voices with Indian English accents, one voice per character
-(`src/lib/voice.ts`), into `public/voice/` (599 short MP3 clips). Lines that change at run time (for example Python
+(`src/lib/voice.ts`), into `public/voice/` (664 short MP3 clips). Lines that change at run time (for example Python
 error messages) use the device's best voice, Indian English first.
 
 | Character | ElevenLabs voice | Read |
@@ -237,8 +237,9 @@ photos from a camera or files, drawings, or sounds, in two to four groups.
   They also need HTTPS, or `localhost`.
 - Teachers see who has finished what, and which mission is worth a talk, on the class page and at the bottom of
   `/ai-lab`. Parents see it for their child, with a question to ask at home. Time in the lab counts as AI hours in the CBSE record.
-- Read-aloud buttons appear only for lines that have a recording. The lines are in `src/lib/ailab/voice.ts`: set
-  `AILAB_VOICE` to `true` and run `npm run voice` to record them (uses ElevenLabs credits).
+- Every story, hint, question and explanation has a read-aloud button: the narrator tells the stories and Hoot does the
+  rest. The lines are in `src/lib/ailab/voice.ts`. After changing one, run `npm run voice` (uses ElevenLabs credits):
+  a line without a recording has no button.
 - `npm run check:ailab` trains every mission and proves that the surprise and the repair both really happen.
 
 ## VINC League (`/league`)
