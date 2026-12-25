@@ -1544,12 +1544,12 @@ html { scroll-behavior: smooth; }
 .shell-top { position: sticky; top: 0; z-index: 10; }
 .shell-top .topbar { position: static; }
 .demo-bar { background: #2B1A10; color: #F7F0E3; }
-.demo-bar-inner { max-width: 1160px; margin: 0 auto; padding: 8px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: center; gap: 12px; }
+.demo-bar-inner { max-width: 1400px; margin: 0 auto; padding: 8px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: center; gap: 12px; }
 .demo-pill { flex: none; font-family: var(--mono); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; background: #D98A1C; color: #2B1A10; padding: 4px 10px; border-radius: 999px; font-weight: 600; }
 .demo-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
-@media (min-width: 1181px) { .demo-tabs { gap: 1px; } .demo-tabs .demo-tab { padding: 6px 7px; font-size: .82rem; gap: 4px; } .demo-tabs .demo-group { padding-right: 4px; } .demo-tabs .demo-class { width: 22px; height: 22px; } }
+@media (min-width: 1181px) { .demo-tabs { gap: 1px; } .demo-tabs .demo-tab { padding: 6px 6px; font-size: .82rem; gap: 4px; } .demo-tabs .demo-group { padding-right: 4px; } .demo-tabs .demo-class { width: 22px; height: 22px; } }
 .demo-tabs::-webkit-scrollbar { display: none; }
-@media (max-width: 1180px) { .demo-tabs { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); padding-right: 28px; } }
+@media (max-width: 1359px) { .demo-tabs { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); padding-right: 28px; } }
 .demo-tab { flex: none; color: #E9DFCE; text-decoration: none; padding: 6px 12px; border-radius: 999px; font-size: .9rem; font-weight: 500; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; }
 a.demo-tab:hover { background: rgba(247, 240, 227, .12); color: #fff; }
 .demo-tab.on { background: #F7F0E3; color: #2B1A10; }

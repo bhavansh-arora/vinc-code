@@ -105,8 +105,8 @@ export default async function DemoHome() {
           <section className="card demo-card">
             <div className="eyebrow">7 · Vinc Studio</div><h2>🎨 Students make their own</h2>
             <p className="small muted">Children build levels, stories and games with Vinc and his friends. Classmates can play them once the teacher has said yes.</p>
-            <ul className="demo-points"><li>A level must be solved, and a game won, by its maker first</li><li>The teacher reads every word before the class does</li><li>Classmates react and remix; there are no comments</li></ul>
-            <div className="row"><a className="btn primary small" href={go('student-5', '/studio')}>Studio as a student</a><a className="btn small" href={go('teacher', '/studio')}>Teacher&apos;s check</a></div>
+            <ul className="demo-points"><li>A level must be solved, and a game won, by its maker first</li><li>The teacher reads every word before the class does</li><li>Classmates react and remix; there are no comments</li><li>A game can have an AI: show a thumb, clap or draw to play it. No camera? Use cards</li></ul>
+            <div className="row"><a className="btn primary small" href={go('student-5', '/studio')}>Studio as a student</a><a className="btn small" href={go('teacher', '/studio')}>Teacher&apos;s check</a><a className="btn small" href={go('student-5', '/studio/make/game?idea=g-hands')}>A game with an AI</a></div>
           </section>
           <section className="card demo-card">
             <div className="eyebrow">8 · Deeper learning</div><h2>💎 Predict, build, change</h2>
@@ -123,7 +123,7 @@ export default async function DemoHome() {
           <section className="card demo-card">
             <div className="eyebrow">10 · AI Lab</div><h2>🤖 Train Vinc yourself</h2>
             <p className="small muted">Students train a real, small AI in the browser, see it fail for some people, and repair it with better data.</p>
-            <ul className="demo-points"><li>Ten missions of about 15 minutes, for Classes 3 to 8</li><li>A free lab with camera, drawings or sounds, where students keep the AI they made</li><li>Photos and sounds never leave the computer</li><li>Teachers see the results of each class, parents those of their child</li></ul>
+            <ul className="demo-points"><li>Ten missions of about 15 minutes, for Classes 3 to 8</li><li>A free lab with drawings, camera or sounds (a camera is never needed), where students keep the AI they made</li><li>Photos and sounds never leave the computer</li><li>Teachers see the results of each class, parents those of their child</li></ul>
             <div className="row"><a className="btn primary small" href={go('student-6', '/ai-lab/gate')}>The unfair school gate</a><a className="btn small" href={go('student-6', '/ai-lab/own')}>My own AI</a><a className="btn small" href={go('teacher', '/ai-lab')}>Teacher’s view</a></div>
           </section>
           <section className="card demo-card">

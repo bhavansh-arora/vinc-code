@@ -12,12 +12,12 @@ import { gameStars } from '@/lib/gamekit';
 import { KIND_ICON, KIND_NAME, REACTIONS, textsOf, toStory, type GameDraft, type Kind, type LevelData, type Reaction, type Status, type StoryData, type StudioData } from '@/lib/studio';
 import { approveAction, remixAction, returnAction, sendAction, takeBackAction, takeDownAction } from '@/app/studio/actions';
 import { Still } from './StoryMaker';
-import GameRun, { type GameEnd } from './GameRun';
+import type { GameEnd } from './GameRun';
 import LevelRun from './LevelRun';
-import { ruleText } from './GameMaker';
+import { AnyGame, ruleText } from './GameMaker';
 
 export interface PlayProps {
-  id: number; kind: Kind; title: string; data: StudioData; par: number; author: string; mine: boolean; live: boolean; user: GameUser;
+  id: number; /** The account that is looking. */ owner: number; kind: Kind; title: string; data: StudioData; par: number; author: string; mine: boolean; live: boolean; user: GameUser;
   /** "class" plays and reacts, "owner" sees the state, "staff" checks it, "parent" only looks. */
   view: 'class' | 'owner' | 'staff' | 'parent'; manage: boolean; status: Status; sent: string | null; feedback: string | null; className: string;
   reactions: Partial<Record<Reaction, number>>; reacted: Reaction | null; done: boolean; top: { score: number; name: string } | null; remixOf: string | null; back: { href: string; label: string };
@@ -45,7 +45,7 @@ export default function StudioPlay(p: PlayProps) {
       <div className={'sp-main' + (p.view === 'staff' || p.view === 'owner' ? ' two' : '')}>
         <div className="st-play">
           {p.kind === 'level' && <LevelRun key={round} data={p.data as LevelData} code="" onSolved={solved} />}
-          {p.kind === 'game' && <GameRun key={round} data={p.data as GameDraft} title={p.title} onEnd={over} />}
+          {p.kind === 'game' && <AnyGame round={round} owner={p.owner} data={p.data as GameDraft} title={p.title} onEnd={over} />}
           {p.kind === 'story' && <div className="sp-poster"><Still s={(p.data as StoryData).scenes[0]} /><div><h2>{p.title}</h2><button type="button" className="gm-bigbtn" onClick={() => { sfx('pop'); setWatching(true); }}>▶ Watch</button></div></div>}
           {watching && <Cutscene story={toStory(p.title, p.data as StoryData)} quiet onClose={() => setWatching(false)} onFinished={() => { setEnd({ ok: true, stars: 0, text: 'The end!' }); void report({ watched: true }); }} />}
           {end && !watching && (
@@ -94,6 +94,7 @@ function StaffPanel({ p }: { p: PlayProps }) {
       <h3>Everything classmates will read</h3>
       <ol className="sp-words">{words.map((t, i) => <li key={i}>{t}</li>)}</ol>
       {p.kind === 'game' && <><h3>Its rules</h3><ul className="sp-words">{(p.data as GameDraft).rules.map((r, i) => <li key={i}>{ruleText(r, p.data as GameDraft)}</li>)}</ul></>}
+      {p.kind === 'game' && (p.data as GameDraft).ai && <p className="small">🧠 This game has an AI. Every player teaches it on their own computer, or plays with cards. No photo, drawing or sound is sent, so there is none to check here. To try it quickly, choose “Play with cards”.</p>}
       {p.kind === 'level' && <><h3>{first}’s own answer</h3><pre className="sp-code">{(p.data as LevelData).solution}</pre></>}
       {p.status === 'sent' && !p.live && p.manage && p.sent && <>
         <p className="small">✓ {p.kind === 'story' ? 'Every scene has words and a picture.' : p.kind === 'level' ? `${first} solved this level.` : `${first} won this game.`} Please check that the words are kind and give away no personal details.</p>

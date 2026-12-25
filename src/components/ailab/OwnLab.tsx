@@ -2,36 +2,35 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { sfx } from '@/components/play/fx';
 import { guess, train, type Guess, type Model } from '@/lib/ailab/model';
-import { pictureFeatures, SIDE, whereLooked } from '@/lib/ailab/picture';
+import { whereLooked } from '@/lib/ailab/picture';
 import { heard, RATE, soundFeatures, soundPicture } from '@/lib/ailab/sound';
 import { dropKept, KEEP_DAYS, KEEP_MOST, listKept, putKept, type Kept, type OwnMode } from '@/lib/ailab/keep';
+import { look, openMedia, useDevices, usePad } from './media';
+import { ENOUGH } from '@/lib/ailab/senses';
 import { audio, Heat, Meter, playPcm, saveDone, Say, SoundPic, Training } from './Parts';
 
 type Mode = OwnMode;
 /** An example. Closing the page forgets it, unless the student keeps the AI on this computer. */
-interface Ex { id: number; x: Float32Array; img?: string; pcm?: Float32Array; pic?: Float32Array }
-interface Grp { name: string; list: Ex[] }
-const MODES: { id: Mode; icon: string; name: string; what: string; names: string[]; need: string }[] = [
+export interface Ex { id: number; x: Float32Array; img?: string; pcm?: Float32Array; pic?: Float32Array }
+export interface Grp { name: string; list: Ex[] }
+/** Drawings come first: they need no camera, no microphone and no pictures from anywhere. */
+export const MODES: { id: Mode; icon: string; name: string; what: string; names: string[]; need: string }[] = [
+  { id: 'draw', icon: '✏️', name: 'Drawings', what: 'Draw with a finger or the mouse. Works on every computer.', names: ['Sun', 'House'], need: 'drawings' },
   { id: 'camera', icon: '📷', name: 'Photos', what: 'Use a camera, or pictures from this computer.', names: ['Thumb up', 'Thumb down'], need: 'photos' },
-  { id: 'draw', icon: '✏️', name: 'Drawings', what: 'Draw with a finger or the mouse. No camera needed.', names: ['Sun', 'House'], need: 'drawings' },
   { id: 'sound', icon: '🎤', name: 'Sounds', what: 'Clap, whistle, or say a word.', names: ['Clap', 'Whistle'], need: 'sounds' }
 ];
-const MIN = 5, MAX = 30, MORE = ['Group 3', 'Group 4'];
+const MIN = ENOUGH, MAX = 30, MORE = ['Group 3', 'Group 4'];
 let nextId = 1;
-/** Fits any picture into a square, and gives back the numbers and a small preview. */
-function look(src: CanvasImageSource, w: number, h: number, mirror = false): { x: Float32Array; img: string } {
-  const c = document.createElement('canvas'), s = Math.min(w, h), g = c.getContext('2d', { willReadFrequently: true })!; c.width = c.height = 96;
-  g.imageSmoothingQuality = 'high'; if (mirror) { g.translate(96, 0); g.scale(-1, 1); } g.drawImage(src, (w - s) / 2, (h - s) / 2, s, s, 0, 0, 96, 96);
-  const d = g.getImageData(0, 0, 96, 96).data, px = new Float32Array(SIDE * SIDE * 3);
-  for (let y = 0; y < 96; y++) for (let x = 0; x < 96; x++) for (let k = 0; k < 3; k++) px[(Math.floor(y / 3) * SIDE + Math.floor(x / 3)) * 3 + k] += d[(y * 96 + x) * 4 + k] / 255 / 9;
-  return { x: pictureFeatures(px), img: c.toDataURL('image/jpeg', 0.8) };
-}
-
-export default function OwnLab({ done, save, owner }: { done: boolean; save: boolean; /** The account that kept AIs belong to on this computer. */ owner: number }) {
+export const newId = () => nextId++;
+export const LIMIT = MAX;
+export default function OwnLab({ done, save, owner, maker }: { done: boolean; save: boolean; /** Can this person make games in Vinc Studio? */ maker: boolean; /** The account that kept AIs belong to on this computer. */ owner: number }) {
   const [mode, setMode] = useState<Mode | null>(null), [groups, setGroups] = useState<Grp[]>([]), [err, setErr] = useState(''), [busy, setBusy] = useState<{ model: Model; curve: number[] } | null>(null), [model, setModel] = useState<Model | null>(null), [stale, setStale] = useState(false);
   const [last, setLast] = useState<{ ex: Ex; g: Guess } | null>(null), [marks, setMarks] = useState<{ said: number; was: number }[]>([]), [ok, setOk] = useState(done);
   const [kept, setKept] = useState<Kept[]>([]), [mine, setMine] = useState<{ id: number; name: string } | null>(null), [name, setName] = useState(''), [note, setNote] = useState(''), [unsaved, setUnsaved] = useState(false);
   useEffect(() => { let live = true; listKept(owner).then(l => { if (live) setKept(l); }).catch(() => { /* this browser keeps nothing: the lab works without it */ }); return () => { live = false; }; }, [owner]);
+  const has = useDevices();
+  /** No camera or microphone: go on with drawings, with the same group names. */
+  const swap = () => { setMode('draw'); setMine(null); setUnsaved(false); setNote(''); setGroups(gs => gs.map(g => ({ name: g.name, list: [] }))); setModel(null); setBusy(null); setLast(null); setMarks([]); setErr(''); sfx('pop'); };
   const m = MODES.find(x => x.id === mode), changed = () => { setStale(true); setLast(null); setUnsaved(true); setNote(''); };
   const sure = () => !unsaved || !groups.some(g => g.list.length) || confirm('Start something else? What you did not keep will be forgotten.');
   const pick = (id: Mode) => { if (!sure()) return; setMode(id); setMine(null); setName(''); setNote(''); setUnsaved(false); setGroups(MODES.find(x => x.id === id)!.names.map(name => ({ name, list: [] }))); setModel(null); setBusy(null); setLast(null); setMarks([]); setErr(''); sfx('pop'); };
@@ -59,11 +58,11 @@ export default function OwnLab({ done, save, owner }: { done: boolean; save: boo
     <div className="stack">
       {kept.length > 0 && <section className="card stack" style={{ gap: 12 }} aria-label="My AIs on this computer"><div className="spread"><h2>My AIs on this computer</h2><span className="small muted">{kept.length} of {KEEP_MOST}</span></div>
         <ul className="al-kept">{kept.map(k => <li key={k.id} className={mine?.id === k.id ? 'on' : ''}><span className="al-keptpic" aria-hidden="true">{k.groups.map((g, i) => g.list[0]?.img ? <img key={i} src={g.list[0].img} alt="" /> : g.list[0]?.pic ? <SoundPic key={i} pic={g.list[0].pic} label="" /> : <span key={i}>{MODES.find(x => x.id === k.mode)!.icon}</span>)}</span>
-          <span><b>{k.name}</b><small className="muted">{k.groups.map(g => `${g.name} ${g.list.length}`).join(', ')}</small></span><span className="row"><button type="button" className="btn small primary" disabled={mine?.id === k.id} onClick={() => openKept(k)} aria-label={`Open ${k.name}`}>{mine?.id === k.id ? 'Open now' : 'Open'}</button><button type="button" className="btn small quiet" onClick={() => drop(k)} aria-label={`Delete ${k.name}`}>Delete</button></span></li>)}</ul></section>}
+          <span><b>{k.name}</b><small className="muted">{k.groups.map(g => `${g.name} ${g.list.length}`).join(', ')}</small></span><span className="row"><button type="button" className="btn small primary" disabled={mine?.id === k.id} onClick={() => openKept(k)} aria-label={`Open ${k.name}`}>{mine?.id === k.id ? 'Open now' : 'Open'}</button>{maker && k.groups.every(g => g.list.length >= MIN) && <a className="btn small" href={`/studio/make/game?ai=${k.id}`} aria-label={`Make a game with ${k.name}`}>🕹️ Make a game</a>}<button type="button" className="btn small quiet" onClick={() => drop(k)} aria-label={`Delete ${k.name}`}>Delete</button></span></li>)}</ul></section>}
       <section className="card stack" style={{ gap: 12 }}><div className="eyebrow">1 · Choose</div><h2>What will he learn from?</h2>
-        <div className="al-modes">{MODES.map(x => <button type="button" key={x.id} aria-pressed={mode === x.id} onClick={() => mode !== x.id && pick(x.id)}><span aria-hidden="true">{x.icon}</span><b>{x.name}</b><small>{x.what}</small></button>)}</div>
+        <div className="al-modes">{MODES.map(x => <button type="button" key={x.id} aria-pressed={mode === x.id} onClick={() => mode !== x.id && pick(x.id)}><span aria-hidden="true">{x.icon}</span><b>{x.name}</b><small>{has[x.id] ? x.what : x.id === 'camera' ? 'No camera here. You can use pictures from this computer, or choose Drawings.' : 'No microphone here. Choose Drawings.'}</small></button>)}</div>
         <p className="al-private"><span aria-hidden="true">🔒</span> <span><b>Nothing leaves this computer.</b> Photos, drawings and sounds are never sent. They are gone when you close the page, unless you press “Keep on this computer”. Take photos of things and hands, not of other people’s faces.</span></p>
-        {err && <div className="alert error" role="alert">{err}</div>}
+        {err && <div className="alert error spread" role="alert"><span>{err}{mode === 'camera' ? ' You can add pictures from this computer, or draw instead.' : mode === 'sound' ? ' You can draw instead.' : ''}</span>{mode && mode !== 'draw' && <button type="button" className="btn small" onClick={swap}>✏️ Use drawings instead</button>}</div>}
       </section>
       {m && <>
         <section className="card stack" style={{ gap: 14 }}><div className="eyebrow">2 · Collect examples</div><div className="spread"><h2>{MIN} or more {m.need} for each group</h2>{groups.length < 4 && <button type="button" className="btn small" onClick={() => { setGroups(g => [...g, { name: MORE[g.length - 2], list: [] }]); changed(); setModel(null); }}>+ Another group</button>}</div>
@@ -89,22 +88,21 @@ export default function OwnLab({ done, save, owner }: { done: boolean; save: boo
         {(model || mine) && !busy && <section className="card stack" style={{ gap: 12 }} aria-label="Keep this AI"><div className="eyebrow">5 · Keep</div><h2>{mine ? `“${mine.name}” is kept here` : 'Come back to it another day'}</h2>
           <div className="row"><input className="input" style={{ width: 260 }} maxLength={30} aria-label="Name of my AI" placeholder={groups.map(g => g.name).join(' or ').slice(0, 30)} value={name} onChange={e => { setName(e.target.value); setUnsaved(true); setNote(''); }} />
             <button type="button" className="btn primary" disabled={!!mine && !unsaved} onClick={keep}>💾 {mine ? 'Keep my changes' : 'Keep on this computer'}</button><span className="small" role="status">{note}</span></div>
+          {maker && mine && !unsaved && !few.length && <div className="al-note spread"><span>Now let him play: his groups can steer a game that you make.</span><a className="btn small" href={`/studio/make/game?ai=${mine.id}`}>🕹️ Make a game with him</a></div>}
           <p className="small muted">It stays in this browser, under your login, and is never sent. It will not be on your other computers. If you do not open it for {KEEP_DAYS} days it is deleted. On a shared computer, delete it when you no longer need it.</p></section>}
       </>}
     </div>);
 }
 
-function Collect({ mode, groups, add, rename, drop, remove, live, fail }: { mode: Mode; groups: Grp[]; add: (k: number, e: Omit<Ex, 'id'>[]) => void; rename: (k: number, n: string) => void; drop: (k: number, id: number) => void; remove: (k: number) => void; live: ((e: Omit<Ex, 'id'>) => void) | null; fail: (s: string) => void }) {
-  const video = useRef<HTMLVideoElement>(null), stream = useRef<MediaStream | null>(null), pad = useRef<HTMLCanvasElement>(null), pen = useRef<[number, number] | null>(null), alive = useRef(true), taking = useRef<ReturnType<typeof setInterval> | null>(null);
-  const [on, setOn] = useState(false), [ink, setInk] = useState(false), [rec, setRec] = useState<number | null>(null), [quiet, setQuiet] = useState(false), latest = useRef({ add, groups }); latest.current = { add, groups };
+export function Collect({ mode, groups, add, rename, drop, remove, live, fail, fixed }: { /** Teaching the signs of a game: the names cannot be changed, and the camera looks at the player. */ fixed?: boolean; mode: Mode; groups: Grp[]; add: (k: number, e: Omit<Ex, 'id'>[]) => void; rename: (k: number, n: string) => void; drop: (k: number, id: number) => void; remove: (k: number) => void; live: ((e: Omit<Ex, 'id'>) => void) | null; fail: (s: string) => void }) {
+  const video = useRef<HTMLVideoElement>(null), stream = useRef<MediaStream | null>(null), { board, ink, wipe, drawn } = usePad(), alive = useRef(true), taking = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [on, setOn] = useState(false), [rec, setRec] = useState<number | null>(null), [quiet, setQuiet] = useState(false), latest = useRef({ add, groups }); latest.current = { add, groups };
   const stop = () => { stream.current?.getTracks().forEach(t => t.stop()); stream.current = null; };
-  const wipe = () => { const c = pad.current?.getContext('2d'); if (c) { c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, 280, 280); } setInk(false); };
-  useEffect(() => { alive.current = true; if (mode === 'draw') wipe(); return () => { alive.current = false; stop(); if (taking.current) clearInterval(taking.current); }; }, [mode]);
+  useEffect(() => { alive.current = true; if (mode === 'draw') wipe(); return () => { alive.current = false; stop(); if (taking.current) clearInterval(taking.current); }; }, [mode, wipe]);
   const open = async (): Promise<boolean> => {
     if (stream.current) return true; fail('');
-    if (!navigator.mediaDevices?.getUserMedia) { fail('This browser does not give web pages a camera or microphone. Choose “Drawings”, or try Chrome.'); return false; }
-    try { const s = await navigator.mediaDevices.getUserMedia(mode === 'sound' ? { audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } } : { video: { width: { ideal: 480 }, height: { ideal: 480 }, facingMode: 'environment' } }); if (!alive.current) { s.getTracks().forEach(t => t.stop()); return false; } stream.current = s; setOn(true); if (video.current) { video.current.srcObject = s; await video.current.play().catch(() => {}); } return true; }
-    catch (e) { const n = (e as Error).name; fail(n === 'NotAllowedError' ? `The browser said no to the ${mode === 'sound' ? 'microphone' : 'camera'}. Ask your teacher to allow it for this page, or choose “Drawings”.` : n === 'NotFoundError' ? `No ${mode === 'sound' ? 'microphone' : 'camera'} found on this computer. ${mode === 'sound' ? 'Choose “Drawings”' : 'Use “Add pictures”, or choose “Drawings”'}.` : `The ${mode === 'sound' ? 'microphone' : 'camera'} did not start. Close other programs that use it and try again.`); return false; }
+    const r = await openMedia(mode, fixed); if ('words' in r) { fail(r.words); return false; } if (!alive.current) { r.stream.getTracks().forEach(t => t.stop()); return false; }
+    stream.current = r.stream; setOn(true); if (video.current) { video.current.srcObject = r.stream; await video.current.play().catch(() => {}); } return true;
   };
   const snap = () => { const v = video.current; return v && v.videoWidth ? look(v, v.videoWidth, v.videoHeight) : null; };
   // Holding the button takes a photo four times a second.
@@ -118,26 +116,24 @@ function Collect({ mode, groups, add, rename, drop, remove, live, fail }: { mode
       const pcm = (await off.startRendering()).getChannelData(0); if (!alive.current) return; if (!heard(pcm)) { setQuiet(true); return; } const pic = soundPicture(pcm); then({ pcm, pic, x: soundFeatures(pic) });
     } catch { fail('That recording did not work. Please try again.'); } finally { if (alive.current) setRec(null); }
   };
-  const at = (e: React.PointerEvent): [number, number] => { const r = pad.current!.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 280, (e.clientY - r.top) / r.height * 280]; };
-  const stroke = (e: React.PointerEvent) => { if (!pen.current) return; const c = pad.current!.getContext('2d')!, p = at(e); c.strokeStyle = '#2B1A10'; c.lineWidth = 16; c.lineCap = 'round'; c.beginPath(); c.moveTo(...pen.current); c.lineTo(p[0] + 0.01, p[1]); c.stroke(); pen.current = p; setInk(true); };
-  const drawn = () => look(pad.current!, 280, 280), full = (k: number) => groups[k].list.length >= MAX;
+  const full = (k: number) => groups[k].list.length >= MAX;
   const sheets = useMemo(() => groups.map(g => g.list), [groups]);
   return (
     <div className="al-own">
       <div className="stack al-tool" style={{ gap: 10 }}>
         {mode === 'camera' && <><div className="al-cam"><video ref={video} muted playsInline aria-label="Camera" />{!on && <button type="button" className="btn primary" onClick={open}>📷 Start the camera</button>}</div><p className="small muted">{on ? 'Hold a button to take several. Move your hand or the thing a little each time.' : 'No camera? Use “Add pictures”.'}</p>
           {live && <button type="button" className="btn primary al-go" disabled={!on} onClick={() => { const s = snap(); if (s) live(s); }}>Ask Vinc</button>}{live && <label className="btn small al-file">Ask with a picture<input type="file" accept="image/*" onChange={async e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) try { const b = await createImageBitmap(f); live(look(b, b.width, b.height)); } catch { fail('That is not a picture that this browser can open.'); } }} /></label>}</>}
-        {mode === 'draw' && <><canvas ref={pad} width={280} height={280} className="al-pad" role="img" aria-label="Drawing board. Draw with your finger or the mouse." onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); pen.current = at(e); stroke(e); }} onPointerMove={stroke} onPointerUp={() => { pen.current = null; }} onPointerCancel={() => { pen.current = null; }} />
+        {mode === 'draw' && <><canvas {...board} />
           <div className="row"><button type="button" className="btn small quiet" disabled={!ink} onClick={wipe}>Clear</button>{live && <button type="button" className="btn primary al-go" disabled={!ink} onClick={() => { live(drawn()); wipe(); }}>Ask Vinc</button>}</div></>}
         {mode === 'sound' && <><div className={'al-mic' + (rec !== null ? ' on' : '')} role="status"><span aria-hidden="true">🎤</span><b>{rec !== null ? 'Listening… now!' : quiet ? 'I heard nothing. Come closer and try again.' : 'Press record, then make the sound once.'}</b></div>{live && <button type="button" className="btn primary al-go" disabled={rec !== null} onClick={() => record(live, -1)}>Ask Vinc</button>}</>}
       </div>
       <div className="stack" style={{ gap: 12 }}>{groups.map((g, k) => (
-        <div key={k} className="al-group"><div className="row"><input className="input" aria-label={`Name of group ${k + 1}`} maxLength={18} value={g.name} onChange={e => rename(k, e.target.value)} />
+        <div key={k} className="al-group"><div className="row">{fixed ? <b className="al-fixed">{g.name}</b> : <input className="input" aria-label={`Name of group ${k + 1}`} maxLength={18} value={g.name} onChange={e => rename(k, e.target.value)} />}
           {mode === 'camera' && <button type="button" className="btn small" disabled={!on || full(k)} onPointerDown={() => hold(k)} onPointerUp={release} onPointerLeave={release} onPointerCancel={release} onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { const s = snap(); if (s) add(k, [s]); } }}>Take photo</button>}
           {mode === 'camera' && <label className="btn small al-file">Add pictures<input type="file" accept="image/*" multiple disabled={full(k)} onChange={e => { void files(k, e.target.files).then(() => { e.target.value = ''; }); }} /></label>}
           {mode === 'draw' && <button type="button" className="btn small" disabled={!ink || full(k)} onClick={() => { add(k, [drawn()]); wipe(); sfx('drop'); }}>This is {g.name || 'it'}</button>}
           {mode === 'sound' && <button type="button" className="btn small" disabled={rec !== null || full(k)} onClick={() => record(e => { add(k, [e]); sfx('drop'); }, k)}>{rec === k ? 'Listening…' : '● Record'}</button>}
-          <span className="small muted">{g.list.length}{full(k) ? ' (full)' : ''}</span>{groups.length > 2 && <button type="button" className="btn small quiet" onClick={() => remove(k)} aria-label={`Remove the group ${g.name}`}>Remove</button>}</div>
+          <span className="small muted">{g.list.length}{full(k) ? ' (full)' : ''}</span>{!fixed && groups.length > 2 && <button type="button" className="btn small quiet" onClick={() => remove(k)} aria-label={`Remove the group ${g.name}`}>Remove</button>}</div>
           <div className="al-strip">{sheets[k].map((e, i) => <span key={e.id} className="al-ex">{e.img ? <img src={e.img} alt={`Example ${i + 1} of ${g.name}`} /> : e.pic ? <button type="button" className="al-hear" aria-label={`Play example ${i + 1} of ${g.name}`} onClick={() => e.pcm && playPcm(e.pcm)}><SoundPic pic={e.pic} label="" /></button> : null}<button type="button" className="al-x" aria-label={`Remove example ${i + 1} of ${g.name}`} onClick={() => drop(k, e.id)}>×</button></span>)}{!g.list.length && <span className="small muted">No examples yet.</span>}</div></div>))}
       </div>
     </div>);

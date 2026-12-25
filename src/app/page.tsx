@@ -43,10 +43,10 @@ const TICKER = ['step()', 'turnLeft()', 'repeat 4:', 'jump()', 'if blocked():', 
 const FAQ = [
   ['Does my child need to know how to type?', 'No. Classes 3 and 4 snap blocks together by tapping or dragging. Typing starts in Class 5, one line at a time, with buttons that insert the code.'],
   ['Is it real coding?', 'Yes. Blocks are real programs with sequences, loops and jumps, and from Class 5 students write real Python that runs in the browser. Every lesson is checked automatically.'],
-  ['What does a student need?', 'Any laptop, Chromebook or tablet with a modern browser. Nothing to install. The 3D board falls back to a flat board on older devices.'],
+  ['What does a student need?', 'Any laptop, Chromebook or tablet with a modern browser. Nothing to install, and no camera or microphone needed: every activity also works without them. The 3D board falls back to a flat board on older devices.'],
   ['How do teachers track progress?', 'Teachers see each student\'s lessons, stars, game levels and assessment scores, question by question. During a lesson they see who is stuck and on what. They can assign assessments and reset passwords.'],
   ['Does it follow the CBSE CT and AI curriculum?', 'Yes, it follows the framework published for 2026–27: four thinking skills in Classes 3 to 8, AI modules and projects in Classes 6 to 8. Teachers get a class record of hours and skills. VINC Code is not affiliated with or approved by CBSE.'],
-  ['Is it safe for children?', 'Students have no email address, chat or ads. They sign in with a username from their school, and only their school and linked parents can see their work. What they make in Vinc Studio is shown to their own class after the teacher has checked it, and classmates cannot write comments.'],
+  ['Is it safe for children?', 'Students have no email address, chat or ads. They sign in with a username from their school, and only their school and linked parents can see their work. What they make in Vinc Studio is shown to their own class after the teacher has checked it, and classmates cannot write comments. Photos, drawings and sounds for the AI stay on the child’s computer.'],
   ['How does a school join?', 'Contact VINC Lab. We send a School ID by email; the school registers, then shares joining codes with its teachers and students.']
 ];
 
@@ -309,7 +309,7 @@ export default async function Home() {
           <div className="lp-roles">
             <Reveal delay={0}><div className="lp-role"><span className="lp-role-tag" style={{ background: 'var(--teal)' }}>🧩 Levels</span><ul><li>Place crates and sparks on a 3D board</li><li>Choose picture blocks or typed code</li><li>Solve it yourself before anyone else plays</li></ul></div></Reveal>
             <Reveal delay={120}><div className="lp-role"><span className="lp-role-tag" style={{ background: 'var(--plum)' }}>🎬 Stories</span><ul><li>Drag characters onto twelve stages</li><li>Make them walk, dance, sneak and fly</li><li>Write the words, then watch it play</li></ul></div></Reveal>
-            <Reveal delay={240}><div className="lp-role"><span className="lp-role-tag" style={{ background: 'var(--slate)' }}>🕹️ Games</span><ul><li>Draw a map and pick a hero</li><li>Write rules: when this happens, do that</li><li>Win it once, then challenge the class</li></ul></div></Reveal>
+            <Reveal delay={240}><div className="lp-role"><span className="lp-role-tag" style={{ background: 'var(--slate)' }}>🕹️ Games</span><ul><li>Draw a map and pick a hero</li><li>Write rules: when this happens, do that</li><li>Steer it with an AI you trained: a thumb, a clap, a drawing</li><li>Win it once, then challenge the class</li></ul></div></Reveal>
           </div>
           <p className="small muted" style={{ marginTop: 16 }}>The teacher checks everything before classmates see it. There are no comments, only four friendly reactions.</p>
         </section>
@@ -319,7 +319,7 @@ export default async function Home() {
             <Reveal><div className="lp-head">
               <div className="eyebrow">AI Lab</div>
               <h2>They train the AI. Then they find out why it is unfair.</h2>
-              <p>Ten missions with a real, small AI that learns in the browser: sorting waste, an alarm for elephants, a door that forgets some students. Then a free lab, where children train Vinc with their own drawings, photos and sounds, and keep the AI they made. Nothing leaves the computer.</p>
+              <p>Ten missions with a real, small AI that learns in the browser: sorting waste, an alarm for elephants, a door that forgets some students. Then a free lab, where children train Vinc with their own drawings, photos and sounds, keep the AI they made, and use it to steer their own games. Photos and sounds never leave the computer.</p>
             </div></Reveal>
             <LabPeek />
           </div>

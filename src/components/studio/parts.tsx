@@ -10,7 +10,7 @@ import { CHARS, KIND_ICON, KIND_NAME, THEMES, notReady, type Kind, type StudioDa
 import { sendAction } from '@/app/studio/actions';
 
 export interface Draft<T> { id: number | null; title: string; data: T }
-export interface MakerProps<T> { start: Draft<T>; user: GameUser; grade: number; demo: boolean; feedback: string | null; live: boolean; remixOf: string | null }
+export interface MakerProps<T> { start: Draft<T>; user: GameUser; grade: number; demo: boolean; feedback: string | null; live: boolean; remixOf: string | null; /** The account: AIs kept on this computer belong to it. */ owner: number; /** A kept AI to start a game with. */ ai?: number }
 type SaveState = 'new' | 'saving' | 'saved' | 'dirty' | 'demo' | 'error';
 
 /** Keeps a creation in step with the server: it saves by itself a moment after every change. */

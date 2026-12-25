@@ -220,10 +220,11 @@ export function setMusicOn(on: boolean) { settings.music = on; if (on && wanted)
 
 /* ---------- React helper ---------- */
 let stopTimer: ReturnType<typeof setTimeout> | null = null;
-/** Plays a world's tune while the component is on screen (from the first tap, as browsers require). */
-export function useMusic(theme: string) {
+/** Plays a world's tune while the component is on screen (from the first tap, as browsers require). No tune for null. */
+export function useMusic(theme: string | null) {
   // eslint-disable-next-line react-hooks/rules-of-hooks
   useEffect(() => {
+    if (theme === null) return;
     if (stopTimer) { clearTimeout(stopTimer); stopTimer = null; }
     preloadMusic(theme);
     const go = () => playMusic(theme);

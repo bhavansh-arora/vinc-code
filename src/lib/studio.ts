@@ -6,7 +6,7 @@
 import { CREW, type CharId } from './crew';
 import { checkBlocks, countBlocks, parseBlocks, type BlockName } from './blocks';
 import { checkScript, countLines } from './vincscript';
-import { MAX_FOES, MAX_LOG, MAX_RULES, G_COLS, G_ROWS, cleanLog, replay, type Do, type Foe, type GameData, type ItemId, type MoveLog, type Moves, type Rule, type When } from './gamekit';
+import { MAX_FOES, MAX_LOG, MAX_RULES, G_COLS, G_ROWS, SIGNS, WALKS, cleanLog, replay, type Do, type Foe, type GameAi, type GameData, type ItemId, type MoveLog, type Moves, type Rule, type When } from './gamekit';
 import type { Actor, Prop, Scene, Story } from '@/data/stories';
 
 export type Kind = 'level' | 'story' | 'game';
@@ -56,9 +56,13 @@ export interface GameDraft extends GameData {
 }
 export const ITEMS: { id: ItemId; one: string; many: string }[] = [{ id: 'spark', one: 'a spark', many: 'sparks' }, { id: 'part', one: 'a rocket part', many: 'rocket parts' }, { id: 'chest', one: 'a treasure chest', many: 'treasure chests' }, { id: 'map', one: 'a map', many: 'maps' }];
 export const MOVE_LIST: { id: Moves; name: string }[] = [{ id: 'still', name: 'stands still' }, { id: 'sideways', name: 'walks left and right' }, { id: 'updown', name: 'walks up and down' }, { id: 'wander', name: 'wanders around' }, { id: 'chase', name: 'chases the hero' }];
-export const WHENS: When[] = ['item', 'allitems', 'a', 'b', 'c', 'door', 'score', 'time'];
-export const DOS: Do[] = ['points', 'minus', 'hurt', 'life', 'home', 'gone', 'seconds', 'open', 'say', 'win', 'lose'];
-export const NUMBERED: Do[] = ['points', 'minus', 'seconds'];
+export const WHENS: When[] = ['item', 'allitems', 'a', 'b', 'c', 'door', 'score', 'time', ...SIGNS];
+export const DOS: Do[] = ['points', 'minus', 'hurt', 'life', 'home', 'gone', 'seconds', 'open', 'jump', 'freeze', ...WALKS, 'stop', 'say', 'win', 'lose'];
+export const NUMBERED: Do[] = ['points', 'minus', 'seconds', 'freeze'];
+/** Moves that only a sign can cause. */
+export const BY_SIGN: Do[] = [...WALKS, 'stop'];
+export const MAX_FREEZE = 20, SIGN_NAME = 18;
+export const isSign = (w: When) => (SIGNS as When[]).includes(w);
 
 /* ---------------- cleaning ---------------- */
 type Any = Record<string, unknown>;
@@ -98,6 +102,12 @@ export function cleanStory(x: unknown): StoryData {
   });
   return { music: pick(o.music, ['story', ...THEME_IDS], 'story'), scenes: scenes.length ? scenes : [{ bg: 'meadow', caption: '', actors: [] }] };
 }
+/** The signs of a game's AI: two to four different names. Without them the game has no AI. */
+function cleanAi(x: unknown): GameAi | undefined {
+  const o = obj(x), signs: string[] = [];
+  for (const v of arr(o.signs).slice(0, SIGNS.length)) { const name = line(v, SIGN_NAME).trimEnd(); if (name && !signs.some(s => s.toLowerCase() === name.toLowerCase())) signs.push(name); }
+  return signs.length < 2 ? undefined : { mode: pick(o.mode, ['camera', 'draw', 'sound'] as const, 'draw'), signs, sure: int(o.sure, 40, 95, 70), only: o.only === true };
+}
 export function cleanGame(x: unknown): GameDraft {
   const o = obj(x);
   let hero = false, door = false;
@@ -107,13 +117,15 @@ export function cleanGame(x: unknown): GameDraft {
   const foes: Foe[] = arr(o.foes).slice(0, 3).map(v => { const f = obj(v); return { who: pick(f.who, CHARS, 'glitch'), move: pick(f.move, MOVE_LIST.map(m => m.id), 'sideways'), speed: int(f.speed, 1, 3, 1) as 1 | 2 | 3 }; });
   let placed = 0;
   const map = rows.map(r => r.replace(/[abc]/g, ch => ('abc'.indexOf(ch) < foes.length && placed++ < MAX_FOES ? ch : '.')));
+  const ai = cleanAi(o.ai);
   const rules: Rule[] = arr(o.rules).slice(0, MAX_RULES).flatMap(v => {
     const r = obj(v); if (!WHENS.includes(r.when as When) || !DOS.includes(r.do as Do)) return [];
     const when = r.when as When, d = r.do as Do;
-    return [{ when, do: d, ...(when === 'score' ? { at: int(r.at, 1, 999, 50) } : {}), ...(NUMBERED.includes(d) ? { n: int(r.n, 1, 100, 10) } : {}), ...(d === 'say' ? { text: line(r.text, 40) } : {}) }];
+    if (isSign(when) ? SIGNS.indexOf(when as 's1') >= (ai?.signs.length ?? 0) : BY_SIGN.includes(d)) return [];
+    return [{ when, do: d, ...(when === 'score' ? { at: int(r.at, 1, 999, 50) } : {}), ...(NUMBERED.includes(d) ? { n: d === 'freeze' ? int(r.n, 1, MAX_FREEZE, 3) : int(r.n, 1, 100, 10) } : {}), ...(d === 'say' ? { text: line(r.text, 40) } : {}) }];
   });
   const win = cleanLog(o.win);
-  return { theme: pick(o.theme, THEME_IDS, 'meadow'), goal: line(o.goal, 160), hero: pick(o.hero, CHARS, 'vinc'), item: pick(o.item, ITEMS.map(i => i.id), 'spark'), foes, lives: int(o.lives, 1, 5, 3), time: int(o.time, 0, 120, 60), map, rules, ...(win.length && win.length < MAX_LOG ? { win } : {}) };
+  return { theme: pick(o.theme, THEME_IDS, 'meadow'), goal: line(o.goal, 160), hero: pick(o.hero, CHARS, 'vinc'), item: pick(o.item, ITEMS.map(i => i.id), 'spark'), foes, lives: int(o.lives, 1, 5, 3), time: int(o.time, 0, 120, 60), map, rules, ...(ai ? { ai } : {}), ...(win.length && win.length < MAX_LOG ? { win } : {}) };
 }
 export type StudioData = LevelData | StoryData | GameDraft;
 export const cleanData = (kind: Kind, x: unknown): StudioData => (kind === 'level' ? cleanLevel(x) : kind === 'story' ? cleanStory(x) : cleanGame(x));
@@ -136,7 +148,7 @@ export const sparksIn = (maps: string[][]) => maps.map(m => m.join('').split('*'
 export function textsOf(kind: Kind, title: string, data: StudioData): string[] {
   if (kind === 'level') { const d = data as LevelData; return [title, d.task, d.hint, ...d.solution.split('\n').filter(l => l.includes('#'))]; }
   if (kind === 'story') return [title, ...(data as StoryData).scenes.map(s => s.caption)];
-  const d = data as GameDraft; return [title, d.goal, ...d.rules.map(r => r.text ?? '')];
+  const d = data as GameDraft; return [title, d.goal, ...d.rules.map(r => r.text ?? ''), ...(d.ai?.signs ?? [])];
 }
 
 const RUDE = ['fuck', 'shit', 'bitch', 'bastard', 'asshole', 'dick', 'porn', 'sex', 'sexy', 'nude', 'rape', 'slut', 'whore', 'nigger', 'faggot', 'retard', 'kill yourself', 'kys',
@@ -175,6 +187,7 @@ export function notReady(kind: Kind, title: string, data: StudioData): string[] 
   } else {
     const d = data as GameDraft;
     if (!d.goal.trim()) out.push('Tell the player what to do.');
+    if (d.ai && !d.rules.some(r => isSign(r.when))) out.push('Make a rule for one of your AI’s signs, or take the AI out.');
     if (!d.rules.some(r => r.do === 'win')) out.push('Add a rule that lets the player win.');
     else if (!d.win || !replay(d, d.win).won) out.push('Win your own game first, so everyone knows it can be done.');
     if (d.rules.some(r => r.do === 'say' && !r.text?.trim())) out.push('Write the words for your "say" rule.');

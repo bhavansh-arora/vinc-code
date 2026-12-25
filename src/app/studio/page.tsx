@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: 'Vinc Studio' };
 const PITCH: Record<Kind, { title: string; text: string }> = {
   level: { title: 'Make a level', text: 'Build a board, hide the sparks, and set a coding puzzle.' },
   story: { title: 'Make a story', text: 'Put the crew on stage and write what happens.' },
-  game: { title: 'Make a game', text: 'Draw a map, pick your characters, and write the rules.' }
+  game: { title: 'Make a game', text: 'Draw a map, pick your characters, and write the rules. You can even steer it with an AI that you trained.' }
 };
 
 export default async function StudioPage({ searchParams }: { searchParams: Promise<{ show?: string; class?: string }> }) {
@@ -50,7 +50,7 @@ function Student({ user, show }: { user: User; show?: string }) {
     <section className="mk-grid">{KINDS.map(k => (
       <article key={k} className={'mk mk-' + k}><span className="mk-icon" aria-hidden="true">{KIND_ICON[k]}</span><h2>{PITCH[k].title}</h2><p>{PITCH[k].text}</p>
         <Link className="btn primary" href={`/studio/make/${k}`}>Start empty</Link>
-        <div className="mk-ideas"><span className="small">Or start from an idea:</span>{IDEAS[k].filter(i => !i.code || grade >= 5).map(i => <Link key={i.id} href={`/studio/make/${k}?idea=${i.id}`} title={i.blurb}>{i.title}</Link>)}</div></article>))}
+        <div className="mk-ideas"><span className="small">Or start from an idea:</span>{IDEAS[k].filter(i => !i.code || grade >= 5).map(i => <Link key={i.id} href={`/studio/make/${k}?idea=${i.id}`} title={i.blurb}>{k === 'game' && 'ai' in i.data ? '🧠 ' : ''}{i.title}</Link>)}</div></article>))}
     </section>
     <section className="card"><div className="card-head"><h2>My creations</h2><span className="small muted">{mine.length ? `${mine.length} so far` : ''}</span></div>
       {mine.length ? <ul className="my-list">{mine.map(i => <MyItem key={i.id} i={i} />)}</ul> : <Empty>Nothing here yet. Pick one above and start making!</Empty>}</section>
@@ -82,6 +82,6 @@ function Staff({ user, pick }: { user: User; pick: number }) {
     {sections.length > 0 && cur && <section className="card"><div className="card-head"><h2>On show in {className(cur)}</h2>
       {sections.length > 1 && <nav className="sc-filter" aria-label="Class">{sections.map(s => <Link key={s.id} href={`/studio?class=${s.id}`} className={s.id === cur.id ? 'on' : ''} aria-current={s.id === cur.id ? 'page' : undefined} scroll={false}>{s.name}</Link>)}</nav>}</div>
       {cards.length ? <div className="sc-grid">{cards.map(c => <CardView key={c.id} c={c} staff />)}</div> : <Empty>Nothing is shared in this class yet.</Empty>}</section>}
-    <section className="card st-guide"><h2>How sharing works</h2><ul><li><b>It stays in the class.</b> Only this class, its teacher and school, and the student’s own parents can open it.</li><li><b>It has to work first.</b> A student must solve their own level or win their own game before they can send it.</li><li><b>No comments.</b> Classmates can only pick one of four friendly reactions.</li><li><b>You can take it down</b> at any time. Open it and choose “Take it down”.</li></ul></section>
+    <section className="card st-guide"><h2>How sharing works</h2><ul><li><b>It stays in the class.</b> Only this class, its teacher and school, and the student’s own parents can open it.</li><li><b>It has to work first.</b> A student must solve their own level or win their own game before they can send it.</li><li><b>No comments.</b> Classmates can only pick one of four friendly reactions.</li><li><b>You can take it down</b> at any time. Open it and choose “Take it down”.</li><li><b>Games with an AI.</b> Only the names of the signs are shared, for example “Thumb up”. Photos, drawings and sounds stay on each student’s own computer. You can try such a game without a camera: choose “Play with cards”.</li></ul></section>
   </>);
 }

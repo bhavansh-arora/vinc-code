@@ -226,14 +226,20 @@ photos from a camera or files, drawings, or sounds, in two to four groups.
 | The unfair school gate | nobody in a wheelchair is in the photos | shares 12 photos better |
 
 - The mission photos are drawn by the program and the sounds are made by it, so there are no pictures of real people.
-- Training runs in the browser. **Photos, drawings, sounds and group names are never sent.** The server only learns that
+- Training runs in the browser. **Photos, drawings, sounds and trained models are never sent.** Group names are sent only
+  when a student uses the AI in a Studio game: they become the names of its signs. From the lab itself the server only learns that
   a mission was finished and how many answers its question took (`learn_results`, `lab-<id>`), and trusts the browser
   for that.
 - "My own AI" is gone when the page closes, unless the student presses "Keep on this computer". Then it is stored in that
   browser only (IndexedDB `vinc-ailab`, `src/lib/ailab/keep.ts`): up to 6 for each account, removed after 90 days without
-  opening. It is listed only for the account that made it, but it is not encrypted: on a shared computer, delete it.
-- Camera and microphone are allowed on `/ai-lab/own` only (`Permissions-Policy` in `next.config.ts`). Use plain
-  `<a>` links to that page: the browser reads the header when a page is loaded, not when Next.js swaps it.
+  opening. A student can make a Studio game with a kept AI ("Make a game"). It is listed only for the account that made it, but it is not encrypted: on a shared computer, delete it.
+- **No activity needs a camera, a microphone or a picture upload.** The missions make their own pictures and sounds. In "My
+  own AI" and in Studio games with an AI, drawings come first and always work, and games can also be played with cards. The
+  page finds out if a camera or microphone is missing or blocked (`useDevices` in `src/components/ailab/media.ts`) and offers
+  the other ways; if it stops during a game, the cards take its place and the game goes on. Keep this rule for new activities.
+- Camera and microphone are allowed on `/ai-lab/own` and in the Studio only (`Permissions-Policy` in `next.config.ts`).
+  The browser reads the header when a page is loaded, not when Next.js swaps it. So use plain `<a>` links to
+  `/ai-lab/own`; the Studio loads its page once more when it was opened from another part of the site (`mediaAllowed`).
   They also need HTTPS, or `localhost`.
 - Teachers see who has finished what, and which mission is worth a talk, on the class page and at the bottom of
   `/ai-lab`. Parents see it for their child, with a question to ask at home. Time in the lab counts as AI hours in the CBSE record.
@@ -277,8 +283,19 @@ Students make their own **levels**, **stories** and **games** and share them wit
   boards for one program). The maker's own solution sets the 3-star target.
 - **Story**: up to 8 scenes with characters, props, movements, effects, captions and music. Student stories play with
   music and captions; they have no recorded voice.
-- **Game**: a 12 × 8 map, a hero, up to three kinds of characters, and up to 10 rules ("When Vinc touches Glitch, lose a
+- **Game**: a 12 × 8 map, a hero, up to three kinds of characters, and up to 12 rules ("When Vinc touches Glitch, lose a
   life"). Arrow keys, WASD or on-screen buttons.
+- **Game with an AI**: the maker chooses what Vinc looks at (camera, drawings or sounds), names 2 to 4 signs, and writes
+  rules for them ("When Vinc sees “Thumb up”, jump over one square"). The arrow keys can be switched off.
+  - The game holds **only the names of the signs**, how sure Vinc must be, and the rules. Every player brings their own AI:
+    one they kept on this computer that knows the same names, one they teach before playing (5 examples for each sign; for
+    the camera also "Nothing"), or **cards**, which are plain buttons (keys 1 to 4) for computers without a camera or
+    microphone, for parents and for the teacher's check.
+  - The camera is read about 9 times a second; a sign counts after 3 looks in a row, and again only after something else
+    was seen. A sound counts when it is clearly louder than the room, and the game has no music or effects while it listens.
+  - Signs are part of the recorded moves (10 to 13), so the server plays such a win again like any other. It trusts the
+    browser about which sign was seen. The names of the signs go through the same word check and to the teacher.
+  - Code: `src/components/studio/AiGame.tsx`, `src/lib/ailab/senses.ts`, `src/components/ailab/media.ts`, `public/ear.js`.
 - **Sharing**: work saves by itself and stays private until the student sends it. The server first checks that the level
   is really solved or the game really won (it plays the recorded moves again) and looks for phone numbers, email
   addresses, links and rude words. Then the class teacher (or school admin) opens it, reads every word in one list, and

@@ -23,6 +23,6 @@ export default async function MissionPage({ params }: P) {
       {save && <TimeBeat strand="ai" />}
       <div><Link href="/ai-lab" className="small">← AI Lab</Link><div className="eyebrow" style={{ marginTop: 8 }}>{m ? `Mission ${m.n} of ${MISSIONS.length}` : 'Free lab'}</div><div className="row"><h1>{m ? `${m.icon} ${m.title}` : `${OWN.icon} ${OWN.title}`}</h1>{done && <span className="badge good">★ Done</span>}</div></div>
       <section className="al-story"><CrewArt id={FRIEND[id] ?? 'vinc'} /><div><p>{line.text}</p><Listen line={line} /></div></section>
-      {m ? <Mission key={id} id={id} done={done} save={save} /> : <OwnLab done={done} save={save} owner={user.id} />}
+      {m ? <Mission key={id} id={id} done={done} save={save} /> : <OwnLab done={done} save={save} owner={user.id} maker={user.role === 'student'} />}
     </div>);
 }

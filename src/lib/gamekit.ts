@@ -12,7 +12,7 @@ export const TICK_MS = 50;
 export const MAX_TICKS = 6000; // five minutes
 export const MAX_LOG = 2500;
 export const G_ROWS = 8, G_COLS = 12;
-export const MAX_RULES = 10;
+export const MAX_RULES = 12;
 /** Characters on one map. */
 export const MAX_FOES = 12;
 
@@ -20,26 +20,43 @@ export type Slot = 'a' | 'b' | 'c';
 export const SLOTS: Slot[] = ['a', 'b', 'c'];
 export type Moves = 'still' | 'sideways' | 'updown' | 'wander' | 'chase';
 export type ItemId = 'spark' | 'part' | 'chest' | 'map';
-export type When = 'item' | 'allitems' | 'a' | 'b' | 'c' | 'door' | 'score' | 'time';
-export type Do = 'points' | 'minus' | 'hurt' | 'life' | 'home' | 'gone' | 'seconds' | 'open' | 'say' | 'win' | 'lose';
+/** Signs that a trained AI recognises: the first to the fourth group of the AI that the game was made with. */
+export type Sign = 's1' | 's2' | 's3' | 's4';
+export const SIGNS: Sign[] = ['s1', 's2', 's3', 's4'];
+export type When = 'item' | 'allitems' | 'a' | 'b' | 'c' | 'door' | 'score' | 'time' | Sign;
+export type Do = 'points' | 'minus' | 'hurt' | 'life' | 'home' | 'gone' | 'seconds' | 'open' | 'say' | 'win' | 'lose' | 'jump' | 'freeze' | 'up' | 'right' | 'down' | 'left' | 'stop';
+/** Walking by a sign, in the order of the directions. The hero walks on until something is in the way. */
+export const WALKS: Do[] = ['up', 'right', 'down', 'left'];
+/**
+ * What a game knows about its AI: only the names of the signs. Photos, drawings, sounds and the trained model stay on
+ * the computer where they were made, so every player teaches their own Vinc (or plays with cards).
+ */
+export interface GameAi { mode: 'camera' | 'draw' | 'sound'; signs: string[]; /** How sure he must be, in percent. */ sure: number; /** The arrow keys are off: only signs move the hero. */ only: boolean }
 export interface Rule { when: When; at?: number; do: Do; n?: number; text?: string }
 export interface Foe { who: CharId; move: Moves; speed: 1 | 2 | 3 }
 /** Map symbols: "." floor, "#" wall, "*" thing to collect, "H" hero, "D" door, "a" "b" "c" characters. */
-export interface GameData { theme: string; goal: string; hero: CharId; item: ItemId; foes: Foe[]; lives: number; time: number; map: string[]; rules: Rule[] }
-/** [tick, direction]: 0 up, 1 right, 2 down, 3 left, -1 let go. */
+export interface GameData { theme: string; goal: string; hero: CharId; item: ItemId; foes: Foe[]; lives: number; time: number; map: string[]; rules: Rule[]; ai?: GameAi }
+/** [tick, move]: 0 up, 1 right, 2 down, 3 left, -1 let go; 10 to 13 are the signs of the AI. */
 export type MoveLog = [number, number][];
+export const SIGN_MOVE = 10;
 
 export interface Sprite { id: number; slot: Slot; r: number; c: number; pr: number; pc: number; dir: number; next: number; cool: number; gone: boolean }
-export type GameEvent = { k: 'item' | 'touch' | 'hurt' | 'points' | 'minus' | 'life' | 'open' | 'say' | 'gone' | 'seconds' | 'win' | 'lose' | 'wall'; text?: string; n?: number };
+export type GameEvent = { k: 'item' | 'touch' | 'hurt' | 'points' | 'minus' | 'life' | 'open' | 'say' | 'gone' | 'seconds' | 'win' | 'lose' | 'wall' | 'sign' | 'jump' | 'freeze'; text?: string; n?: number };
 export interface GameState {
   t: number; r: number; c: number; pr: number; pc: number; face: number; moved: number; dir: number; tap: number; safe: number;
   items: Set<string>; total: number; foes: Sprite[]; score: number; lives: number; left: number | null; doorOpen: boolean;
   status: 'play' | 'won' | 'lost'; why: string; fired: Set<number>; seed: number; events: GameEvent[]; home: [number, number];
+  /** Signs that came in since the last tick, and when each sign was last used. */
+  signs: number[]; used: number[]; only: boolean;
+  /** Walking by a sign: the direction, or -1. The others stand still until tick `ice`. `hop` is the tick of the last jump. */
+  auto: number; ice: number; hop: number;
 }
 
 const DR = [-1, 0, 1, 0], DC = [0, 1, 0, -1];
 /** The hero takes one square every 4 ticks (a fifth of a second). */
 export const HERO_STEP = 4;
+/** The same sign counts again after this many ticks. */
+export const SIGN_REST = 8;
 /** Ticks between two moves for speeds 1, 2 and 3. */
 export const FOE_STEP = [0, 14, 9, 6];
 const key = (r: number, c: number) => r + ',' + c;
@@ -54,10 +71,16 @@ export function startGame(g: GameData): GameState {
   }));
   for (const f of foes) { const m = g.foes[SLOTS.indexOf(f.slot)]; if (m?.move === 'updown') f.dir = 2; f.next = FOE_STEP[m?.speed ?? 1] + f.id * 2; }
   return { t: 0, r, c, pr: r, pc: c, face: 1, moved: -99, dir: -1, tap: -1, safe: 0, items, total: items.size, foes, score: 0, lives: g.lives,
-    left: g.time ? Math.round(g.time * 1000 / TICK_MS) : null, doorOpen: !g.rules.some(x => x.do === 'open'), status: 'play', why: '', fired: new Set(), seed: 7, events: [], home: [r, c] };
+    left: g.time ? Math.round(g.time * 1000 / TICK_MS) : null, doorOpen: !g.rules.some(x => x.do === 'open'), status: 'play', why: '', fired: new Set(), seed: 7, events: [], home: [r, c],
+    signs: [], used: [], only: !!g.ai?.only, auto: -1, ice: 0, hop: -99 };
 }
 
-export function press(s: GameState, d: number) { if (d < 0) s.dir = -1; else { s.dir = d; s.tap = d; } }
+export function press(s: GameState, d: number) {
+  if (d >= SIGN_MOVE) { if (s.signs.length < 4) s.signs.push(d - SIGN_MOVE); }
+  else if (s.only) return;
+  else if (d < 0) s.dir = -1;
+  else { s.dir = d; s.tap = d; s.auto = -1; }
+}
 
 function rnd(s: GameState) { s.seed = (s.seed * 1103515245 + 12345) & 0x7fffffff; return s.seed / 0x7fffffff; }
 const cell = (g: GameData, r: number, c: number) => (r < 0 || c < 0 || r >= g.map.length || c >= g.map[0].length ? '#' : g.map[r][c]);
@@ -78,7 +101,14 @@ function towards(g: GameData, s: GameState, f: Sprite): number {
 }
 
 function end(s: GameState, won: boolean, why: string) { if (s.status !== 'play') return; s.status = won ? 'won' : 'lost'; s.why = why; s.events.push({ k: won ? 'win' : 'lose' }); }
-function goHome(s: GameState) { s.r = s.pr = s.home[0]; s.c = s.pc = s.home[1]; s.dir = -1; s.tap = -1; s.moved = s.t; s.safe = s.t + 30; }
+function goHome(s: GameState) { s.r = s.pr = s.home[0]; s.c = s.pc = s.home[1]; s.dir = -1; s.tap = -1; s.auto = -1; s.moved = s.t; s.safe = s.t + 30; }
+/** The hero is on a new square: collect what is there, and go through the door. */
+function arrive(g: GameData, s: GameState, r: number, c: number) {
+  s.pr = s.r; s.pc = s.c; s.r = r; s.c = c; s.moved = s.t;
+  if (s.items.delete(key(r, c))) { s.events.push({ k: 'item' }); happen(g, s, 'item'); if (!s.items.size) happen(g, s, 'allitems'); }
+  if (cell(g, r, c) === 'D') happen(g, s, 'door');
+}
+const heroCan = (g: GameData, s: GameState, r: number, c: number) => { const ch = cell(g, r, c); return ch !== '#' && (ch !== 'D' || s.doorOpen); };
 
 function act(g: GameData, s: GameState, rule: Rule, foe?: Sprite) {
   const n = rule.n ?? 1;
@@ -92,6 +122,11 @@ function act(g: GameData, s: GameState, rule: Rule, foe?: Sprite) {
     case 'seconds': if (s.left !== null) { s.left += Math.round(n * 1000 / TICK_MS); s.events.push({ k: 'seconds', n }); } break;
     case 'open': if (!s.doorOpen) { s.doorOpen = true; s.events.push({ k: 'open' }); } break;
     case 'say': s.events.push({ k: 'say', text: rule.text ?? '' }); break;
+    // One jump in a tick, so that rules can never send each other round in circles.
+    case 'jump': if (s.hop !== s.t) { const nr = s.r + 2 * DR[s.face], nc = s.c + 2 * DC[s.face]; if (heroCan(g, s, nr, nc)) { s.hop = s.t; s.events.push({ k: 'jump' }); arrive(g, s, nr, nc); } else s.events.push({ k: 'wall' }); } break;
+    case 'freeze': s.ice = Math.max(s.ice, s.t + Math.round(n * 1000 / TICK_MS)); s.events.push({ k: 'freeze', n }); break;
+    case 'up': case 'right': case 'down': case 'left': s.auto = s.face = WALKS.indexOf(rule.do); s.dir = s.tap = -1; break;
+    case 'stop': s.auto = s.dir = s.tap = -1; break;
     case 'win': end(s, true, 'You won!'); break;
     case 'lose': end(s, false, rule.when === 'time' ? 'Time is up.' : 'Game over.'); break;
   }
@@ -117,20 +152,16 @@ export function tick(g: GameData, s: GameState) {
   s.events = [];
   if (s.status !== 'play') return;
   s.t++;
-  const want = s.dir >= 0 ? s.dir : s.tap;
-  if (want >= 0 && s.t - s.moved >= HERO_STEP) {
+  for (const k of s.signs.splice(0)) { if (s.t - (s.used[k] ?? -99) < SIGN_REST) continue; s.used[k] = s.t; s.events.push({ k: 'sign', n: k }); happen(g, s, SIGNS[k]); }
+  const want = s.dir >= 0 ? s.dir : s.tap >= 0 ? s.tap : s.auto;
+  if (s.status === 'play' && want >= 0 && s.t - s.moved >= HERO_STEP) {
     s.tap = -1; s.face = want;
-    const nr = s.r + DR[want], nc = s.c + DC[want], ch = cell(g, nr, nc);
-    if (ch === '#' || (ch === 'D' && !s.doorOpen)) s.events.push({ k: 'wall' });
-    else {
-      s.pr = s.r; s.pc = s.c; s.r = nr; s.c = nc; s.moved = s.t;
-      if (s.items.delete(key(nr, nc))) { s.events.push({ k: 'item' }); happen(g, s, 'item'); if (!s.items.size) happen(g, s, 'allitems'); }
-      if (ch === 'D') happen(g, s, 'door');
-    }
+    const nr = s.r + DR[want], nc = s.c + DC[want];
+    if (heroCan(g, s, nr, nc)) arrive(g, s, nr, nc); else { s.auto = -1; s.events.push({ k: 'wall' }); }
   }
   if (s.status === 'play') meet(g, s);
   for (const f of s.foes) {
-    if (f.gone || f.next > s.t) continue;
+    if (f.gone || s.ice > s.t || f.next > s.t) continue;
     const m = g.foes[SLOTS.indexOf(f.slot)]; if (!m) continue;
     f.next = s.t + FOE_STEP[m.speed];
     let d = -1;
@@ -162,7 +193,7 @@ export function cleanLog(x: unknown): MoveLog {
   for (const e of x.slice(0, MAX_LOG)) {
     if (!Array.isArray(e)) continue;
     const t = Math.floor(Number(e[0])), d = Math.floor(Number(e[1]));
-    if (!(t >= last && t <= MAX_TICKS && d >= -1 && d <= 3)) continue;
+    if (!(t >= last && t <= MAX_TICKS && ((d >= -1 && d <= 3) || (d >= SIGN_MOVE && d < SIGN_MOVE + SIGNS.length)))) continue;
     out.push([t, d]); last = t;
   }
   return out;

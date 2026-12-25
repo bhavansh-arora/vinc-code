@@ -34,4 +34,21 @@ if (!only) {
   const white = P.pictureFeatures(new Float32Array(32 * 32 * 3).fill(1)); need(white.every(Number.isFinite), 'an empty picture must not break the numbers');
   const same = M.train([{ x: white, y: 0 }, { x: white, y: 1 }], 2); need(Math.abs(M.guess(same.model, white).sure - 0.5) < 0.01, 'two equal pictures: half and half');
 }
+// Signs in Vinc Studio games: the ear finds each sound in a noisy room, and a sign counts once.
+if (!only) {
+  const S = await import('../src/lib/ailab/senses'), names = ['Clap', 'Whistle', 'Drum'], kinds = ['clap', 'whistle', 'drum'] as const, ex = (k: number, seed: number) => { const pcm = A.readySound(kinds[k], seed); return { pcm, x: A.soundFeatures(A.soundPicture(pcm)) }; };
+  const kept = { name: 'Band', mode: 'sound' as const, groups: names.map((name, k) => ({ name, list: Array.from({ length: 6 }, (_, i) => ex(k, i + 1)) })) }, signs = [' whistle', 'Clap'], brain = S.brainOf(kept, signs);
+  need(brain.signs.join() === '1,0,-1', 'signs are found by name'); need(S.knows(kept, signs) && !S.knows(kept, ['Clap', 'Bell']) && !S.knows({ groups: kept.groups.map(g => ({ ...g, list: g.list.slice(0, 4) })) }, signs), 'which AI knows a game');
+  need(S.signsOf({ groups: [...kept.groups, { name: ' nothing', list: kept.groups[0].list }] }).join() === names.join() && !S.signsOf({ groups: [{ name: '', list: kept.groups[0].list }, kept.groups[1]] }).length, 'which groups can be signs');
+  const order = Array.from({ length: 24 }, (_, i) => (i * 5 + Math.floor(i / 3)) % 3);
+  for (const [room, least] of [[0.004, 23], [0.02, 21]]) {
+    const r = M.mulberry(9), gap = A.RATE * 0.6, all: number[] = []; for (const [i, k] of order.entries()) { for (let n = 0; n < gap; n++) all.push(0); all.push(...A.readySound(kinds[k], 100 + i)); } for (let n = 0; n < gap * 2; n++) all.push(0);
+    const pcm = Float32Array.from(all, v => v + (r() * 2 - 1) * room), ear = new S.Ear(A.RATE), said: number[] = []; let late = 0;
+    for (let at = 0; at + 170 <= pcm.length; at += 170) { const got = ear.hear(pcm.slice(at, at + 170)); if (got) { said.push(M.guess(brain.model, A.soundFeatures(A.soundPicture(got))).best); late = Math.max(late, got.length / A.RATE); } }
+    const right = said.filter((s, i) => s === order[i]).length; console.log(`ear, room ${room}: ${said.length} sounds of ${order.length}, ${right} right`); need(said.length === order.length && right >= least && late < 1.1, `the ear in a room of ${room}: heard ${said.length}, right ${right}`);
+  }
+  const hum = new S.Ear(A.RATE); let alarms = 0; for (let i = 0; i < 1200; i++) if (hum.hear(Float32Array.from({ length: 170 }, (_, n) => Math.sin(n / 3) * 0.12))) alarms++; need(alarms <= 2, `a steady hum is not a sound every second: ${alarms}`);
+  const st = new S.Steady(0.7), look = (best: number, sure: number, n: number) => Array.from({ length: n }, () => st.see({ best, sure, all: [] })).filter(v => v !== null);
+  need(look(0, 0.9, 10).join() === '0' && look(1, 0.9, 2).length === 0 && look(0, 0.9, 10).length === 0 && look(0, 0.5, 4).length === 0 && look(0, 0.9, 4).join() === '0' && look(1, 0.95, 3).join() === '1', 'a sign counts once, and again after something else');
+}
 console.log(bad ? `${bad} problems` : 'AI Lab OK'); process.exit(bad ? 1 : 0);

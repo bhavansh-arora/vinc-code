@@ -10,13 +10,13 @@ import { KINDS, forPlayers, type Kind } from '@/lib/studio';
 export const metadata: Metadata = { title: 'Make something new' };
 
 /** A new creation, empty or from an idea. It is saved at the first change. */
-export default async function MakePage({ params, searchParams }: { params: Promise<{ kind: string }>; searchParams: Promise<{ idea?: string }> }) {
+export default async function MakePage({ params, searchParams }: { params: Promise<{ kind: string }>; searchParams: Promise<{ idea?: string; ai?: string }> }) {
   const user = await requireRole('student'), kind = (await params).kind as Kind, grade = gradeOf(user);
   if (!KINDS.includes(kind)) notFound();
-  const id = (await searchParams).idea, idea = IDEAS[kind].find(i => i.id === id && (!i.code || grade >= 5));
+  const { idea: id, ai } = await searchParams, idea = IDEAS[kind].find(i => i.id === id && (!i.code || grade >= 5));
   const data = idea ? forPlayers(kind, idea.data) : kind === 'level' ? EMPTY_LEVEL(false) : kind === 'story' ? EMPTY_STORY : EMPTY_GAME;
   return (<>
     {!user.readOnly && kind !== 'story' && <TimeBeat strand="ct" />}
-    <MakerFor key={kind + (idea?.id ?? '')} kind={kind} start={{ id: null, title: idea ? idea.title : '', data }} user={{ name: user.name, role: user.role }} grade={grade} demo={!!user.readOnly} feedback={null} live={false} remixOf={null} />
+    <MakerFor key={kind + (idea?.id ?? '')} kind={kind} start={{ id: null, title: idea ? idea.title : '', data }} user={{ name: user.name, role: user.role }} grade={grade} demo={!!user.readOnly} feedback={null} live={false} remixOf={null} owner={user.id} ai={Number(ai) || undefined} />
   </>);
 }

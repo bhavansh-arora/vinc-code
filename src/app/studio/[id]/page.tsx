@@ -15,7 +15,7 @@ export default async function ItemPage({ params, searchParams }: { params: Promi
   const view = a.owner ? 'owner' : a.staff ? 'staff' : a.parent ? 'parent' : 'class', p = playable(item, a, (await searchParams).v), play = a.classmate ? myPlay(item.id, user.id) : undefined;
   return (<>
     {user.role === 'student' && !user.readOnly && item.kind !== 'story' && <TimeBeat strand="ct" />}
-    <StudioPlay key={item.id + (p.live ? 'l' : 'd') + item.updated_at} id={item.id} kind={item.kind} title={p.title} data={p.data} par={p.par} author={view === 'class' ? item.author.split(' ')[0] : item.author} mine={a.owner} live={p.live} user={{ name: user.name, role: user.role }}
+    <StudioPlay key={item.id + (p.live ? 'l' : 'd') + item.updated_at} id={item.id} owner={user.id} kind={item.kind} title={p.title} data={p.data} par={p.par} author={view === 'class' ? item.author.split(' ')[0] : item.author} mine={a.owner} live={p.live} user={{ name: user.name, role: user.role }}
       view={view} manage={a.manage} status={item.status} sent={item.sent_at} feedback={item.feedback} className={a.section ? className(a.section) : ''}
       reactions={isLive(item) ? reactionsOf(item.id) : {}} reacted={play?.reaction ?? null} done={!!play?.done} top={item.kind === 'game' && isLive(item) ? topScore(item.id) ?? null : null} remixOf={remixName(item)}
       back={view === 'parent' ? { href: '/parent', label: 'My children' } : { href: '/studio', label: 'Studio' }} />

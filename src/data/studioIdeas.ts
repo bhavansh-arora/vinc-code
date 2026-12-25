@@ -48,7 +48,17 @@ export const GAME_IDEAS: Idea<GameDraft>[] = [
   { id: 'g-escape', kind: 'game', title: 'Run from Glitch', blurb: 'Stay free until the clock stops.', data: { theme: 'jungle', goal: 'Do not get caught for 20 seconds!', hero: 'hoot', item: 'chest', lives: 3, time: 20,
     foes: [{ who: 'glitch', move: 'chase', speed: 2 }],
     map: ['H..........*', '.##.##.##.#.', '.#..*...#...', '...#.##.#.#.', '.#.#....#.#.', '.#...##...#.', '.##.#..#.##.', '*....*.....a'],
-    rules: [{ when: 'item', do: 'points', n: 5 }, { when: 'a', do: 'hurt' }, { when: 'time', do: 'win' }] } }
+    rules: [{ when: 'item', do: 'points', n: 5 }, { when: 'a', do: 'hurt' }, { when: 'time', do: 'win' }] } },
+  { id: 'g-hands', kind: 'game', title: 'Magic hands', blurb: 'Vinc watches your hands. A thumb jumps over walls, an open hand stops everyone.', data: { theme: 'lagoon', goal: 'Show a thumb to jump over a wall. Show an open hand to freeze the others. Collect every chest!', hero: 'vinc', item: 'chest', lives: 3, time: 120,
+    foes: [{ who: 'glitch', move: 'updown', speed: 2 }, { who: 'hoot', move: 'chase', speed: 1 }],
+    map: ['H..#..*#....', '...#...#....', '.*.#...#..*.', '...#.a.#....', '...#...#....', '...#...#..b.', '...#.*.#...*', '*..#...#...D'],
+    rules: [{ when: 's1', do: 'jump' }, { when: 's2', do: 'freeze', n: 4 }, { when: 'item', do: 'points', n: 10 }, { when: 'allitems', do: 'open' }, { when: 'a', do: 'hurt' }, { when: 'b', do: 'hurt' }, { when: 'door', do: 'win' }],
+    ai: { mode: 'camera', signs: ['Thumb up', 'Open hand'], sure: 70, only: false } } },
+  { id: 'g-listen', kind: 'game', title: 'Listen, Nova!', blurb: 'No keys. Say Go, Stop and Jump, and Nova does it.', data: { theme: 'factory', goal: 'Tell Nova what to do: Go, Stop or Jump. Do not walk into the machines!', hero: 'nova', item: 'part', lives: 5, time: 0,
+    foes: [{ who: 'glitch', move: 'updown', speed: 1 }, { who: 'loopa', move: 'updown', speed: 1 }],
+    map: ['############', '###.#####.##', '###.#####.##', 'H*.a.#*.#b*D', '###.#####.##', '###.#####.##', '############', '############'],
+    rules: [{ when: 's1', do: 'right' }, { when: 's2', do: 'stop' }, { when: 's3', do: 'jump' }, { when: 'item', do: 'points', n: 10 }, { when: 'allitems', do: 'open' }, { when: 'a', do: 'hurt' }, { when: 'b', do: 'hurt' }, { when: 'door', do: 'win' }],
+    ai: { mode: 'sound', signs: ['Go', 'Stop', 'Jump'], sure: 60, only: true } } }
 ];
 export const IDEAS: Record<Kind, Idea[]> = { level: LEVEL_IDEAS, story: STORY_IDEAS, game: GAME_IDEAS };
 

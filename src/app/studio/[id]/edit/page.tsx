@@ -15,6 +15,6 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
   if (item.status === 'sent') redirect(`/studio/${item.id}`);
   return (<>
     {!user.readOnly && item.kind !== 'story' && <TimeBeat strand="ct" />}
-    <MakerFor kind={item.kind} start={{ id: item.id, title: item.title, data: readData(item.kind, item.data) }} user={{ name: user.name, role: user.role }} grade={gradeOf(user)} demo={!!user.readOnly} feedback={item.feedback} live={isLive(item)} remixOf={remixName(item)} />
+    <MakerFor kind={item.kind} start={{ id: item.id, title: item.title, data: readData(item.kind, item.data) }} user={{ name: user.name, role: user.role }} grade={gradeOf(user)} demo={!!user.readOnly} feedback={item.feedback} live={isLive(item)} remixOf={remixName(item)} owner={user.id} />
   </>);
 }

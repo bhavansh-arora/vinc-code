@@ -28,7 +28,11 @@ export const DEMO_WORK: Work[] = [
     rules: [{ when: 'item', do: 'points', n: 10 }, { when: 'item', do: 'seconds', n: 2 }, { when: 'a', do: 'hurt' }, { when: 'allitems', do: 'win' }] } },
   { kind: 'game', title: 'Moon maze', from: 5, to: 8, data: { theme: 'space', goal: 'Find 3 rocket parts, then get back to the rocket door.', hero: 'nova', item: 'part', lives: 3, time: 90,
     foes: [{ who: 'glitch', move: 'chase', speed: 1 }, { who: 'hoot', move: 'wander', speed: 1 }], map: ['H..#......*.', '.#.#.###.##.', '.#...#......', '.###.#.##.#.', 'D....#..#.#*', '.###...a..#.', '...#.##.#...', '.*....#...b.'],
-    rules: [{ when: 'item', do: 'points', n: 20 }, { when: 'allitems', do: 'open' }, { when: 'allitems', do: 'say', text: 'Back to the rocket!' }, { when: 'a', do: 'hurt' }, { when: 'b', do: 'seconds', n: 5 }, { when: 'door', do: 'win' }] } }
+    rules: [{ when: 'item', do: 'points', n: 20 }, { when: 'allitems', do: 'open' }, { when: 'allitems', do: 'say', text: 'Back to the rocket!' }, { when: 'a', do: 'hurt' }, { when: 'b', do: 'seconds', n: 5 }, { when: 'door', do: 'win' }] } },
+  { kind: 'game', title: 'Magic pen', from: 3, to: 8, data: { theme: 'kitchen', goal: 'Draw a zigzag to jump over the wall. Draw a circle and nobody can move!', hero: 'tadka', item: 'chest', lives: 3, time: 90,
+    foes: [{ who: 'glitch', move: 'chase', speed: 1 }, { who: 'loopa', move: 'sideways', speed: 2 }], map: ['H.....#...*.', '......#.....', '....*.#..b..', '......#.....', '......#.....', '.*....#...*.', '......#....D', '....a.#.....'],
+    rules: [{ when: 's1', do: 'freeze', n: 4 }, { when: 's2', do: 'jump' }, { when: 'item', do: 'points', n: 10 }, { when: 'allitems', do: 'open' }, { when: 'a', do: 'hurt' }, { when: 'b', do: 'hurt' }, { when: 'door', do: 'win' }],
+    ai: { mode: 'draw', signs: ['Circle', 'Zigzag'], sure: 70, only: false } } }
 ];
 
 const DAY = 86400_000;
