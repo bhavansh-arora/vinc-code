@@ -38,8 +38,8 @@ export function voiceKey(text: string, who: Speaker = 'narrator') {
 
 /** Code Bridge lines are recorded. If this is false they are left out of the recording list and those levels stay silent. */
 export const BRIDGE_VOICE: boolean = true;
-/** Set to true once the 16 Code Bridge hints may be recorded too. Until then the hints are only written. */
-export const BRIDGE_HINT_VOICE: boolean = false;
+/** The 16 Code Bridge hints are recorded too. If this is false they are left out of the list and are only written. */
+export const BRIDGE_HINT_VOICE: boolean = true;
 /** Classes whose Think Lab puzzles have been recorded. Add a class here, then run `npm run voice` (it uses ElevenLabs credits). */
 export const PUZZLE_VOICE_GRADES: number[] = [3, 4];
 /** The friend who reads puzzles of each thinking skill. */
