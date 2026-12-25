@@ -5,7 +5,7 @@
 const { CHAPTERS, playLevel } = await import('../src/data/play');
 const { PROLOGUE, CHAPTER_STORIES } = await import('../src/data/stories');
 const { PUZZLES } = await import('../src/data/ct');
-const { VOICES, voiceKey, speechText, WIN_CHEERS, winLine, PUZZLE_VOICE, PUZZLE_VOICE_GRADES, BRIDGE_VOICE } = await import('../src/lib/voice');
+const { VOICES, voiceKey, speechText, WIN_CHEERS, winLine, PUZZLE_VOICE, PUZZLE_VOICE_GRADES, BRIDGE_VOICE, BRIDGE_HINT_VOICE } = await import('../src/lib/voice');
 type Speaker = keyof typeof VOICES;
 
 /** Read-aloud form for the voice model: camelCase split, symbols and code operators said as words. */
@@ -46,7 +46,9 @@ for (const ch of CHAPTERS) for (const id of ch.levels) {
     add(l.intro, tutor); add(`${l.intro} ${l.task}`, tutor); l.hints.forEach(h => add(h, tutor));
   } else {
     const l = p.level, tutor = l.tutor as Speaker;
-    add(l.say, tutor); add(`${l.say} ${l.goal}`, tutor); l.hints.forEach(h => add(h, tutor));
+    // Code Bridge always reads the intro and the task together.
+    if (p.kind !== 'bridge') add(l.say, tutor);
+    add(`${l.say} ${l.goal}`, tutor); if (p.kind !== 'bridge' || BRIDGE_HINT_VOICE) l.hints.forEach(h => add(h, tutor));
   }
 }
 for (const s of [PROLOGUE, ...Object.values(CHAPTER_STORIES)]) for (const sc of s.scenes) add(sc.caption, (sc.speaker ?? 'narrator') as Speaker);

@@ -10,7 +10,7 @@ import Buddy, { type BuddyEvent } from './Buddy';
 import { useMusic } from './music';
 import CodeEditor, { type EditorApi } from './CodeEditor';
 import { OopsBubble, TutorCard, WinCard, saveRun, sendTry, usePlayback } from './GameParts';
-import { localProgress, sfx, speak } from './fx';
+import { localProgress, sfx, hasRecording, speak } from './fx';
 import { checkScript, type ScriptResult } from '@/lib/vincscript';
 import { lessonXp, playStars, unlockedFrom } from '@/lib/playcore';
 import { CodeLine, BlockRow } from '@/components/steps/StepCode';
@@ -135,7 +135,7 @@ export default function GameBridge({ level, user, saved }: { level: Bridge; user
           <div className="ga-actions">
             <button type="button" className="ga-run" onClick={run} disabled={!ready && phase !== 'run'}>{phase === 'run' ? '■ Stop' : '▶ RUN!'}</button>
             <button type="button" className="gm-round" onClick={reset} aria-label="Start again">↺</button>
-            <button type="button" className="gm-round" onClick={() => { setHint((hint + 1) % level.hints.length); sfx('click'); react('hint'); }} aria-label="Show a hint">💡</button>
+            <button type="button" className="gm-round" onClick={() => { const h = (hint + 1) % level.hints.length; setHint(h); sfx('click'); react('hint'); hasRecording(level.hints[h], level.tutor).then(ok => { if (ok) speak(level.hints[h], false, level.tutor); }); }} aria-label="Show a hint">💡</button>
             {staff && level.solution && level.mode === 'type' && <button type="button" className="gm-round" onClick={() => { pb.stop(); setTyped(level.solution!); setPhase('edit'); }} aria-label="Show the answer (teachers only)">👁</button>}
           </div>
         </section>

@@ -98,7 +98,7 @@ when a student logs in, those levels are re-checked and saved to their account. 
 ### Recorded voices
 
 Narration is recorded ahead of time with **ElevenLabs** voices with Indian English accents, one voice per character
-(`src/lib/voice.ts`), into `public/voice/` (575 short MP3 clips). Lines that change at run time (for example Python
+(`src/lib/voice.ts`), into `public/voice/` (583 short MP3 clips). Lines that change at run time (for example Python
 error messages) use the device's best voice, Indian English first.
 
 | Character | ElevenLabs voice | Read |
@@ -151,8 +151,9 @@ Each of the 112 levels has up to three extra steps, called gems:
   steps run in the student's browser, as Python lessons do.
 - **XP**: 5 for each gem (2 for a wrong prediction) and 10 for a finished practice day. Stars, certificates and CBSE skill
   numbers do not change.
-- The text of the new steps is on screen only. The read-aloud button appears when a line has a recording: to record the
-  Code Bridge levels, set `BRIDGE_VOICE` to `true` in `src/lib/voice.ts` and run `npm run voice` (uses ElevenLabs credits).
+- The text of the new steps is on screen only. The read-aloud button appears when a line has a recording. The openings of
+  the eight Code Bridge levels are recorded; their 16 hints are written only. To record the hints too, set
+  `BRIDGE_HINT_VOICE` to `true` in `src/lib/voice.ts` and run `npm run voice` (uses ElevenLabs credits).
 - `npm run check:steps` solves every step and every practice question, and checks that no other choice is also right. It
   needs `python3`. Run it after changing a level or `src/data/steps/`.
 
