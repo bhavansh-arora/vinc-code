@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import CrewArt from '@/components/CrewArt';
 import { Photo, SoundPic } from '@/components/ailab/Parts';
+import LabTable from '@/components/ailab/LabTable';
 import { classLabel } from '@/lib/types';
 import { sectionsOfTeacher } from '@/lib/data';
 import { learner } from '@/lib/learn-access';
@@ -26,11 +27,7 @@ export default async function AiLab() {
         <li key={m.id}><Link href={`/ai-lab/${m.id}`} className={'al-mission' + (isDone(m.id) ? ' done' : '')}><div className="al-cover" aria-hidden="true">{m.cover.map((from, i) => { const it = item(from, i * 3 + m.n, 0); return isSound(from) ? <SoundPic key={i} pic={soundPic(it)} label="" /> : <Photo key={i} scene={sceneOf(from, it.seed)} label="" />; })}</div>
           <div className="stack" style={{ gap: 4 }}><div className="spread"><span className="eyebrow">Mission {m.n}</span>{isDone(m.id) && <span className="badge good">★ Done</span>}</div><h2>{m.title}</h2><p>{m.hook}</p></div></Link></li>))}
         <li className="wide"><a href="/ai-lab/own" className={'al-mission own' + (isDone('own') ? ' done' : '')}><div className="al-ownart" aria-hidden="true"><span>📷</span><span>✏️</span><span>🎤</span></div>
-          <div className="stack" style={{ gap: 4 }}><div className="spread"><span className="eyebrow">Free lab</span>{isDone('own') && <span className="badge good">★ Done</span>}</div><h2>{OWN.title}</h2><p>{OWN.hook} Nothing leaves this computer.</p></div></a></li></ol>
-      {classes.map(c => { const n = (id: string) => c.rows.filter(r => r.done.includes(id)).length; return (
-        <section key={c.id} className="card stack" style={{ gap: 10 }}><div className="card-head" style={{ margin: 0 }}><h2>{c.name}</h2><span className="small muted">Missions finished</span></div>
-          <div className="table-wrap"><table className="data al-table"><thead><tr><th>Student</th>{LAB_PARTS.map(p => <th key={p.id} title={p.title}><span aria-hidden="true">{p.icon}</span><span className="al-sr">{p.title}</span></th>)}</tr></thead>
-            <tbody>{c.rows.map(r => <tr key={r.id}><td>{r.name}</td>{LAB_PARTS.map(p => <td key={p.id}>{r.done.includes(p.id) ? <span className="al-yes">★<span className="al-sr"> done</span></span> : <span className="muted">·<span className="al-sr"> not yet</span></span>}</td>)}</tr>)}
-              <tr className="al-sum"><td>Class</td>{LAB_PARTS.map(p => <td key={p.id}>{n(p.id)}/{c.rows.length}</td>)}</tr></tbody></table></div></section>); })}
+          <div className="stack" style={{ gap: 4 }}><div className="spread"><span className="eyebrow">Free lab</span>{isDone('own') && <span className="badge good">★ Done</span>}</div><h2>{OWN.title}</h2><p>{OWN.hook} Keep your AI and come back to it. Nothing leaves this computer.</p></div></a></li></ol>
+      {classes.map(c => <section key={c.id} className="card stack" style={{ gap: 10 }}><div className="card-head" style={{ margin: 0 }}><h2>{c.name}</h2><span className="small muted">Missions finished</span></div><LabTable rows={c.rows} /></section>)}
     </div>);
 }

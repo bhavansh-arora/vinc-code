@@ -52,7 +52,7 @@ export function seedCbse(db: DB, a: { sectionId: number; grade: number; teacherI
       time.run(s.id, dayOf(back), 'ai', 900 + Math.floor(rnd() * 1500), iso(back));
     });
     // The AI Lab: the featured student is nearly through, the others are somewhere on the way.
-    MISSIONS.slice(0, s.star ? 4 : Math.floor(s.share * 4) + (i % 3)).forEach((m, k) => { const back = Math.min(span, 24 - k * 5 - (i % 4)); result.run(s.id, missionKey(m.id), 1, 3, iso(back), iso(back)); });
+    MISSIONS.slice(0, s.star ? 7 : Math.floor(s.share * 6) + (i % 3)).forEach((m, k) => { const back = Math.min(span, 26 - k * 3 - (i % 4)), tries = s.star ? 1 : 1 + ((i * 3 + k * 5 + g * i) % 4 === 0 ? 1 : 0) + ((i * g + k * 3) % 7 === 1 ? 1 : 0); result.run(s.id, missionKey(m.id), tries, 4 - tries, iso(back), iso(back)); });
     if (s.star && JOURNAL[g]) db.prepare('INSERT INTO journal (student_id, ref, text, updated_at) VALUES (?, ?, ?, ?)').run(s.id, g === 8 ? mods[Math.min(1, modsReached - 1)].id : mods[0].id, JOURNAL[g], iso(20));
     if (projects.length && i < 4) {
       const p: Project = projects[0], texts = WORK[p.id], boxes = p.stages.flatMap(x => x.write), marked = i < 2, sent = i < 3;

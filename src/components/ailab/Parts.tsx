@@ -1,14 +1,17 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import CrewArt from '@/components/CrewArt';
 import { sfx } from '@/components/play/fx';
-import type { Check, Group } from '@/data/ailab';
+import { MISSIONS, type Group, type Mission } from '@/data/ailab';
+import { askLine, endLine, whyLine, type Line } from '@/lib/ailab/voice';
+import Listen from './Listen';
 import type { Scene, Shape } from '@/lib/ailab/picture';
 import { SIDE } from '@/lib/ailab/picture';
 import { RATE, SOUND_SHAPE } from '@/lib/ailab/sound';
 
-export const Say = ({ who = 'vinc', kind, children }: { who?: 'vinc' | 'glitch' | 'hoot' | 'pip'; kind: 'good' | 'hint' | 'show'; children: React.ReactNode }) =>
-  <div className={'lc-say ' + kind} role="status"><CrewArt id={who} className="lc-friend" /><div>{children}</div></div>;
+export const Say = ({ who = 'vinc', kind, line, children }: { who?: 'vinc' | 'glitch' | 'hoot' | 'pip'; kind: 'good' | 'hint' | 'show'; line?: Line; children: React.ReactNode }) =>
+  <div className={'lc-say ' + kind} role="status"><CrewArt id={who} className="lc-friend" /><div>{children}{line && <Listen line={line} />}</div></div>;
 
 const draw = (s: Shape, i: number) => s.t === 'p' ? <polygon key={i} points={s.pts.join(' ')} fill={s.fill} />
   : s.t === 'l' ? <polyline key={i} points={s.pts.join(' ')} fill="none" stroke={s.fill} strokeWidth={s.w} strokeLinecap="round" strokeLinejoin="round" />
@@ -50,13 +53,21 @@ export function Training({ curve, onEnd }: { curve: number[]; onEnd: () => void 
 }
 export const Tag = ({ g, ok }: { g: Group; ok?: boolean }) => <span className={'al-tag' + (ok === undefined ? '' : ok ? ' ok' : ' no')}>{ok !== undefined && <b aria-hidden="true">{ok ? '✓' : '✗'}</b>}<span aria-hidden="true">{g.icon}</span> {ok === undefined ? g.name : g.short ?? g.name}<span className="al-sr">{ok === undefined ? '' : ok ? ', right' : ', wrong'}</span></span>;
 
-export function Quiz({ check, order, done, onRight }: { check: Check; order: number[]; done: boolean; onRight: () => void }) {
-  const all = [check.right, ...check.wrong], [pick, setPick] = useState<number | null>(done ? 0 : null), [tries, setTries] = useState<number[]>([]);
-  const choose = (i: number) => { if (pick === 0) return; setPick(i); if (i === 0) { sfx('win'); onRight(); } else { sfx('bump'); setTries(t => [...t, i]); } };
+/** The question and the last words of a mission. `onRight` gets the number of wrong answers before the right one. */
+export function Ending({ m, done, ok, onRight }: { m: Mission; done: boolean; ok: boolean; onRight: (wrong: number) => void }) {
+  const next = MISSIONS.find(x => x.n === m.n + 1);
+  return <><Quiz m={m} done={done} onRight={onRight} />
+    {ok && <section className="al-finish"><div className="al-star" aria-hidden="true">★</div><div className="stack" style={{ gap: 8 }}><h2>Mission {m.n} done</h2><p><b>Remember:</b> {m.idea}</p><p><b>In the real world:</b> {m.life}</p><p><b>Talk about it:</b> {m.talk}</p>
+      <div className="row">{next ? <Link className="btn primary" href={`/ai-lab/${next.id}`}>Next: {next.title}</Link> : <a className="btn primary" href="/ai-lab/own">Build my own AI</a>}<Link className="btn" href="/ai-lab">All missions</Link><Listen line={endLine(m)} /></div></div></section>}</>;
+}
+function Quiz({ m, done, onRight }: { m: Mission; done: boolean; onRight: (wrong: number) => void }) {
+  const check = m.check, all = [check.right, ...check.wrong], order = [0, 1, 2, 3].sort((a, b) => ((a * 5 + m.n * 3) % 7) - ((b * 5 + m.n * 3) % 7)), [pick, setPick] = useState<number | null>(done ? 0 : null), [tries, setTries] = useState<number[]>([]);
+  const choose = (i: number) => { if (pick === 0) return; setPick(i); if (i === 0) { sfx('win'); onRight(tries.length); } else { sfx('bump'); setTries(t => [...t, i]); } };
   return (
-    <section className="card stack" style={{ gap: 12 }} aria-label="One question"><div className="eyebrow">One question</div><h2>{check.ask}</h2>
+    <section className="card stack" style={{ gap: 12 }} aria-label="One question"><div className="spread"><div className="eyebrow">One question</div><Listen line={askLine(m)} /></div><h2>{check.ask}</h2>
       <div className="al-answers">{order.map(i => <button type="button" key={i} className={'al-answer' + (pick === 0 && i === 0 ? ' right' : tries.includes(i) ? ' wrong' : '')} disabled={pick === 0 || tries.includes(i)} onClick={() => choose(i)}>{all[i]}</button>)}</div>
-      {pick === 0 ? <Say kind="good"><b>Exactly.</b><p>{check.why}</p></Say> : pick !== null ? <Say who="hoot" kind="hint"><b>Not that one.</b><p>Look at your two test results once more, then try again.</p></Say> : null}
+      {pick === 0 ? <Say kind="good" line={whyLine(m)}><b>Exactly.</b><p>{check.why}</p></Say> : pick !== null ? <Say who="hoot" kind="hint"><b>Not that one.</b><p>Look at your results once more, then try again.</p></Say> : null}
     </section>);
 }
-export const saveDone = (id: string) => { fetch('/api/ai-lab', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) }).catch(() => {}); };
+/** Tells the server that a mission is done, and how many wrong answers came before the right one. Nothing else is sent. */
+export const saveDone = (id: string, wrong = 0) => { fetch('/api/ai-lab', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, wrong }) }).catch(() => {}); };

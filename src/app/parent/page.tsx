@@ -8,6 +8,8 @@ import { lessonsForGrade } from '@/data/lessons';
 import { linkChildAction } from './actions';
 import { certProgressOf } from '@/lib/certificates';
 import '@/app/cbse.css';
+import { studentLab } from '@/lib/ailab/progress';
+import { LAB_PARTS, missionById } from '@/data/ailab';
 import SkillMeters from '@/components/learn/SkillMeters';
 import { minutesOf, projectStatus, projectsOf, rubricTotal, skillsOfStudent } from '@/lib/cbse';
 import { STRAND_NAME, strandsFor } from '@/lib/cbse-rules';
@@ -34,6 +36,7 @@ export default async function ParentHome() {
         const avg = finished.length ? finished.reduce((t, a) => t + a.score! / a.max_score!, 0) / finished.length * 100 : null;
         const mins = minutesOf(k.id), projects = projectsOf(k.id).filter(w => projectById(w.project_id));
         const made = itemsOf(k.id).filter(isLive);
+        const lab = studentLab(k.id), lastLab = lab.map(d => missionById(d.id)).find(Boolean);
         const recent = h.levels.filter(l => l.stars > 0).slice(-5).reverse();
         return (
           <section className="card stack" style={{ gap: 16 }} key={k.id}>
@@ -52,6 +55,12 @@ export default async function ParentHome() {
               <p className="small muted">Learning time on VINC Code this school year: {strandsFor(h.grade).map(s => `${STRAND_NAME[s].toLowerCase()} ${mins[s]} min`).join(', ')}.</p>
               {projects.map(w => <p key={w.project_id} className="small"><b>Project: {projectById(w.project_id)!.title}</b> · {w.marked_at ? `${rubricTotal(w.rubric)} of ${RUBRIC_MAX}` : projectStatus(w).toLowerCase()}{w.marked_at && w.feedback ? ` · "${w.feedback}"` : ''}</p>)}</div>
             <div className="stack" style={{ gap: 8 }}><h3>Coding ideas</h3><p className="small muted">From daily practice. {(n => n ? `Practice finished on ${n} of the last 7 days.` : 'No practice in the last 7 days. Five questions take about five minutes.')(practiceWeek(k.id).filter(d => d.done).length)}</p><ConceptList list={conceptViews(k.id)} tips /></div>
+            <div className="stack" style={{ gap: 8 }}><h3>AI Lab</h3>
+              {lab.length ? <><p className="small muted">{lab.length} of {LAB_PARTS.length} parts finished. In each one your child trains a small AI, sees it fail, and repairs it.</p>
+                <div className="cert-chips">{LAB_PARTS.filter(p => lab.some(d => d.id === p.id)).map(p => <span key={p.id} className="cert-chip">{p.icon} <b>{p.title}</b></span>)}</div>
+                {lastLab && <p><b>What they learned last:</b> {lastLab.idea} <b>Ask at dinner:</b> {lastLab.talk}</p>}</>
+                : <p className="small muted">Not started yet. In the AI Lab children train a small AI themselves and find out why it can be wrong or unfair. Each mission takes about 15 minutes.</p>}
+              <p className="small muted">Photos, drawings and sounds that your child uses in the lab never leave their computer, so we cannot show them here.</p></div>
             <CertificateProgress list={certProgressOf(k.id)} grade={h.grade} you={false} />
             {made.length > 0 && <div><h3 style={{ marginBottom: 8 }}>Made in Vinc Studio</h3><div className="cert-chips">{made.map(i => <Link key={i.id} className="cert-chip" href={`/studio/${i.id}`}>{KIND_ICON[i.kind]} <b>{i.live_title}</b> <span className="small muted">{KIND_NAME[i.kind]}</span></Link>)}</div></div>}
             <div className="grid-2">

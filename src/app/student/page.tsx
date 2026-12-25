@@ -20,6 +20,8 @@ import { themeOf, weekOf } from '@/lib/league/rules';
 import { certProgressOf } from '@/lib/certificates';
 import '@/app/cbse.css';
 import SkillMeters from '@/components/learn/SkillMeters';
+import { studentLab } from '@/lib/ailab/progress';
+import { LAB_PARTS, MISSIONS } from '@/data/ailab';
 import { chapterProgress, resultsOf, skillsOfStudent } from '@/lib/cbse';
 import { itemsOf, isLive, gallery } from '@/lib/studio-db';
 import CertificateProgress from '@/components/CertificateProgress';
@@ -42,6 +44,7 @@ export default async function StudentHome() {
   const lessonStars = myLessons.reduce((t, l) => t + (lp.get(l.id)?.stars ?? 0), 0);
   const junior = h.grade <= 4, lessonHref = (id: string) => `/play/${id}`;
   const certs = certProgressOf(user.id);
+  const lab = studentLab(user.id), labNext = MISSIONS.find(m => !lab.some(d => d.id === m.id));
   const chapters = chapterProgress(h.grade, resultsOf(user.id)), puzzlesDone = chapters.reduce((t, c) => t + c.done, 0), puzzlesAll = chapters.reduce((t, c) => t + c.c.puzzles.length, 0);
   const advDone = ADVENTURE.filter(l => lp.get(l.id)?.passed_at).length, nextAdv = ADVENTURE.find(l => !lp.get(l.id)?.passed_at);
   const made = itemsOf(user.id), back = made.find(i => i.status === 'returned'), shared = made.filter(isLive).length, classmates = user.sectionId ? gallery(user.sectionId, user.id).filter(c => !c.mine) : [], fresh = classmates.filter(c => !c.mineDone).length;
@@ -92,6 +95,12 @@ export default async function StudentHome() {
         <div className="spread"><div><div className="eyebrow">Think Lab</div><h2>{puzzlesDone} of {puzzlesAll} thinking puzzles solved</h2><p className="small muted">Puzzles for every chapter of your Maths book{h.grade >= 6 ? ', AI labs and projects' : ''}.</p></div>
           <div style={{ minWidth: 220, display: 'grid', gap: 8 }}><Bar value={puzzlesDone / puzzlesAll * 100} label="puzzles solved" /><Link className="btn small primary" href="/learn">Open the Think Lab</Link></div></div>
         <SkillMeters skills={skillsOfStudent(user.id)} />
+      </section>
+      <section className="card play-callout">
+        <div><div className="eyebrow">AI Lab</div><h2>{labNext ? `${lab.length ? 'Next' : 'Start'}: ${labNext.title}` : 'Build your own AI'}</h2>
+          <p className="small muted">{lab.length ? `${lab.length} of ${LAB_PARTS.length} done. ` : ''}{labNext ? labNext.hook : 'Your idea, your examples: photos, drawings or sounds.'}</p></div>
+        {/* A plain link to the free lab: the browser allows the camera only when that page is loaded. */}
+        <div className="row">{labNext && <Link className="btn small primary" href={`/ai-lab/${labNext.id}`}>Train Vinc</Link>}<a className={'btn small' + (labNext ? '' : ' primary')} href="/ai-lab/own">My own AI</a></div>
       </section>
       <section className="card play-callout">
         <div><div className="eyebrow">Vinc Studio</div><h2>{fresh ? `${fresh} new thing${fresh === 1 ? '' : 's'} from your class to play` : 'Make your own level, story or game'}</h2>

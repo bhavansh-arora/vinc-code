@@ -10,16 +10,26 @@ for (const m of MISSIONS.filter(x => !only || x.id === only)) {
     if (m.wrong) { const s = score(start); need(start.filter((l, i) => l !== truth[i]).length === m.wrong, `${m.id}: number of wrong labels`); need(Math.min(...s) <= 80, `${m.id}: wrong labels do no harm: ${s}`); const one = truth.map((t, i) => (i === start.findIndex((l, k) => l !== truth[k]) ? 1 - t : t)); console.log(m.id, 'one wrong left', score(one).join('/')); console.log(m.id, 'start', s.join('/')); }
     else { const flip = truth.map(t => (t + 1) % m.groups.length); need(Math.max(...score(flip)) < 30, `${m.id}: swapped labels should fail`); need(start.every(l => l === -1), `${m.id}: labels must start empty`); }
     console.log(m.id, 'right labels', good.join('/'), Date.now() - t0, 'ms');
+  } else if (m.kind === 'line') {
+    const it = L.mixItems(m, Object.fromEntries(m.rows.map(r => [r.id, r.start]))), res = m.tests.map(t => L.runTest(L.learn(it, it.map(i => i.group), m.groups.length).model, t)), at = (line: number) => L.ringAt(res, m.watch, line), first = at(m.start), good = Array.from({ length: 19 }, (_, i) => 5 + i * 5).filter(x => !at(x).missed && at(x).falsely <= m.most), n = m.tests.reduce((s, t) => s + t.n, 0), wrong = first.missed + first.falsely;
+    need(first.missed >= 2, `${m.id}: nothing missed at the start`); need(m.easySay.startsWith(`${n - wrong} of ${n} photos right, that is ${Math.round((n - wrong) / n * 100)}%`) && wrong === 3, `${m.id}: the text does not fit the first report: ${n - wrong} of ${n}`); need(good.length >= 3, `${m.id}: too few good places for the line: ${good}`); need(!at(5).missed && at(5).falsely > m.most, `${m.id}: ringing always costs nothing`);
+    console.log(m.id, [90, 50, 30, 20, 10, 5].map(x => `${x}%: ${at(x).missed} missed, ${at(x).falsely} false`).join(' | '), '| good', good.join(' '), Date.now() - t0, 'ms');
+  } else if (m.kind === 'sort') {
+    const it = L.sortItems(m), kinds = m.groups.length, go = (at: 'colour' | 'shape', k: number) => L.sortBoxes(it, at, k), pass = (at: 'colour' | 'shape', k: number) => { const r = go(at, k); return r.pure && r.whole; };
+    need(pass('shape', kinds), `${m.id}: shapes do not sort the toys`); for (const k of [2, 3, 4]) { need(!pass('colour', k), `${m.id}: colours already sort the toys`); if (k !== kinds) need(!pass('shape', k), `${m.id}: the number of boxes does not matter`); }
+    const c = go('colour', 2), cloth = (i: number) => it[i].seed % 2; need([0, 1].every(b => new Set(c.box.flatMap((x, i) => (x === b ? [cloth(i)] : []))).size === 1), `${m.id}: colours should sort the cloths`); need(!go('shape', 2).pure && go('shape', 2).whole, `${m.id}: two boxes keep each kind together`); need(go('shape', 4).pure, `${m.id}: four boxes are still pure`);
+    console.log(m.id, 'OK', Date.now() - t0, 'ms');
   } else {
     const start = Object.fromEntries(m.rows.map(r => [r.id, r.start])), run = (c: Record<string, number>) => { const it = L.mixItems(m, c), { model } = L.learn(it, it.map(i => i.group), m.groups.length); return { easy: m.easy.map(t => L.runTest(model, t)), hard: m.hard.map(t => L.runTest(model, t)) }; };
-    const a = run(start); need(L.overall(a.easy) >= 90, `${m.id}: the first report should look good, got ${L.overall(a.easy)}`); need(Math.min(...a.hard.map(r => r.score)) <= 40, `${m.id}: no surprise: ${a.hard.map(r => r.score)}`);
-    const better = { ...start, ...({ sky: { kr: 4, bs: 4 }, unknown: { o: 8 }, gate: { w: 6, c: 6 } } as Record<string, Record<string, number>>)[m.id] }, b = run(better); need(Math.min(...b.hard.map(r => r.score), ...b.easy.map(r => (r.test.n > 5 ? r.score : 100))) >= m.goal, `${m.id}: the fix reaches only ${b.hard.map(r => r.score)}`);
+    const a = run(start); need(L.overall(a.easy) >= 90, `${m.id}: the first report should look good, got ${L.overall(a.easy)}`); need(Math.min(...a.hard.map(r => r.score)) <= (m.id === 'exam' ? 75 : 40), `${m.id}: no surprise: ${a.hard.map(r => r.score)}`);
+    const better = { ...start, ...({ sky: { kr: 4, bs: 4 }, unknown: { o: 8 }, gate: { w: 6, c: 6 }, exam: { c: 12, d: 12 }, noise: { nb: 4, nc: 4 } } as Record<string, Record<string, number>>)[m.id] }, b = run(better); need(Math.min(...b.hard.map(r => r.score), ...b.easy.map(r => (r.test.n > 5 ? r.score : 100))) >= m.goal, `${m.id}: the fix reaches only ${b.hard.map(r => r.score)}`);
     if (m.budget) { const g = m.budget; need(m.rows.filter(r => r.group === g.group).reduce((s, r) => s + better[r.id], 0) <= g.max, `${m.id}: the fix is over budget`); }
     console.log(m.id, 'start', L.overall(a.easy), '|', a.hard.map(r => `${r.score} (${r.sure}% sure)`).join(' / '), '| fixed', b.hard.map(r => r.score).join(' / '), Date.now() - t0, 'ms');
   }
 }
 if (!only) {
   need(!missionById('nope') && MISSIONS.every((m, i) => m.n === i + 1 && missionById(m.id) === m && m.id !== OWN.id), 'mission numbers');
+  need(MISSIONS.length === 10, 'ten missions (texts on the landing page, the demo and the README say ten)');
   need(A.heard(A.readySound('clap', 1)) && !A.heard(new Float32Array(16000).fill(0.001)), 'silence is not a sound');
   const white = P.pictureFeatures(new Float32Array(32 * 32 * 3).fill(1)); need(white.every(Number.isFinite), 'an empty picture must not break the numbers');
   const same = M.train([{ x: white, y: 0 }, { x: white, y: 1 }], 2); need(Math.abs(M.guess(same.model, white).sure - 0.5) < 0.01, 'two equal pictures: half and half');

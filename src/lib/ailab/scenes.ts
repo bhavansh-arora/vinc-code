@@ -39,18 +39,20 @@ export function notStudent(seed: number): Scene {
 
 /* ---------- kites, balloons and other things ---------- */
 const BRIGHT = ['#D9414E', '#7A4FC0', '#1F8A70', '#E07A1F', '#C2347E'];
-export type Place = 'sky' | 'room';
-const back = (w: Place, r: R): Shape[] => (w === 'sky' ? [box(0, 0, 100, 100, pick(r, ['#8FC9F2', '#7DBDEC', '#9ED2F5'])), ...[0, 1].map(() => e(rng(r, 8, 92), rng(r, 10, 88), rng(r, 10, 16), rng(r, 4, 6), '#F4FAFF'))] : [box(0, 0, 100, 100, pick(r, ['#F2C48A', '#EDB878', '#F4CD9C'])), box(0, 80, 100, 20, pick(r, ['#8A5A36', '#7C4F2E'])), box(rng(r, 4, 14), rng(r, 10, 22), 15, 20, '#B98350')]);
+/** `blue` and `orange` are plain table cloths. */
+export type Place = 'sky' | 'room' | 'blue' | 'orange';
+const back = (w: Place, r: R): Shape[] => (w === 'blue' ? [box(0, 0, 100, 100, pick(r, ['#8FC9F2', '#7DBDEC', '#9ED2F5']))] : w === 'orange' ? [box(0, 0, 100, 100, pick(r, ['#F2C48A', '#EDB878', '#F4CD9C']))] : w === 'sky' ? [box(0, 0, 100, 100, pick(r, ['#8FC9F2', '#7DBDEC', '#9ED2F5'])), ...[0, 1].map(() => e(rng(r, 8, 92), rng(r, 10, 88), rng(r, 10, 16), rng(r, 4, 6), '#F4FAFF'))] : [box(0, 0, 100, 100, pick(r, ['#F2C48A', '#EDB878', '#F4CD9C'])), box(0, 80, 100, 20, pick(r, ['#8A5A36', '#7C4F2E'])), box(rng(r, 4, 14), rng(r, 10, 22), 15, 20, '#B98350')]);
+const WHERE: Record<Place, string> = { sky: 'in the sky', room: 'in a room', blue: 'on a blue cloth', orange: 'on an orange cloth' };
 export function kite(seed: number, where: Place): Scene {
   const r = mulberry(seed * 4001 + 4), c = pick(r, BRIGHT), d = pick(r, BRIGHT.filter(x => x !== c)), t = rng(r, -8, 8);
-  return { what: `a kite ${where === 'sky' ? 'in the sky' : 'in a room'}`, bg: back(where, r), shapes: place([p(c, 50 + t, 12, 71, 38, 50 - t, 70, 29, 38), p(d, 50 + t, 12, 71, 38, 50, 38), l('#3A2A20', 1.6, 50 - t, 70, 46, 79, 53, 87, 48, 95), p(d, 42, 77, 50, 80, 42, 84), p(d, 58, 85, 50, 88, 58, 92)], r, { dx: 11, dy: 6 }) };
+  return { what: `a kite ${WHERE[where]}`, bg: back(where, r), shapes: place([p(c, 50 + t, 12, 71, 38, 50 - t, 70, 29, 38), p(d, 50 + t, 12, 71, 38, 50, 38), l('#3A2A20', 1.6, 50 - t, 70, 46, 79, 53, 87, 48, 95), p(d, 42, 77, 50, 80, 42, 84), p(d, 58, 85, 50, 88, 58, 92)], r, { dx: 11, dy: 6 }) };
 }
 export function balloon(seed: number, where: Place): Scene {
   const r = mulberry(seed * 3001 + 5), c = pick(r, BRIGHT);
-  return { what: `a balloon ${where === 'sky' ? 'in the sky' : 'in a room'}`, bg: back(where, r), shapes: place([l('#3A2A20', 1.6, 50, 66, 47, 78, 52, 88, 49, 96), e(50, 40, rng(r, 18, 22), rng(r, 23, 27), c), p(c, 46, 70, 54, 70, 50, 63), e(43, 30, 4, 6, '#FFFFFF')], r, { dx: 11, dy: 6 }) };
+  return { what: `a balloon ${WHERE[where]}`, bg: back(where, r), shapes: place([l('#3A2A20', 1.6, 50, 66, 47, 78, 52, 88, 49, 96), e(50, 40, rng(r, 18, 22), rng(r, 23, 27), c), p(c, 46, 70, 54, 70, 50, 63), e(43, 30, 4, 6, '#FFFFFF')], r, { dx: 11, dy: 6 }) };
 }
-export function other(seed: number): Scene {
-  const r = mulberry(seed * 2003 + 6), k = seed % 4, w: Place = r() < 0.5 ? 'sky' : 'room', c = pick(r, BRIGHT);
+export function other(seed: number, k = seed % 4, where?: Place): Scene {
+  const r = mulberry(seed * 2003 + 6), half: Place = r() < 0.5 ? 'sky' : 'room', w = where ?? half, c = pick(r, BRIGHT);
   if (k === 0) return { what: 'an umbrella', bg: back(w, r), shapes: place([l('#3A2A20', 3, 50, 44, 50, 84, 46, 89, 41, 86), p(c, 20, 48, 26, 30, 38, 20, 50, 17, 62, 20, 74, 30, 80, 48, 70, 43, 60, 48, 50, 43, 40, 48, 30, 43)], r, { dx: 8 }) };
   if (k === 1) return { what: 'a football', bg: back(w, r), shapes: place([e(50, 56, 22, 22, '#FAFAF5'), p('#2A2623', 50, 46, 59, 53, 56, 63, 44, 63, 41, 53), p('#2A2623', 30, 48, 36, 44, 36, 52), p('#2A2623', 70, 48, 64, 44, 64, 52), p('#2A2623', 44, 77, 56, 77, 50, 71)], r, { dx: 8 }) };
   if (k === 2) return { what: 'a bird', bg: back(w, r), shapes: place([e(50, 54, 20, 9, '#3E4A5A'), e(69, 47, 7, 7, '#3E4A5A'), p('#E39A1C', 75, 46, 84, 48, 75, 50), p('#5D6E84', 42, 52, 58, 52, 40, 26), p('#5D6E84', 33, 52, 17, 46, 19, 60)], r, { dx: 8 }) };
@@ -71,3 +73,29 @@ export function wet(seed: number): Scene {
   return { what: 'a leaf', bg, shapes: place([p(pick(r, ['#5C9A3A', '#7BAA3E', '#A8842F']), 24, 74, 30, 48, 48, 32, 76, 28, 72, 54, 54, 74), l('#3E5E22', 2.4, 18, 82, 48, 53, 72, 32), l('#3E5E22', 1.6, 44, 57, 44, 42), l('#3E5E22', 1.6, 50, 51, 64, 52)], r) };
 }
 const bench = (r: R): Shape[] => [box(0, 0, 100, 100, pick(r, ['#E4E9E4', '#DDE4E8', '#ECE6DC'])), box(0, 78, 100, 22, pick(r, ['#B9A587', '#A9AFB4', '#C2B092']))];
+
+/* ---------- cats and dogs ---------- */
+const FUR = ['#C98B4A', '#6E4A30', '#E3CDA5', '#4B3F3A', '#A9A29A', '#D9A866'];
+const wall = (r: R): Shape[] => [box(0, 0, 100, 100, pick(r, ['#CFE3DC', '#E7DCC8', '#D5DCE8', '#EBD3CC', '#DDE3C9'])), box(0, 82, 100, 18, pick(r, ['#A58B6C', '#8FA08C', '#9A8FA3', '#B79C80']))];
+export function cat(seed: number): Scene {
+  const r = mulberry(seed * 1511 + 9), f = pick(r, FUR), d = pick(r, FUR.filter(x => x !== f)), t = rng(r, -3, 3);
+  return { what: 'a cat', bg: wall(r), shapes: place([p(f, 26, 46, 28 + t, 14, 48, 31), p(f, 74, 46, 72 + t, 14, 52, 31), p('#E7A9A0', 31, 38, 32 + t, 22, 42, 32), p('#E7A9A0', 69, 38, 68 + t, 22, 58, 32), e(50, 54, 27, 24, f), ...(r() < 0.5 ? [e(50, 65, 13, 10, d)] : []),
+    e(39, 50, 4.6, 5.4, '#C9D94B'), e(61, 50, 4.6, 5.4, '#C9D94B'), e(39, 50, 1.5, 4.6, '#14100D'), e(61, 50, 1.5, 4.6, '#14100D'), p('#B4574F', 46, 60, 54, 60, 50, 65), l('#2B211B', 1.2, 42, 65, 16, 60), l('#2B211B', 1.2, 42, 67, 17, 70), l('#2B211B', 1.2, 58, 65, 84, 60), l('#2B211B', 1.2, 58, 67, 83, 70)], r, { min: 0.72, max: 1.06, dx: 10, dy: 7 }) };
+}
+export function dog(seed: number): Scene {
+  const r = mulberry(seed * 1709 + 10), f = pick(r, FUR), d = pick(r, FUR.filter(x => x !== f)), t = rng(r, -3, 3);
+  return { what: 'a dog', bg: wall(r), shapes: place([e(50, 50, 24, 26, f), e(26 + t, 50, 9, 21, d), e(74 + t, 50, 9, 21, d), e(50, 66, 15, 13, r() < 0.5 ? '#F0E4CF' : f), e(41, 46, 3.6, 4, '#14100D'), e(59, 46, 3.6, 4, '#14100D'), e(50, 60, 6, 4.4, '#14100D'), l('#14100D', 1.6, 50, 64, 50, 70), ...(r() < 0.6 ? [e(50, 77, 5, 7, '#D9727A')] : [])], r, { min: 0.72, max: 1.06, dx: 10, dy: 7 }) };
+}
+
+/* ---------- a field at night ---------- */
+const field = (r: R): Shape[] => { const x = rng(r, 10, 90), g = pick(r, ['#26332B', '#2B3A2E', '#222E2C']); return [box(0, 0, 100, 100, pick(r, ['#2A3550', '#25304A', '#303B57'])), e(x, rng(r, 10, 18), 5, 5, '#E9E6CF'), e(rng(r, 0, 30), 62, 18, 13, '#1D2925'), e(rng(r, 70, 100), 62, 20, 15, '#1D2925'), box(0, 68, 100, 32, g)]; };
+/** Sugar cane in front of the animal. How much it hides is different in every photo. */
+const cane = (r: R): Shape[] => { const n = Math.floor(rng(r, 0, 7)), from = rng(r, 0, 60); return Array.from({ length: n }, (_, i) => { const x = from + i * rng(r, 4, 7), h = rng(r, 34, 62); return l(pick(r, ['#3C5A3A', '#47673F', '#34503A']), 3.4, x, 96, x + rng(r, -4, 4), h); }); };
+export function elephant(seed: number): Scene {
+  const r = mulberry(seed * 2203 + 11), c = pick(r, ['#5F6470', '#6B6F79', '#555B69']), d = '#474C59', w = rng(r, -5, 5);
+  return { what: 'an elephant at night', bg: field(r), shapes: [...place([box(28, 58, 9, 30, d), box(58, 58, 9, 30, d), box(36, 60, 9, 28, c), box(50, 60, 9, 28, c), e(46, 49, 25, 19, c), e(74, 42, 13, 13, c), e(66, 44, 8, 12, d), l(c, 7, 83, 46, 88, 62, 85 + w, 80), l('#E6E0CF', 2.6, 80, 53, 90, 57), e(78, 39, 1.4, 1.4, '#14100D'), l(d, 2, 21, 48, 17, 66)], r, { min: 0.62, max: 1.05, dx: 12, dy: 4 }), ...cane(r)] };
+}
+export function cow(seed: number): Scene {
+  const r = mulberry(seed * 2309 + 12), c = pick(r, ['#5C5148', '#6E665E', '#4C4540', '#7A7268']), d = '#3E3833', up = r() < 0.5 ? 0 : 14;
+  return { what: 'a cow at night', bg: field(r), shapes: [...place([l(d, 5, 32, 62, 32, 88), l(d, 5, 62, 62, 62, 88), l(c, 5, 38, 62, 38, 88), l(c, 5, 56, 62, 56, 88), box(27, 47, 41, 18, c), e(28, 56, 6, 9, c), e(67, 55, 6, 9, c), p(c, 64, 48, 76, 38 + up, 82, 44 + up, 68, 62), e(80, 44 + up, 8, 6, c), l('#CFC6B4', 2, 76, 38 + up, 73, 30 + up), l('#CFC6B4', 2, 81, 38 + up, 85, 30 + up), l(d, 2, 23, 50, 20, 74), l(d, 3.4, 73, 41 + up, 68, 43 + up), e(86.5, 46 + up, 3.4, 3.6, '#B79A8B'), e(80, 42.5 + up, 1.3, 1.3, '#14100D'), e(45, 55, 7, 5, d)], r, { min: 0.62, max: 1.05, dx: 12, dy: 4 }), ...cane(r)] };
+}

@@ -1,6 +1,9 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import '@/app/ailab.css';
 import Shell from '@/components/Shell';
+import LabTable from '@/components/ailab/LabTable';
+import { classLab } from '@/lib/ailab/progress';
 import ActionForm from '@/components/ActionForm';
 import { Bar, Empty, ScoreBadge, Stat, pct, when } from '@/components/ui';
 import { requireRole } from '@/lib/auth';
@@ -29,7 +32,7 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
   const available = ASSESSMENTS.filter(a => a.grade <= section.grade && !assigned.has(a.id)).sort((a, b) => b.grade - a.grade);
   const levelAvg = students.length ? students.reduce((t, s) => t + s.levelsDone / s.levelsTotal, 0) / students.length * 100 : null;
   const certs = certificatesOf({ sectionIds: [section.id] });
-  const hard = sectionWeak(section.id);
+  const hard = sectionWeak(section.id), lab = classLab(section.id);
   const back = user.role === 'admin' ? `/admin/schools/${section.school_id}` : ROLE_HOME[user.role];
 
   return (
@@ -76,6 +79,11 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
               <tbody>{hard.slice(0, 6).map(h => <tr key={h.concept}><td><b>{h.icon} {h.name}</b></td><td style={{ minWidth: 180 }}><Bar amber value={h.students.length / Math.max(1, students.length) * 100} label={`${h.students.length} of ${students.length} students`} /><span className="small muted">{h.students.slice(0, 6).join(', ')}{h.students.length > 6 ? ` and ${h.students.length - 6} more` : ''}</span></td><td className="small">{h.tip.replace(/`/g, '')}</td></tr>)}</tbody>
             </table></div>
           ) : <Empty>Nothing stands out yet. Ideas appear here when students get practice questions or predictions wrong.</Empty>}
+        </section>
+
+        <section className="card stack" style={{ gap: 10 }} id="ai-lab">
+          <div className="card-head" style={{ margin: 0 }}><h2>AI Lab</h2><Link href="/ai-lab" className="small">Open the lab</Link></div>
+          {lab.some(r => r.done.length) ? <LabTable rows={lab} /> : <Empty>Nobody in this class has finished a mission yet. Each one takes about 15 minutes and ends with a question to talk about.</Empty>}
         </section>
 
         <section className="card">

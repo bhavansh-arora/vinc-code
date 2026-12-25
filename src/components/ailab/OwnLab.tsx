@@ -4,10 +4,11 @@ import { sfx } from '@/components/play/fx';
 import { guess, train, type Guess, type Model } from '@/lib/ailab/model';
 import { pictureFeatures, SIDE, whereLooked } from '@/lib/ailab/picture';
 import { heard, RATE, soundFeatures, soundPicture } from '@/lib/ailab/sound';
+import { dropKept, KEEP_DAYS, KEEP_MOST, listKept, putKept, type Kept, type OwnMode } from '@/lib/ailab/keep';
 import { audio, Heat, Meter, playPcm, saveDone, Say, SoundPic, Training } from './Parts';
 
-type Mode = 'camera' | 'draw' | 'sound';
-/** An example. It lives in this page only: closing the page forgets it. */
+type Mode = OwnMode;
+/** An example. Closing the page forgets it, unless the student keeps the AI on this computer. */
 interface Ex { id: number; x: Float32Array; img?: string; pcm?: Float32Array; pic?: Float32Array }
 interface Grp { name: string; list: Ex[] }
 const MODES: { id: Mode; icon: string; name: string; what: string; names: string[]; need: string }[] = [
@@ -26,28 +27,48 @@ function look(src: CanvasImageSource, w: number, h: number, mirror = false): { x
   return { x: pictureFeatures(px), img: c.toDataURL('image/jpeg', 0.8) };
 }
 
-export default function OwnLab({ done, save }: { done: boolean; save: boolean }) {
+export default function OwnLab({ done, save, owner }: { done: boolean; save: boolean; /** The account that kept AIs belong to on this computer. */ owner: number }) {
   const [mode, setMode] = useState<Mode | null>(null), [groups, setGroups] = useState<Grp[]>([]), [err, setErr] = useState(''), [busy, setBusy] = useState<{ model: Model; curve: number[] } | null>(null), [model, setModel] = useState<Model | null>(null), [stale, setStale] = useState(false);
   const [last, setLast] = useState<{ ex: Ex; g: Guess } | null>(null), [marks, setMarks] = useState<{ said: number; was: number }[]>([]), [ok, setOk] = useState(done);
-  const m = MODES.find(x => x.id === mode), changed = () => { setStale(true); setLast(null); };
-  const pick = (id: Mode) => { if (groups.some(g => g.list.length) && !confirm('Start again? Your examples will be forgotten.')) return; setMode(id); setGroups(MODES.find(x => x.id === id)!.names.map(name => ({ name, list: [] }))); setModel(null); setBusy(null); setLast(null); setMarks([]); setErr(''); sfx('pop'); };
+  const [kept, setKept] = useState<Kept[]>([]), [mine, setMine] = useState<{ id: number; name: string } | null>(null), [name, setName] = useState(''), [note, setNote] = useState(''), [unsaved, setUnsaved] = useState(false);
+  useEffect(() => { let live = true; listKept(owner).then(l => { if (live) setKept(l); }).catch(() => { /* this browser keeps nothing: the lab works without it */ }); return () => { live = false; }; }, [owner]);
+  const m = MODES.find(x => x.id === mode), changed = () => { setStale(true); setLast(null); setUnsaved(true); setNote(''); };
+  const sure = () => !unsaved || !groups.some(g => g.list.length) || confirm('Start something else? What you did not keep will be forgotten.');
+  const pick = (id: Mode) => { if (!sure()) return; setMode(id); setMine(null); setName(''); setNote(''); setUnsaved(false); setGroups(MODES.find(x => x.id === id)!.names.map(name => ({ name, list: [] }))); setModel(null); setBusy(null); setLast(null); setMarks([]); setErr(''); sfx('pop'); };
   const add = (k: number, ex: Omit<Ex, 'id'>[]) => { setGroups(gs => gs.map((g, i) => (i === k ? { ...g, list: [...g.list, ...ex.map(e => ({ ...e, id: nextId++ }))].slice(0, MAX) } : g))); changed(); };
   const few = groups.filter(g => g.list.length < MIN), sizes = groups.map(g => g.list.length), uneven = sizes.length > 0 && Math.max(...sizes) >= Math.min(...sizes) * 2 && Math.min(...sizes) >= MIN;
   const go = () => { sfx('pop'); setBusy(train(groups.flatMap((g, y) => g.list.map(e => ({ x: e.x, y }))), groups.length)); };
   const ask = (e: Omit<Ex, 'id'>) => { if (!model) return; setLast({ ex: { ...e, id: 0 }, g: guess(model, e.x) }); sfx('pop'); };
   const mark = (was: number) => { if (!last) return; const next = [...marks, { said: last.g.best, was }]; setMarks(next); sfx(last.g.best === was ? 'spark' : 'bump'); setLast(null); if (next.length >= 5 && !ok) { setOk(true); sfx('win'); if (save) saveDone('own'); } };
+  const keep = async () => {
+    const title = name.trim() || groups.map(g => g.name).join(' or '), t = Date.now();
+    if (!mine && kept.length >= KEEP_MOST) { setNote(`You can keep ${KEEP_MOST}. Delete one first.`); return; }
+    try {
+      const id = await putKept({ ...(mine ? { id: mine.id } : {}), owner, name: title.slice(0, 30), mode: mode!, groups: groups.map(g => ({ name: g.name, list: g.list.map(({ x, img, pcm, pic }) => ({ x, img, pcm, pic })) })), saved: t, opened: t });
+      setMine({ id, name: title }); setName(title.slice(0, 30)); setKept(await listKept(owner)); setUnsaved(false); setNote('Kept on this computer.'); sfx('spark');
+    } catch { setNote('This browser could not keep it. A private window or a full disk can be the reason.'); }
+  };
+  const openKept = (k: Kept) => {
+    if (!sure()) return; const gs = k.groups.map(g => ({ name: g.name, list: g.list.map(e => ({ ...e, id: nextId++ })) })), full = gs.every(g => g.list.length >= MIN);
+    setMode(k.mode); setGroups(gs); setMine({ id: k.id!, name: k.name }); setName(k.name); setNote(''); setErr(''); setUnsaved(false); setBusy(null); setLast(null); setMarks([]); setStale(false);
+    setModel(full ? train(gs.flatMap((g, y) => g.list.map(e => ({ x: e.x, y }))), gs.length).model : null); sfx('pop'); void putKept({ ...k, opened: Date.now() }).catch(() => {});
+  };
+  const drop = async (k: Kept) => { if (!confirm(`Delete “${k.name}” from this computer? This cannot be undone.`)) return; try { await dropKept(k.id!); setKept(l => l.filter(x => x.id !== k.id)); if (mine?.id === k.id) { setMine(null); setUnsaved(true); setNote(''); } sfx('click'); } catch { setNote('That did not work. Please try again.'); } };
   const right = marks.filter(x => x.said === x.was).length;
   return (
     <div className="stack">
+      {kept.length > 0 && <section className="card stack" style={{ gap: 12 }} aria-label="My AIs on this computer"><div className="spread"><h2>My AIs on this computer</h2><span className="small muted">{kept.length} of {KEEP_MOST}</span></div>
+        <ul className="al-kept">{kept.map(k => <li key={k.id} className={mine?.id === k.id ? 'on' : ''}><span className="al-keptpic" aria-hidden="true">{k.groups.map((g, i) => g.list[0]?.img ? <img key={i} src={g.list[0].img} alt="" /> : g.list[0]?.pic ? <SoundPic key={i} pic={g.list[0].pic} label="" /> : <span key={i}>{MODES.find(x => x.id === k.mode)!.icon}</span>)}</span>
+          <span><b>{k.name}</b><small className="muted">{k.groups.map(g => `${g.name} ${g.list.length}`).join(', ')}</small></span><span className="row"><button type="button" className="btn small primary" disabled={mine?.id === k.id} onClick={() => openKept(k)} aria-label={`Open ${k.name}`}>{mine?.id === k.id ? 'Open now' : 'Open'}</button><button type="button" className="btn small quiet" onClick={() => drop(k)} aria-label={`Delete ${k.name}`}>Delete</button></span></li>)}</ul></section>}
       <section className="card stack" style={{ gap: 12 }}><div className="eyebrow">1 · Choose</div><h2>What will he learn from?</h2>
         <div className="al-modes">{MODES.map(x => <button type="button" key={x.id} aria-pressed={mode === x.id} onClick={() => mode !== x.id && pick(x.id)}><span aria-hidden="true">{x.icon}</span><b>{x.name}</b><small>{x.what}</small></button>)}</div>
-        <p className="al-private"><span aria-hidden="true">🔒</span> <span><b>Nothing leaves this computer.</b> Photos, drawings and sounds are not sent or saved, and they are gone when you close the page. Take photos of things and hands, not of other people’s faces.</span></p>
+        <p className="al-private"><span aria-hidden="true">🔒</span> <span><b>Nothing leaves this computer.</b> Photos, drawings and sounds are never sent. They are gone when you close the page, unless you press “Keep on this computer”. Take photos of things and hands, not of other people’s faces.</span></p>
         {err && <div className="alert error" role="alert">{err}</div>}
       </section>
       {m && <>
         <section className="card stack" style={{ gap: 14 }}><div className="eyebrow">2 · Collect examples</div><div className="spread"><h2>{MIN} or more {m.need} for each group</h2>{groups.length < 4 && <button type="button" className="btn small" onClick={() => { setGroups(g => [...g, { name: MORE[g.length - 2], list: [] }]); changed(); setModel(null); }}>+ Another group</button>}</div>
           <Collect key={mode} mode={m.id} groups={groups} add={add} fail={setErr}
-            rename={(k, name) => setGroups(gs => gs.map((g, i) => (i === k ? { ...g, name } : g)))} drop={(k, id) => { setGroups(gs => gs.map((g, i) => (i === k ? { ...g, list: g.list.filter(e => e.id !== id) } : g))); changed(); }}
+            rename={(k, name) => { setGroups(gs => gs.map((g, i) => (i === k ? { ...g, name } : g))); setUnsaved(true); setNote(''); }} drop={(k, id) => { setGroups(gs => gs.map((g, i) => (i === k ? { ...g, list: g.list.filter(e => e.id !== id) } : g))); changed(); }}
             remove={k => { setGroups(gs => gs.filter((_, i) => i !== k)); changed(); setModel(null); setMarks([]); }} live={model && !stale && !busy ? ask : null} />
         </section>
         <section className="card stack" style={{ gap: 12 }}><div className="eyebrow">3 · Train</div>
@@ -65,6 +86,10 @@ export default function OwnLab({ done, save }: { done: boolean; save: boolean })
           {marks.length < 5 && !ok ? <p className="small muted">{5 - marks.length} more test{marks.length === 4 ? '' : 's'} to finish.</p>
             : <Say who="hoot" kind="show"><b>{ok && marks.length >= 5 ? '★ You built an AI. Now try to break it.' : 'Now try to break it.'}</b><ul className="al-list"><li>Move to another place, or change the background.</li><li>Let a friend try. Does it work as well for them?</li><li>Show him something that belongs to no group.</li></ul><p>Every time it fails, add those examples and train him again. That is what AI teams do all day.</p></Say>}
         </section>}
+        {(model || mine) && !busy && <section className="card stack" style={{ gap: 12 }} aria-label="Keep this AI"><div className="eyebrow">5 · Keep</div><h2>{mine ? `“${mine.name}” is kept here` : 'Come back to it another day'}</h2>
+          <div className="row"><input className="input" style={{ width: 260 }} maxLength={30} aria-label="Name of my AI" placeholder={groups.map(g => g.name).join(' or ').slice(0, 30)} value={name} onChange={e => { setName(e.target.value); setUnsaved(true); setNote(''); }} />
+            <button type="button" className="btn primary" disabled={!!mine && !unsaved} onClick={keep}>💾 {mine ? 'Keep my changes' : 'Keep on this computer'}</button><span className="small" role="status">{note}</span></div>
+          <p className="small muted">It stays in this browser, under your login, and is never sent. It will not be on your other computers. If you do not open it for {KEEP_DAYS} days it is deleted. On a shared computer, delete it when you no longer need it.</p></section>}
       </>}
     </div>);
 }

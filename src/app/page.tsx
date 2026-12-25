@@ -319,7 +319,7 @@ export default async function Home() {
             <Reveal><div className="lp-head">
               <div className="eyebrow">AI Lab</div>
               <h2>They train the AI. Then they find out why it is unfair.</h2>
-              <p>Six missions with a real, small AI that learns in the browser: sorting waste, hearing a bell, a door that forgets some students. Then a free lab, where children train Vinc with their own drawings, photos and sounds. Nothing leaves the computer.</p>
+              <p>Ten missions with a real, small AI that learns in the browser: sorting waste, an alarm for elephants, a door that forgets some students. Then a free lab, where children train Vinc with their own drawings, photos and sounds, and keep the AI they made. Nothing leaves the computer.</p>
             </div></Reveal>
             <LabPeek />
           </div>

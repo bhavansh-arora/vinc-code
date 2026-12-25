@@ -51,3 +51,9 @@ export function readySound(kind: ReadySound, seed: number): Float32Array {
   for (let i = 0; i < n; i++) out[i] += (r() * 2 - 1) * 0.003;
   return out;
 }
+/** The same sounds, recorded in a full playground: voices, feet and wind over the whole recording. */
+export function noisySound(kind: ReadySound, seed: number): Float32Array {
+  const out = readySound(kind, seed), r = mulberry(seed * 977 + kind.length), n = out.length, loud = 0.1 + r() * 0.08, talk = Array.from({ length: 7 }, () => ({ f: 180 + r() * 900, w: 2 + r() * 5, p: r() * 6 })); let low = 0;
+  for (let i = 0; i < n; i++) { const t = i / RATE; low += ((r() * 2 - 1) - low) * 0.35; out[i] += loud * (low * 1.3 + talk.reduce((s, v) => s + Math.sin(2 * Math.PI * v.f * t + v.p) * Math.max(0, Math.sin(2 * Math.PI * v.w * t + v.p)), 0) * 0.32); }
+  return out;
+}

@@ -7,6 +7,8 @@ const { PROLOGUE, CHAPTER_STORIES } = await import('../src/data/stories');
 const { PUZZLES } = await import('../src/data/ct');
 const { VOICES, voiceKey, speechText, WIN_CHEERS, winLine, PUZZLE_VOICE, PUZZLE_VOICE_GRADES, BRIDGE_VOICE, BRIDGE_HINT_VOICE } = await import('../src/lib/voice');
 const { CREW } = await import('../src/lib/crew');
+const { AILAB_VOICE, labLines, ownLine } = await import('../src/lib/ailab/voice');
+const { MISSIONS } = await import('../src/data/ailab');
 type Speaker = keyof typeof VOICES;
 
 /** Read-aloud form for the voice model: camelCase split, symbols and code operators said as words. */
@@ -62,6 +64,8 @@ for (const c of WIN_CHEERS) for (const n of [1, 2, 3]) add(winLine(c, n), 'narra
 for (let total = 1; total <= 8; total++) for (let got = 0; got < total; got++) add(`Vinc stopped with ${got} of ${total} sparks.`, 'glitch');
 
 for (const p of PUZZLES) if (PUZZLE_VOICE_GRADES.includes(p.grade)) add(p.prompt, PUZZLE_VOICE[p.skill], undefined, spokenPuzzle(p.prompt));
+
+if (AILAB_VOICE) { add(ownLine.text, ownLine.who); for (const m of MISSIONS) for (const l of labLines(m)) add(l.text, l.who); }
 
 if (process.argv.includes('--check')) {
   const fs = await import('node:fs'), path = await import('node:path');

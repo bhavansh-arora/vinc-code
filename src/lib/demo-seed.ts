@@ -21,7 +21,7 @@ import { weekOf } from './league/rules';
 import { today } from './cbse-rules';
 
 /** Raise this when the demo data changes, so live servers rebuild it. */
-export const DEMO_VERSION = 7;
+export const DEMO_VERSION = 8;
 const STALE_DAYS = 7;
 /** Built with this version, not long ago, and in this week of the League. */
 const isFresh = (s: { demo: number; created_at: string }) => s.demo === DEMO_VERSION && Date.now() - Date.parse(s.created_at) < STALE_DAYS * 86400_000 && weekOf(today(new Date(s.created_at))) === weekOf();

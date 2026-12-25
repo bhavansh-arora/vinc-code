@@ -208,7 +208,7 @@ puzzles, labs, activities and projects are VINC's own (the handbooks are copyrig
 
 ## AI Lab (`/ai-lab`)
 
-Six missions in which a student trains a small, real model (softmax regression, written from scratch in
+Ten missions in which a student trains a small, real model (softmax regression, written from scratch in
 `src/lib/ailab/`), tests it on examples it has never seen, and repairs it by changing the data. Then "My own AI":
 photos from a camera or files, drawings, or sounds, in two to four groups.
 
@@ -217,18 +217,28 @@ photos from a camera or files, drawings, or sounds, in two to four groups.
 | The two bins | nothing: this is how learning from examples works | gives 12 photos a label |
 | Good ears | nothing: sounds become pictures of numbers | gives 12 sounds a label |
 | Glitch and the labels | 6 of 16 labels are wrong | finds and corrects them |
+| The exam with the same questions | four photos, tested with the same four photos | adds photos and tests with new ones |
 | The blue sky trick | the model learned the background | mixes the places |
 | What is this thing? | it only knows two words, and is sure of them | adds a "Something else" group |
+| The bell in the noise | it learned in a quiet room and works in a playground | records in the playground too |
+| The elephant alarm | two kinds of mistakes: a missed elephant, a bell for a cow | decides how sure it must be to ring |
+| Nobody wrote labels | without labels (k-means) it sorts by the colour of the table cloth | chooses what it looks at and how many boxes |
 | The unfair school gate | nobody in a wheelchair is in the photos | shares 12 photos better |
 
 - The mission photos are drawn by the program and the sounds are made by it, so there are no pictures of real people.
-- Training runs in the browser. **Photos, drawings, sounds and group names are never sent or saved**, and are gone
-  when the page closes. The server only learns that a mission was finished (`learn_results`, `lab-<id>`), and trusts
-  the browser for that.
+- Training runs in the browser. **Photos, drawings, sounds and group names are never sent.** The server only learns that
+  a mission was finished and how many answers its question took (`learn_results`, `lab-<id>`), and trusts the browser
+  for that.
+- "My own AI" is gone when the page closes, unless the student presses "Keep on this computer". Then it is stored in that
+  browser only (IndexedDB `vinc-ailab`, `src/lib/ailab/keep.ts`): up to 6 for each account, removed after 90 days without
+  opening. It is listed only for the account that made it, but it is not encrypted: on a shared computer, delete it.
 - Camera and microphone are allowed on `/ai-lab/own` only (`Permissions-Policy` in `next.config.ts`). Use plain
   `<a>` links to that page: the browser reads the header when a page is loaded, not when Next.js swaps it.
   They also need HTTPS, or `localhost`.
-- Teachers see who has finished what at the bottom of `/ai-lab`. Time in the lab counts as AI hours in the CBSE record.
+- Teachers see who has finished what, and which mission is worth a talk, on the class page and at the bottom of
+  `/ai-lab`. Parents see it for their child, with a question to ask at home. Time in the lab counts as AI hours in the CBSE record.
+- Read-aloud buttons appear only for lines that have a recording. The lines are in `src/lib/ailab/voice.ts`: set
+  `AILAB_VOICE` to `true` and run `npm run voice` to record them (uses ElevenLabs credits).
 - `npm run check:ailab` trains every mission and proves that the surprise and the repair both really happen.
 
 ## VINC League (`/league`)
