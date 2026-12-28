@@ -1,86 +1,43 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import ActionForm from '@/components/ActionForm';
-import { Bar, Empty, ScoreBadge, Stat, pct, when } from '@/components/ui';
+import { Bar, Empty, ScoreBadge, Stat, Todo, pct } from '@/components/ui';
 import { requireRole } from '@/lib/auth';
-import { getSchool, gradeSummary, schoolCodes, schoolStats, sectionsOfSchool, teachersOfSchool } from '@/lib/data';
-import SchoolHours from '@/components/learn/SchoolHours';
+import { brandOfSchool } from '@/lib/brand-db';
 import { certificatesOf } from '@/lib/certificates';
-import { createSectionAction, createTeacherAction, newCodesAction, resetTeacherAction, setSectionTeacherAction } from './actions';
+import { getSchool, schoolStats, teachersOfSchool } from '@/lib/data';
+import { activeStudents, schoolSections } from '@/lib/dash';
+import { classLabel } from '@/lib/types';
 
 export const metadata: Metadata = { title: 'School' };
 
 export default async function SchoolHome({ searchParams }: { searchParams: Promise<{ pw?: string }> }) {
-  const user = await requireRole('school');
-  const { pw } = await searchParams;
-  const school = getSchool(user.schoolId!)!;
-  const codes = schoolCodes(school.id);
-  const certs = certificatesOf({ schoolId: school.id });
-  const st = schoolStats(school.id), grades = gradeSummary(school.id), sections = sectionsOfSchool(school.id), teachers = teachersOfSchool(school.id);
+  const user = await requireRole('school'), { pw } = await searchParams, school = getSchool(user.schoolId!)!, brand = brandOfSchool(school.id)!;
+  const certs = certificatesOf({ schoolId: school.id }), st = schoolStats(school.id), sections = schoolSections(school.id), teachers = teachersOfSchool(school.id);
+  const steps = [
+    { done: sections.length > 0, title: 'Make your classes', text: 'Say how many sections each class has.', href: '/school/classes', act: 'Make classes' },
+    { done: teachers.length > 0, title: 'Give your teachers a login', text: 'Paste their names with their classes: one click makes all logins.', href: '/school/teachers', act: 'Add teachers' },
+    { done: st.students > 0, title: 'Add the students', text: 'You can paste the whole list, or each teacher adds their own class.', href: '/school/classes#students', act: 'Add students' },
+    { done: !!(brand.color || brand.logo), title: 'Add your logo and colours', text: 'Everyone then sees your school, not ours.', href: '/school/brand', act: 'Choose' }
+  ], left = steps.filter(s => !s.done), next = left[0];
+  const alone = sections.filter(s => !s.teacher_id), empty = sections.filter(s => !s.students), quiet = teachers.filter(t => !t.last_login_at);
   return (
     <div className="stack">
       {pw && <div className="alert ok">Your password has been changed.</div>}
-      <div><div className="eyebrow">School admin · code {school.code}</div><h1>{school.name}</h1></div>
-      <div className="stats">
-        <Stat label="Teachers" value={st.teachers} /><Stat label="Sections" value={st.sections} /><Stat label="Students" value={st.students} /><Stat label="Average score" value={pct(st.avgScore)} hint="all assessments" /><Stat label="Certificates" value={<Link href="/certificates">{certs.earned.length}</Link>} hint={`${certs.close.length} nearly there`} />
-      </div>
-      <section className="card">
-        <div className="card-head"><h2>Joining codes</h2><span className="small muted">People sign up themselves at <b>/signup</b> with these codes</span></div>
-        <div className="grid-2">
-          <div className="code-box"><span className="label">For teachers</span><code>{codes?.teacher_code ?? '—'}</code><span className="small muted">Share with your teachers only. They choose their sections when they sign up.</span>
-            <ActionForm action={newCodesAction} submit="Make a new teacher code" className="row" buttonClass="btn small quiet"><input type="hidden" name="kind" value="teacher" /></ActionForm></div>
-          <div className="code-box"><span className="label">For students</span><code>{codes?.student_code ?? '—'}</code><span className="small muted">Teachers give this to their students. Students pick their class and section.</span>
-            <ActionForm action={newCodesAction} submit="Make a new student code" className="row" buttonClass="btn small quiet"><input type="hidden" name="kind" value="student" /></ActionForm></div>
-        </div>
-      </section>
-      {sections.length > 0 && <section className="card">
-        <div className="card-head"><h2>CBSE CT and AI hours</h2><Link className="small" href="/cbse">See the curriculum map</Link></div>
-        <SchoolHours sections={sections} />
-      </section>}
-      <section className="card">
-        <div className="card-head"><h2>How each class is doing</h2></div>
-        {grades.length ? <div className="table-wrap"><table className="data">
-          <thead><tr><th>Class</th><th className="num">Sections</th><th className="num">Students</th><th style={{ minWidth: 160 }}>Game levels done</th><th className="num">Avg. score</th></tr></thead>
-          <tbody>{grades.map(g => <tr key={g.grade}><td><b>Class {g.grade}</b></td><td className="num">{g.sections}</td><td className="num">{g.students}</td><td><Bar value={g.levelPct} /></td><td className="num"><ScoreBadge value={g.avgScore} /></td></tr>)}</tbody>
-        </table></div> : <Empty>Create your first section below.</Empty>}
-      </section>
-      <section className="card">
-        <div className="card-head"><h2>Sections</h2></div>
+      <div className="page-head"><div><h1>Hello, {user.name.split(' ')[0]}!</h1><p className="muted">{school.name}{school.city ? `, ${school.city}` : ''}</p></div><div className="row"><Link className="btn" href="/school/teachers">+ Teachers</Link><Link className="btn" href="/school/classes#students">+ Students</Link></div></div>
+      {left.length > 0 && <section className="card" aria-label="Get your school ready"><div className="card-head"><h2>Get your school ready</h2><span className="small muted">{steps.length - left.length} of {steps.length} done</span></div>
+        <ol className="steps4">{steps.map((s, i) => <li key={s.title} className={s.done ? 'done' : s === next ? 'next' : ''}><span aria-hidden="true">{s.done ? '✓' : i + 1}</span><div><b>{s.title}</b>{!s.done && <span className="small muted">{s.text}</span>}</div>{s.done ? <span className="sr-only">done</span> : <Link className={'btn small' + (s === next ? ' primary' : '')} href={s.href}>{s.act}</Link>}</li>)}</ol></section>}
+      {st.students > 0 && <Todo title="Needs you now" done="Everything is running. Nothing needs you today." items={[
+        alone.length > 0 && { icon: '👩‍🏫', title: `${alone.map(classLabel).slice(0, 3).join(', ')}${alone.length > 3 ? ` and ${alone.length - 3} more` : ''}: no teacher yet`, href: '/school/classes', act: 'Choose a teacher' },
+        empty.length > 0 && { icon: '🎒', title: `${empty.map(classLabel).slice(0, 3).join(', ')}${empty.length > 3 ? ` and ${empty.length - 3} more` : ''}: no students yet`, href: '/school/classes#students', act: 'Add students' },
+        quiet.length > 0 && { icon: '👋', title: `${quiet.length} teacher${quiet.length === 1 ? ' has' : 's have'} never signed in`, text: quiet.slice(0, 4).map(t => t.name).join(', '), href: '/school/teachers', act: 'See who', quiet: true },
+        certs.close.length > 0 && { icon: '🏅', title: `${certs.close.length} student${certs.close.length === 1 ? ' is' : 's are'} close to a certificate`, href: '/certificates', act: 'See', quiet: true }
+      ]} />}
+      <div className="stats"><Stat label="Students" value={st.students} /><Stat label="Active this week" value={activeStudents(school.id)} hint="students who signed in" /><Stat label="Average score" value={pct(st.avgScore)} hint="all assessments" /><Stat label="Certificates" value={certs.earned.length} /></div>
+      <section className="card"><div className="card-head"><h2>How each class is doing</h2><Link className="small" href="/school/classes">All about classes</Link></div>
         {sections.length ? <div className="table-wrap"><table className="data">
-          <thead><tr><th>Section</th><th>Class</th><th>Teacher</th><th className="num">Students</th><th className="num">Avg. score</th><th /></tr></thead>
-          <tbody>{sections.map(x => <tr key={x.id}><td><b>{x.name}</b></td><td>{x.grade}</td><td>{x.teacher_name ?? <span className="badge warn">no teacher</span>}</td><td className="num">{x.students}</td><td className="num"><ScoreBadge value={x.avg_score} /></td><td className="num"><Link className="btn small" href={`/classes/${x.id}`}>Open</Link></td></tr>)}</tbody>
-        </table></div> : <Empty>No sections yet.</Empty>}
-        <div className="grid-2" style={{ marginTop: 18 }}>
-          <div><h3 style={{ marginBottom: 10 }}>Create a section</h3>
-            <ActionForm action={createSectionAction} submit="Create section" className="form-grid">
-              <div className="field"><label htmlFor="grade">Class</label><select className="input" id="grade" name="grade">{[3, 4, 5, 6, 7, 8].map(g => <option key={g} value={g}>Class {g}</option>)}</select></div>
-              <div className="field"><label htmlFor="sname">Section name</label><input className="input" id="sname" name="name" placeholder="4-B" required maxLength={20} /></div>
-              <div className="field"><label htmlFor="teacherId">Teacher</label><select className="input" id="teacherId" name="teacherId"><option value="">Choose later</option>{teachers.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select></div>
-            </ActionForm></div>
-          {sections.length > 0 && <div><h3 style={{ marginBottom: 10 }}>Change a section&apos;s teacher</h3>
-            <ActionForm action={setSectionTeacherAction} submit="Save" className="form-grid">
-              <div className="field"><label htmlFor="sectionId">Section</label><select className="input" id="sectionId" name="sectionId">{sections.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></div>
-              <div className="field"><label htmlFor="teacherId2">Teacher</label><select className="input" id="teacherId2" name="teacherId"><option value="">No teacher</option>{teachers.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select></div>
-            </ActionForm></div>}
-        </div>
-      </section>
-      <section className="card">
-        <div className="card-head"><h2>Teachers</h2></div>
-        {teachers.length ? <div className="table-wrap"><table className="data">
-          <thead><tr><th>Name</th><th>Username</th><th>Sections</th><th>Last sign-in</th></tr></thead>
-          <tbody>{teachers.map(t => <tr key={t.id}><td><b>{t.name}</b>{t.must_change_password ? <> <span className="badge plain">first sign-in pending</span></> : null}</td><td className="mono small">{t.username}</td><td>{t.sections ?? '—'}</td><td className="small">{when(t.last_login_at)}</td></tr>)}</tbody>
-        </table></div> : <Empty>No teachers yet.</Empty>}
-        <div className="grid-2" style={{ marginTop: 18 }}>
-          <div><h3 style={{ marginBottom: 10 }}>Add a teacher</h3>
-            <ActionForm action={createTeacherAction} submit="Add teacher" className="form-grid" cardsTitle="Teacher login">
-              <div className="field"><label htmlFor="tname">Full name</label><input className="input" id="tname" name="name" required /></div>
-            </ActionForm></div>
-          {teachers.length > 0 && <div><h3 style={{ marginBottom: 10 }}>Reset a teacher&apos;s password</h3>
-            <ActionForm action={resetTeacherAction} submit="Make a temporary password" className="form-grid" cardsTitle="Teacher login">
-              <div className="field"><label htmlFor="rteacher">Teacher</label><select className="input" id="rteacher" name="teacherId">{teachers.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select></div>
-            </ActionForm></div>}
-        </div>
-      </section>
+          <thead><tr><th>Class</th><th>Teacher</th><th className="num">Students</th><th style={{ minWidth: 150 }}>Lessons done</th><th className="num">Score</th><th /></tr></thead>
+          <tbody>{sections.map(x => <tr key={x.id}><td><b>{classLabel(x)}</b></td><td>{x.teacher_name ?? <span className="badge warn">no teacher</span>}</td><td className="num">{x.students}</td><td><Bar value={x.lessonPct} /></td><td className="num"><ScoreBadge value={x.avg_score} /></td><td className="num"><Link className="btn small" href={`/classes/${x.id}`}>Open</Link></td></tr>)}</tbody>
+        </table></div> : <Empty>Your classes show here as soon as you have made them.</Empty>}</section>
     </div>
   );
 }

@@ -9,7 +9,7 @@ import type { Gem, GemState, PublicQuestion } from '@/lib/steps-kit';
 export type TrackId = 'junior' | 'bridge' | 'adventure' | 'python';
 export interface MapLevel { id: string; n: number; title: string; boss?: boolean; debug?: boolean }
 export interface MapChapter { key: string; track: TrackId; title: string; idea: string; tutor: CharId; theme: string; levels: MapLevel[]; grade?: number }
-export interface GameUser { name: string; role: string }
+export interface GameUser { name: string; role: string; brand?: import('@/lib/brand').GameBrand | null }
 
 interface Base {
   id: string; track: TrackId; title: string; tutor: CharId; theme: string;

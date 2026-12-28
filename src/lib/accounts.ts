@@ -4,7 +4,7 @@ import { hashPassword } from './passwords';
 import { familyCode, joinCode } from './codes';
 import type { Role } from './types';
 
-export interface Cred { name: string; username: string; password: string }
+export interface Cred { name: string; username: string; password: string; /** The class, or the classes of a teacher. */ note?: string }
 export type ActionState = { error?: string; ok?: string; creds?: Cred[] };
 
 /** Letters only, lower case, accents removed. Falls back to "user" for names in other scripts. */
@@ -32,10 +32,10 @@ export function usernameFor(schoolCode: string, fullName: string, fallback = 'st
   return uniqueUsername(`${schoolCode.toLowerCase()}-${first}${lastInitial}`);
 }
 
-export function createUser(u: { role: Role; name: string; username: string; password: string; schoolId?: number | null; sectionId?: number | null; mustChange?: boolean }): number {
+export function createUser(u: { role: Role; name: string; username: string; password: string; /** Already hashed, for long lists. */ hash?: string; schoolId?: number | null; sectionId?: number | null; mustChange?: boolean }): number {
   return q.run(
     `INSERT INTO users (role, name, username, password_hash, school_id, section_id, must_change_password, family_code, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    u.role, u.name, u.username, hashPassword(u.password), u.schoolId ?? null, u.sectionId ?? null, u.mustChange ? 1 : 0,
+    u.role, u.name, u.username, u.hash ?? hashPassword(u.password), u.schoolId ?? null, u.sectionId ?? null, u.mustChange ? 1 : 0,
     u.role === 'student' ? uniqueFamilyCode() : null, now()
   ).id;
 }

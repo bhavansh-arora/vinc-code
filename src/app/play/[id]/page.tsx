@@ -5,6 +5,7 @@ import GameBridge from '@/components/play/GameBridge';
 import GameAdventure from '@/components/play/GameAdventure';
 import GamePython from '@/components/play/GamePython';
 import { getCurrentUser } from '@/lib/auth';
+import { gameUser } from '@/lib/brand-db';
 import { getSection, lessonProgressOf } from '@/lib/data';
 import { chaptersOf, nextLevel, playLevel, unlocked } from '@/data/play';
 import TimeBeat from '@/components/learn/TimeBeat';
@@ -75,7 +76,7 @@ export default async function LevelPage({ params }: { params: Promise<{ id: stri
       ...(staff ? { solution: l.solution } : {})
     };
   }
-  const u = user ? { name: user.name, role: user.role } : null;
+  const u = user ? gameUser(user) : null;
   // Every game level practises one of the CBSE thinking skills, so its time counts as computational thinking.
   const beat = user?.role === 'student' && !user.readOnly ? <TimeBeat strand="ct" /> : null;
   if (level.kind === 'junior') return <>{beat}<GameJunior key={id} level={level} user={u} saved={saved} xp={xp} /></>;

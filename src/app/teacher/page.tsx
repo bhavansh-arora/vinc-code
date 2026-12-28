@@ -1,53 +1,40 @@
-import { classLabel } from '@/lib/types';
-import { stuckCount } from '@/lib/stuck';
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { Bar, Empty, ScoreBadge, Stat, pct } from '@/components/ui';
+import AddPeople from '@/components/people/AddPeople';
 import SchoolHours from '@/components/learn/SchoolHours';
-import { waitingIn } from '@/lib/studio-db';
+import { Bar, Empty, Fold, ScoreBadge, Todo } from '@/components/ui';
 import { requireRole } from '@/lib/auth';
-import { assignmentsOfSection, sectionsOfTeacher, studentsOfSection } from '@/lib/data';
+import { teacherSections, toMark } from '@/lib/dash';
+import { stuckCount } from '@/lib/stuck';
+import { waitingIn } from '@/lib/studio-db';
+import { classLabel } from '@/lib/types';
 
 export const metadata: Metadata = { title: 'My classes' };
 
 export default async function TeacherHome({ searchParams }: { searchParams: Promise<{ pw?: string }> }) {
-  const user = await requireRole('teacher');
-  const { pw } = await searchParams;
-  const sections = sectionsOfTeacher(user.id).map(s => {
-    const students = studentsOfSection(s.id), assignments = assignmentsOfSection(s.id);
-    const levelPct = students.length ? students.reduce((t, x) => t + x.levelsDone / x.levelsTotal, 0) / students.length * 100 : null;
-    const pending = assignments.reduce((t, a) => t + Math.max(0, students.length - a.submitted), 0);
-    return { ...s, studentCount: students.length, levelPct, assignments: assignments.length, pending };
-  });
-  const help = sections.map(s => ({ ...s, stuck: stuckCount(s.id) })).filter(s => s.stuck);
-  const waiting = waitingIn(sections.map(s => s.id)).length;
-  const totalStudents = sections.reduce((t, s) => t + s.studentCount, 0);
-  const scored = sections.filter(s => s.avg_score !== null);
+  const user = await requireRole('teacher'), { pw } = await searchParams;
+  const sections = teacherSections(user.id).map(s => ({ ...s, stuck: stuckCount(s.id), mark: toMark(s.id) })), waiting = waitingIn(sections.map(s => s.id)).length;
+  const short = (s: { grade: number; name: string }) => classLabel(s).replace('Class ', '');
   return (
     <div className="stack">
       {pw && <div className="alert ok">Your password has been changed.</div>}
-      <div><div className="eyebrow">Teacher</div><h1>Hello, {user.name.split(' ')[0]}!</h1></div>
-      {waiting > 0 && <div className="alert info spread"><span><b>{waiting} student creation{waiting === 1 ? '' : 's'}</b> in Vinc Studio {waiting === 1 ? 'is' : 'are'} waiting for your check.</span><a className="btn small" href="/studio">Look at {waiting === 1 ? 'it' : 'them'}</a></div>}
-      {help.length > 0 && <div className="alert info spread"><span>{help.map(s => <span key={s.id} style={{ marginRight: 14 }}><b>{s.stuck}</b> stuck in <Link href={`/classes/${s.id}/help`}>{classLabel(s)}</Link></span>)}</span><Link className="btn small" href="/teach">Plan the next lesson</Link></div>}
-      <div className="stats">
-        <Stat label="Sections" value={sections.length} />
-        <Stat label="Students" value={totalStudents} />
-        <Stat label="Average score" value={pct(scored.length ? scored.reduce((t, s) => t + s.avg_score!, 0) / scored.length : null)} />
-        <Stat label="Still to submit" value={sections.reduce((t, s) => t + s.pending, 0)} hint="across all assigned assessments" />
-      </div>
+      <div className="page-head"><div><h1>Hello, {user.name.split(' ')[0]}!</h1><p className="muted">{sections.length ? 'What needs you now, and your classes.' : 'Welcome to VINC Code.'}</p></div>{sections.length > 0 && <Link className="btn primary" href="/teach">🧑‍🏫 Plan my next lesson</Link>}</div>
+      {sections.length > 0 && <Todo title="Needs you now" done="Nothing is waiting. Enjoy your class!" items={[
+        ...sections.filter(s => !s.students).map(s => ({ icon: '🎒', title: `${classLabel(s)} has no students yet`, text: 'Paste their names: one click makes all login cards.', href: `/classes/${s.id}#add`, act: 'Add students' })),
+        waiting > 0 && { icon: '🎨', title: `${waiting} student creation${waiting === 1 ? '' : 's'} to check`, text: 'Classmates can play them once you say yes.', href: '/studio', act: 'Check', plain: true },
+        ...sections.filter(s => s.stuck).map(s => ({ icon: '🙋', title: `${s.stuck} student${s.stuck === 1 ? '' : 's'} stuck in ${classLabel(s)}`, text: 'See where, and what to say.', href: `/classes/${s.id}/help`, act: 'Help' })),
+        ...sections.filter(s => s.mark).map(s => ({ icon: '📋', title: `${s.mark} project${s.mark === 1 ? '' : 's'} to mark in ${classLabel(s)}`, href: `/classes/${s.id}/cbse`, act: 'Mark' }))
+      ]} />}
       {sections.length ? (
-        <div className="grid-3">
-          {sections.map(s => (
-            <Link key={s.id} href={`/classes/${s.id}`} className="card" style={{ textDecoration: 'none', color: 'inherit', display: 'grid', gap: 10 }}>
-              <div className="spread"><div><div className="eyebrow">Class {s.grade}</div><h2>Section {s.name}</h2></div><ScoreBadge value={s.avg_score} /></div>
-              <span className="small muted">{s.studentCount} students · {s.assignments} assessments assigned</span>
-              <div><span className="small">Game levels done</span><Bar value={s.levelPct} /></div>
-              <span className="btn small" style={{ justifySelf: 'start' }}>Open class</span>
-            </Link>
-          ))}
-        </div>
-      ) : <Empty>You have no sections yet. Ask your school admin to add you as the teacher of a section.</Empty>}
-      {sections.length > 0 && <section className="card"><div className="card-head"><h2>CBSE CT and AI hours</h2><Link className="small" href="/cbse">Curriculum map, lesson plans and answers</Link></div><SchoolHours sections={sections} /></section>}
+        <div className="grid-2 ccards">{sections.map(s => (
+          <section key={s.id} className="card"><div className="spread"><h2>{classLabel(s)}</h2><ScoreBadge value={s.avg_score} /></div>
+            <p className="small muted">{s.students} student{s.students === 1 ? '' : 's'}</p>
+            <div><span className="small">Lessons done</span><Bar value={s.lessonPct} label={`lessons done in ${classLabel(s)}`} /></div>
+            <div className="row"><Link className="btn small primary" href={`/classes/${s.id}`}>Open class</Link><Link className="btn small" href={`/classes/${s.id}#add`}>+ Students</Link><Link className="btn small" href={`/classes/${s.id}#assessments`}>+ Assessment</Link></div>
+          </section>))}</div>
+      ) : <Empty>You have no classes yet. Ask your school to give you your classes. It takes them one click.</Empty>}
+      {sections.length > 1 && <Fold title="+ Add students to several classes at once"><AddPeople kind="student" sections={sections.map(s => ({ id: s.id, grade: s.grade, name: s.name, teacher: null }))} /></Fold>}
+      {sections.length > 0 && <Fold title={`CBSE CT and AI hours: ${sections.map(short).join(', ')}`}><SchoolHours sections={sections} /><p className="small"><Link href="/cbse">Curriculum map, lesson plans and answers</Link></p></Fold>}
     </div>
   );
 }

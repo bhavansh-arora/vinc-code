@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import VincArt from '@/components/VincArt';
+import Mark from '@/components/brand/Mark';
 import { canSpeak, settings, sfx } from './fx';
 import { setMusicOn } from './music';
 import type { GameUser } from './types';
@@ -11,9 +11,10 @@ export default function GameTop({ user, children, back }: { user: GameUser | nul
   const [sound, setSound] = useState(true), [voice, setVoice] = useState(true), [speech, setSpeech] = useState(false), [music, setMusic] = useState(true);
   useEffect(() => { setSound(settings.sound); setVoice(settings.voice); setMusic(settings.music); setSpeech(canSpeak()); }, []);
   const home = user ? (user.role === 'student' ? '/student' : user.role === 'parent' ? '/parent' : '/' + user.role) : '/';
+  const b = user?.brand;
   return (
-    <header className="gm-top">
-      <Link href={home} className="gm-brand" aria-label="VINC Code home"><VincArt label="" /><span>VINC Code</span></Link>
+    <header className="gm-top" style={b?.bar ? { background: b.bar, color: b.on!, '--bar-ink': b.on } as React.CSSProperties : undefined}>
+      <Link href={home} className="gm-brand" aria-label={`${b?.name ?? 'VINC Code'}: home`}><Mark brand={b ?? null} size="tiny" /><span>{b?.name ?? 'VINC Code'}{b && <small>Powered by VINC Lab</small>}</span></Link>
       {back && <Link href={back.href} className="gm-back" aria-label={back.label}>← <span>{back.label}</span></Link>}
       <div className="gm-where">{children}</div>
       <div className="gm-tools">

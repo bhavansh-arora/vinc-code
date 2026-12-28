@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 export function pct(n: number | null | undefined): string {
   return n === null || n === undefined || Number.isNaN(n) ? '—' : `${Math.round(n)}%`;
 }
@@ -40,4 +42,22 @@ export function when(iso: string | null | undefined): string {
   if (!iso) return 'Never';
   const d = new Date(iso);
   return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+export interface TodoItem { icon: string; title: React.ReactNode; text?: React.ReactNode; href?: string; act?: string; plain?: boolean; quiet?: boolean }
+/** What needs doing now, each line with one button. `plain` links load the page fully (the Studio needs that). */
+export function Todo({ title, items, done }: { title: string; items: (TodoItem | false | null | undefined | 0 | '')[]; done: React.ReactNode }) {
+  const list = items.filter(Boolean) as TodoItem[];
+  return (
+    <section className="card todo" aria-label={title}>
+      <h2>{title}</h2>
+      {list.length ? <ul>{list.map((t, i) => <li key={i}><i aria-hidden="true">{t.icon}</i><div><b>{t.title}</b>{t.text && <span className="small muted">{t.text}</span>}</div>{t.href && (t.plain ? <a className={'btn small' + (t.quiet ? '' : ' primary')} href={t.href}>{t.act}</a> : <Link className={'btn small' + (t.quiet ? '' : ' primary')} href={t.href}>{t.act}</Link>)}</li>)}</ul>
+        : <p className="todo-done"><i aria-hidden="true">✅</i> {done}</p>}
+    </section>
+  );
+}
+
+/** Something that is not needed every day: closed, with a clear name. */
+export function Fold({ title, children, open, id }: { title: React.ReactNode; children: React.ReactNode; open?: boolean; id?: string }) {
+  return <details className="fold" open={open} id={id}><summary>{title}</summary><div className="fold-in">{children}</div></details>;
 }

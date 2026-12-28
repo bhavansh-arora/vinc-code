@@ -1,17 +1,20 @@
 import VincArt from './VincArt';
+import Mark from './brand/Mark';
+import { surface, hex, type Brand } from '@/lib/brand';
 import { COURSE, skillsOf, type Certificate as Cert } from '@/lib/certificates';
 
 const longDate = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 
 /** A printable class certificate (A4 landscape). */
-export default function Certificate({ c, host }: { c: Cert; host: string }) {
+export default function Certificate({ c, host, brand }: { c: Cert; host: string; brand?: Brand | null }) {
+  const col = hex(brand?.color), acc = hex(brand?.accent), two = col ? [surface(col).bg, acc ?? col] : null;
   const course = COURSE[c.grade];
   return (
     <article className="cert" aria-label={`Certificate for ${c.student.name}`}>
-      <div className="cert-stripe" aria-hidden="true"><span /><span /><span /><span /></div>
+      <div className="cert-stripe" aria-hidden="true">{[0, 1, 2, 3].map(i => <span key={i} style={two ? { background: two[i % 2] } : undefined} />)}</div>
       <div className="cert-body">
         <header className="cert-head">
-          <div className="cert-brand"><VincArt label="" className="cert-vinc" /><div><b>VINC Code</b><span>by VINC Lab</span></div></div>
+          {brand ? <div className="cert-brand"><Mark brand={brand} /><div><b>{brand.name}</b><span>with VINC Code</span></div></div> : <div className="cert-brand"><VincArt label="" className="cert-vinc" /><div><b>VINC Code</b><span>by VINC Lab</span></div></div>}
           <span className={'cert-tier t-' + c.tier.toLowerCase()}>{c.tier}</span>
         </header>
         <div className="cert-main">

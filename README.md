@@ -320,7 +320,7 @@ People log in with a User ID and password. To sign up, they choose who they are:
 | Student | The school's **student joining code** (from their teacher), then picks class and section | A **family code** for their parent |
 | Teacher | The school's **teacher joining code** (from the coordinator); can pick sections that have no teacher yet | Their sections on the teacher dashboard |
 | Parent | Their child's **family code** (on the child's dashboard) | A dashboard with each linked child's progress and results |
-| School | A **School ID** issued by VINC (Admin → School IDs; add the school's email and it gets an onboarding email with the ID and a sign-up link) | The school, its coordinator account, and its two joining codes |
+| School | A **School ID** issued by VINC (Admin → Add a school; the school gets an onboarding email with the ID and a sign-up link) | The school, its coordinator account, and its two joining codes |
 
 Students are never asked for an email address, phone number or date of birth. The User ID is
 suggested from the name and checked live; passwords need 8+ characters and show a strength meter.
@@ -333,9 +333,10 @@ joining code from their dashboard.
 |---|---|---|---|---|
 | Add schools, switch a school off | ✓ | | | |
 | Reset a school admin's password | ✓ | | | |
-| Add teachers, reset their passwords | | ✓ | | |
+| Choose the school's name, logo and colours | ✓ | ✓ | | |
+| Give teachers a login and their classes, new passwords, remove a teacher | | ✓ | | |
 | Create sections (Class 3–8) and choose their teacher | | ✓ | | |
-| Add students and print login cards | | ✓ (any section) | ✓ (own sections) | |
+| Add students (one class or many) and print login cards | | ✓ (any section) | ✓ (own sections) | |
 | Reset a student's password, remove a student | | ✓ | ✓ | |
 | Assign assessments, see results, allow a retake | | ✓ | ✓ | |
 | Check, share and take down students' Studio work | | ✓ | ✓ (own sections) | |
@@ -346,6 +347,34 @@ joining code from their dashboard.
 
 Every page and every server action checks the signed-in role **and** ownership (a teacher only
 reaches their own sections, a school admin only their own school).
+
+## A school's own look
+
+Every school can use its own name, logo and two colour codes (**Our brand**, `/school/brand`; VINC staff:
+`/admin/schools/<id>/brand`). Teachers, students and their parents then see the school at the top of the menu, in the
+game bar, on login cards, worksheets and certificates, with "Powered by VINC Lab" in the bottom corner.
+Each school also has its own sign-in address, `/s/<school code>`, which opens the sign-in page in the school's look.
+
+- `src/lib/brand.ts` works out all other shades from the two colours, for light and dark, so that text always has a
+  contrast of at least 4.5 whatever a school picks. `npm run check:roster` proves it for 4,096 colours.
+- The logo is drawn again as a small PNG in the browser. The server accepts only a real PNG of at most 200 KB and
+  512 x 512 pixels, keeps it in the database (`school_brands`) and serves it at `/api/brand/<code>`.
+- VINC admin and sales pages always keep the VINC look.
+
+## Logins in one click
+
+Lists are pasted from Excel or Google Sheets, typed, or opened as a CSV file. `src/lib/roster.ts` reads them, and the page
+shows what will happen before anything is made. If the first row has headings (Name, Class, Section), other columns such as a
+phone number are left out. `npm run check:roster` tests the reader.
+
+| Who | Where | Example | One click makes |
+|---|---|---|---|
+| School | Teachers | `Meera Iyer, 3-A, 4-A` | The login, missing sections, and the teacher of each section |
+| School | Classes → Add students | `Aarav Kumar, 3-A` | Logins for many classes at once, and missing sections |
+| Teacher | My classes → + Students | `Aarav Kumar` | Logins for that class |
+
+Names that are already there are left out, so pressing twice does no harm. New logins are shown once, as cards to print or a
+list for Excel. Passwords are stored only as hashes.
 
 ## Assessments
 

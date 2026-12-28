@@ -15,7 +15,7 @@ export default function CountUp({ to, ms = 1400 }: { to: number; ms?: number }) 
       if (!es[0].isIntersecting) return;
       io.disconnect();
       const t0 = performance.now();
-      const tick = (t: number) => { const p = Math.min(1, (t - t0) / ms); setV(Math.round(to * (1 - Math.pow(1 - p, 3)))); if (p < 1) raf = requestAnimationFrame(tick); };
+      const tick = (t: number) => { const p = Math.min(1, Math.max(0, (t - t0) / ms)); setV(Math.round(to * (1 - Math.pow(1 - p, 3)))); if (p < 1) raf = requestAnimationFrame(tick); };
       raf = requestAnimationFrame(tick);
     }, { threshold: 0.4 });
     io.observe(el);

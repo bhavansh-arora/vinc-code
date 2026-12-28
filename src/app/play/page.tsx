@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import PlayMap from '@/components/play/PlayMap';
 import { getCurrentUser } from '@/lib/auth';
+import { gameUser } from '@/lib/brand-db';
 import { getSection, lessonProgressOf } from '@/lib/data';
 import { ALL_PLAY_IDS, CHAPTERS, TRACKS, playLevel } from '@/data/play';
 import { gemStates } from '@/lib/steps-db';
@@ -33,5 +34,5 @@ export default async function PlayPage({ searchParams }: { searchParams: Promise
   }));
   const track: TrackId = sp.track === 'adventure' || sp.track === 'junior' || sp.track === 'python' || sp.track === 'bridge' ? sp.track : grade && grade >= 5 ? 'python' : 'junior';
   const gemTotals = Object.fromEntries(ALL_PLAY_IDS.map(id => [id, gemsOf(id).length]));
-  return <PlayMap gems={gems} gemTotals={gemTotals} chapters={chapters} tracks={TRACKS} serverStars={stars} user={user ? { name: user.name, role: user.role } : null} initialTrack={track} grade={grade ?? null} />;
+  return <PlayMap gems={gems} gemTotals={gemTotals} chapters={chapters} tracks={TRACKS} serverStars={stars} user={user ? gameUser(user) : null} initialTrack={track} grade={grade ?? null} />;
 }

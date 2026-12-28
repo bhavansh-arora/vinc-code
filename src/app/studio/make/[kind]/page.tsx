@@ -4,6 +4,7 @@ import TimeBeat from '@/components/learn/TimeBeat';
 import MakerFor from '@/components/studio/MakerFor';
 import { EMPTY_GAME, EMPTY_LEVEL, EMPTY_STORY, IDEAS } from '@/data/studioIdeas';
 import { requireRole } from '@/lib/auth';
+import { gameUser } from '@/lib/brand-db';
 import { gradeOf } from '@/lib/cbse';
 import { KINDS, forPlayers, type Kind } from '@/lib/studio';
 
@@ -17,6 +18,6 @@ export default async function MakePage({ params, searchParams }: { params: Promi
   const data = idea ? forPlayers(kind, idea.data) : kind === 'level' ? EMPTY_LEVEL(false) : kind === 'story' ? EMPTY_STORY : EMPTY_GAME;
   return (<>
     {!user.readOnly && kind !== 'story' && <TimeBeat strand="ct" />}
-    <MakerFor key={kind + (idea?.id ?? '')} kind={kind} start={{ id: null, title: idea ? idea.title : '', data }} user={{ name: user.name, role: user.role }} grade={grade} demo={!!user.readOnly} feedback={null} live={false} remixOf={null} owner={user.id} ai={Number(ai) || undefined} />
+    <MakerFor key={kind + (idea?.id ?? '')} kind={kind} start={{ id: null, title: idea ? idea.title : '', data }} user={gameUser(user)} grade={grade} demo={!!user.readOnly} feedback={null} live={false} remixOf={null} owner={user.id} ai={Number(ai) || undefined} />
   </>);
 }

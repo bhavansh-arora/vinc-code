@@ -21,7 +21,7 @@ import { weekOf } from './league/rules';
 import { today } from './cbse-rules';
 
 /** Raise this when the demo data changes, so live servers rebuild it. */
-export const DEMO_VERSION = 9;
+export const DEMO_VERSION = 10;
 const STALE_DAYS = 7;
 /** Built with this version, not long ago, and in this week of the League. */
 const isFresh = (s: { demo: number; created_at: string }) => s.demo === DEMO_VERSION && Date.now() - Date.parse(s.created_at) < STALE_DAYS * 86400_000 && weekOf(today(new Date(s.created_at))) === weekOf();
@@ -82,6 +82,7 @@ function build(db: DB) {
 
   const schoolId = run(`INSERT INTO schools (name, code, city, board, student_code, teacher_code, active, demo, created_at) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)`,
     'VINC Demo School', 'VINC-DEMO', 'Bengaluru', 'CBSE', freeCode('DEMO', 'student_code'), freeCode('DEMO', 'teacher_code'), DEMO_VERSION, new Date(at).toISOString());
+  run(`INSERT INTO school_brands (school_id, color, accent, updated_at) VALUES (?, '#3B2F8F', '#F2B31B', ?)`, schoolId, new Date(at).toISOString());
   const person = (role: string, name: string, username: string, sectionId: number | null = null, extra: { relation?: string; phone?: string; email?: string } = {}) =>
     run(`INSERT INTO users (role, name, username, password_hash, school_id, section_id, must_change_password, active, created_at, last_login_at, email, phone, relation, family_code)
          VALUES (?, ?, ?, ?, ?, ?, 0, 1, ?, ?, ?, ?, ?, ?)`,

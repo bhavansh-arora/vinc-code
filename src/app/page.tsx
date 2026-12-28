@@ -286,9 +286,9 @@ export default async function Home() {
             <Reveal delay={0}><div className="lp-role"><span className="lp-role-tag" style={{ background: 'var(--amber)' }}>Students</span>
               <ul><li>{ALL_PLAY_IDS.length} game levels, with {LESSONS.length} full lessons among them</li><li>Stars, XP, ranks, hats and paint jobs</li><li>Short quizzes with explanations for every answer</li><li>Progress saved to their own account</li></ul></div></Reveal>
             <Reveal delay={120}><div className="lp-role"><span className="lp-role-tag" style={{ background: 'var(--teal)' }}>Teachers</span>
-              <ul><li>Add a whole class in a minute</li><li>Print login cards, reset passwords</li><li>Assign class-wise assessments</li><li>See results question by question</li></ul></div></Reveal>
+              <ul><li>Paste the names: one click makes all logins</li><li>Print login cards, new passwords in one click</li><li>Assign class-wise assessments</li><li>See results question by question</li></ul></div></Reveal>
             <Reveal delay={240}><div className="lp-role"><span className="lp-role-tag" style={{ background: 'var(--plum)' }}>Schools</span>
-              <ul><li>Manage teachers and sections</li><li>See every class at a glance</li><li>Three auto-graded assessments per class</li><li>Hands-on robotics at VINC Lab</li></ul></div></Reveal>
+              <ul><li>Your own logo and colours on every page</li><li>All teachers and classes set up in one click</li><li>See every class at a glance</li><li>Three auto-graded assessments per class</li><li>Hands-on robotics at VINC Lab</li></ul></div></Reveal>
           </div>
           <Reveal>
             <div className="lp-safe">

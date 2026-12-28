@@ -136,7 +136,7 @@ Copy backups off the server too, for example to cloud storage.
 ## 8. Email (contact form and school onboarding)
 
 Messages from `/contact` are always saved (Admin → Messages). School IDs issued with an email
-address (Admin → School IDs) send the school an onboarding email with its ID and sign-up link.
+address (Admin → Add a school) send the school an onboarding email with its ID and sign-up link.
 To send email, add the mailbox settings to `/opt/vinc-code/.env`. This asks for the password without showing it
 or saving it in the shell history:
 
@@ -149,7 +149,7 @@ Then send a test message from https://code.vinc-lab.com/contact. Admin → Messa
 "email sent" or the exact error.
 
 Onboarding emails link to the address the admin page was opened on. To pin it, add
-`APP_URL=https://code.vinc-lab.com` to `.env` and run `docker compose up -d`. In Admin → School IDs,
+`APP_URL=https://code.vinc-lab.com` to `.env` and run `docker compose up -d`. In Admin → Add a school,
 the Email column shows "sent", "failed" (hover for the error) or "not set up", and **Resend email**
 sends it again, optionally to a corrected address.
 

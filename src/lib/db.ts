@@ -128,6 +128,7 @@ function open(): DB {
   migrateV8(db);
   migrateV9(db);
   migrateV10(db);
+  migrateV11(db);
   bootstrapAdmin(db);
   bootstrapSales(db);
   try { ensureDemoSchool(db); } catch (e) { console.error('Could not build the VINC Demo School:', e); }
@@ -494,6 +495,27 @@ function migrateV10(db: DB) {
   } catch (e) { db.exec('ROLLBACK'); throw e; }
 }
 
+/** Version 11: the look of a school. The logo is a small PNG and is read only when a browser asks for it. */
+function migrateV11(db: DB) {
+  const version = (db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version;
+  if (version >= 11) return;
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS school_brands (
+        school_id INTEGER PRIMARY KEY REFERENCES schools(id) ON DELETE CASCADE,
+        name TEXT,
+        color TEXT,
+        accent TEXT,
+        logo BLOB,
+        logo_at TEXT,
+        updated_at TEXT NOT NULL
+      );`);
+    db.exec('PRAGMA user_version = 11');
+    db.exec('COMMIT');
+  } catch (e) { db.exec('ROLLBACK'); throw e; }
+}
+
 /**
  * The shared sales demo login: "sales" / "Sales@Vinc" (SALES_PASSWORD overrides it, SALES_DEMO=off removes it).
  * It is read-only and never asked to change its password, because many people use it.
@@ -568,3 +590,10 @@ export const q = {
     return { id: Number(r.lastInsertRowid), changes: Number(r.changes) };
   }
 };
+
+export function saveLogo(schoolId: number, png: Uint8Array | null, at: string) {
+  getDb().prepare('UPDATE school_brands SET logo = ?, logo_at = ? WHERE school_id = ?').run(png, png ? at : null, schoolId);
+}
+export function readLogo(code: string): Uint8Array | null {
+  return (getDb().prepare('SELECT b.logo FROM school_brands b JOIN schools s ON s.id = b.school_id WHERE s.code = ? AND s.active = 1').get(code) as { logo: Uint8Array | null } | undefined)?.logo ?? null;
+}

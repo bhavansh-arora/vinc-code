@@ -25,7 +25,7 @@ textarea.input.short { min-height: 84px; }
 
 /* Puzzle player */
 .lc-player { display: grid; gap: 16px; }
-.lc-dots { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; outline: none; scroll-margin-top: 90px; }
+.lc-dots { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; outline: none; scroll-margin-top: calc(var(--bar, 0px) + 20px); }
 .lc-dots button { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--paper); cursor: pointer; font-weight: 600; }
 .lc-dots button.ok { background: var(--amber); color: #2B1A10; border-color: var(--amber); } .lc-dots button[aria-current="step"] { box-shadow: 0 0 0 2.5px var(--ink); }
 .lc-count { margin-left: auto; }

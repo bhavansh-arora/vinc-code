@@ -65,8 +65,8 @@ export default async function DemoHome() {
           <section className="card demo-card">
             <div className="eyebrow">1 · School</div><h2>🏫 {school.name}</h2>
             <p className="small muted">The coordinator&apos;s dashboard for the whole school.</p>
-            <ul className="demo-points"><li>Class-wise progress and average scores</li><li>Sections, teachers and joining codes</li><li>Every certificate awarded in the school</li></ul>
-            <a className="btn primary small" href={go('school')}>Open school view</a>
+            <ul className="demo-points"><li>The school&apos;s own logo and colours on every page: open <b>Our brand</b> and try their colours live</li><li>Logins for all teachers and classes from one pasted list</li><li>What needs doing now, and how each class is doing</li></ul>
+            <a className="btn primary small" href={go('school')}>Open school view</a> <a className="btn small" href={go('school', '/school/brand')}>🖌️ Our brand</a>
           </section>
           <section className="card demo-card">
             <div className="eyebrow">2 · Teacher</div><h2>👩‍🏫 {teacher.name}</h2>

@@ -1,4 +1,4 @@
-import { randomBytes, randomInt, scryptSync, timingSafeEqual } from 'node:crypto';
+import { randomBytes, randomInt, scrypt, scryptSync, timingSafeEqual } from 'node:crypto';
 
 const N = 16384, R = 8, P = 1, KEYLEN = 32;
 
@@ -7,6 +7,11 @@ export function hashPassword(password: string): string {
   const salt = randomBytes(16);
   const hash = scryptSync(password, salt, KEYLEN, { N, r: R, p: P });
   return ['scrypt', N, R, P, salt.toString('base64'), hash.toString('base64')].join('$');
+}
+
+/** The same for a whole class at once: the work is shared out, so that the site stays quick for everyone else. */
+export function hashPasswords(list: string[]): Promise<string[]> {
+  return Promise.all(list.map(p => new Promise<string>((ok, no) => { const salt = randomBytes(16); scrypt(p, salt, KEYLEN, { N, r: R, p: P }, (e, h) => e ? no(e) : ok(['scrypt', N, R, P, salt.toString('base64'), h.toString('base64')].join('$'))); })));
 }
 
 export function verifyPassword(password: string, stored: string): boolean {

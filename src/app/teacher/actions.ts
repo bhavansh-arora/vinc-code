@@ -5,7 +5,7 @@ import { requireRole, demoBlock } from '@/lib/auth';
 import { q, now, tx } from '@/lib/db';
 import { kidPassword } from '@/lib/passwords';
 import { canManageSection, getSection } from '@/lib/data';
-import { cleanName, createUser, intParam, setPassword, usernameFor, type ActionState, type Cred } from '@/lib/accounts';
+import { intParam, setPassword, type ActionState } from '@/lib/accounts';
 import { assessmentById } from '@/data/assessments';
 
 async function manageable(sectionId: number) {
@@ -15,23 +15,6 @@ async function manageable(sectionId: number) {
   return { user, section };
 }
 function refresh() { revalidatePath('/teacher', 'layout'); revalidatePath('/school', 'layout'); }
-
-export async function addStudentsAction(_p: ActionState, form: FormData): Promise<ActionState> {
-  const ro = await demoBlock(); if (ro) return ro;
-  const { section } = await manageable(intParam(form.get('sectionId')));
-  if (!section) return { error: 'You cannot add students to this class.' };
-  const names = String(form.get('names') ?? '').split(/\r?\n|,/).map(cleanName).filter(Boolean);
-  if (!names.length) return { error: 'Type at least one name, one per line.' };
-  if (names.length > 60) return { error: 'Add up to 60 students at a time.' };
-  const school = q.get<{ code: string }>(`SELECT code FROM schools WHERE id = ?`, section.school_id)!;
-  const creds: Cred[] = tx(() => names.map(name => {
-    const username = usernameFor(school.code, name), password = kidPassword();
-    createUser({ role: 'student', name, username, password, schoolId: section.school_id, sectionId: section.id });
-    return { name, username, password };
-  }));
-  refresh();
-  return { ok: `Added ${creds.length} student${creds.length === 1 ? '' : 's'} to ${section.name}.`, creds };
-}
 
 export async function resetStudentAction(_p: ActionState, form: FormData): Promise<ActionState> {
   const ro = await demoBlock(); if (ro) return ro;

@@ -3,21 +3,9 @@ import { revalidatePath } from 'next/cache';
 import { requireRole, demoBlock } from '@/lib/auth';
 import { q, now } from '@/lib/db';
 import { tempPassword } from '@/lib/passwords';
-import { cleanName, createUser, intParam, setPassword, usernameFor, type ActionState } from '@/lib/accounts';
+import { cleanName, intParam, setPassword, type ActionState } from '@/lib/accounts';
 
 function refresh() { revalidatePath('/school', 'layout'); revalidatePath('/teacher', 'layout'); }
-
-export async function createTeacherAction(_p: ActionState, form: FormData): Promise<ActionState> {
-  const ro = await demoBlock(); if (ro) return ro;
-  const user = await requireRole('school');
-  const name = cleanName(String(form.get('name') ?? ''));
-  if (name.length < 2) return { error: "Type the teacher's full name." };
-  const school = q.get<{ code: string }>(`SELECT code FROM schools WHERE id = ?`, user.schoolId!)!;
-  const username = usernameFor(school.code, name, 'teacher'), password = tempPassword();
-  createUser({ role: 'teacher', name, username, password, schoolId: user.schoolId, mustChange: true });
-  refresh();
-  return { ok: `${name} can now sign in. They will choose their own password the first time.`, creds: [{ name, username, password }] };
-}
 
 export async function resetTeacherAction(_p: ActionState, form: FormData): Promise<ActionState> {
   const ro = await demoBlock(); if (ro) return ro;

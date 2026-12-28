@@ -13,6 +13,7 @@
     "predev": "node scripts/build-game.mjs",
     "check:cbse": "node --conditions=react-server --import tsx scripts/check-cbse.mts",
     "check:studio": "node --conditions=react-server --import tsx scripts/check-studio.mts",
+    "check:roster": "node --conditions=react-server --import tsx scripts/check-roster.mts",
     "check:lessons": "node --conditions=react-server --import tsx scripts/check-lessons.mts",
     "check:teach": "node --conditions=react-server --import tsx scripts/check-teach.mts",
     "check:ailab": "node --conditions=react-server --import tsx scripts/check-ailab.mts",

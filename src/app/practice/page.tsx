@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import '@/app/steps.css';
 import { isReadOnly, requireRole } from '@/lib/auth';
+import { gameUser } from '@/lib/brand-db';
 import { practiceToday, practiceWeek, OPENS_AT } from '@/lib/practice';
 import { practiceQuestion } from '@/lib/steps';
 import { CONCEPTS } from '@/data/steps/concepts';
@@ -19,5 +20,5 @@ export default async function PracticePage() {
     const l = playLevel(q.level), c = CONCEPTS[i.c];
     return [{ q: q.pub, a: i.a, concept: c.name, icon: c.icon, tip: c.tip, again: !!i.again, level: { id: q.level, title: l ? (l.kind === 'junior' || l.kind === 'python' ? l.lesson.title : l.level.title) : q.level } }];
   });
-  return <>{!demo && <TimeBeat strand="ct" />}<PracticePlayer user={{ name: user.name, role: user.role }} items={items} finished={p.finished} ready={p.ready} toGo={p.levelsToGo} opensAt={OPENS_AT} week={practiceWeek(user.id)} demo={demo} /></>;
+  return <>{!demo && <TimeBeat strand="ct" />}<PracticePlayer user={gameUser(user)} items={items} finished={p.finished} ready={p.ready} toGo={p.levelsToGo} opensAt={OPENS_AT} week={practiceWeek(user.id)} demo={demo} /></>;
 }
