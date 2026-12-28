@@ -51,5 +51,8 @@ export const logoOf = (code: string) => readLogo(code.toUpperCase().slice(0, 12)
 /** The sign-in page remembers the school of this computer, so that it greets people in their school's look. */
 export const SCHOOL_COOKIE = 'vinc_school';
 export const cookieOptions = { httpOnly: true, sameSite: 'lax' as const, secure: process.env.NODE_ENV === 'production', path: '/', maxAge: 180 * 86400 };
-export async function rememberSchool(user: User) { const b = brandOf(user); if (b) (await cookies()).set(SCHOOL_COOKIE, b.code, cookieOptions); }
-export async function schoolOfComputer(): Promise<Brand | null> { const c = (await cookies()).get(SCHOOL_COOKIE)?.value; return c ? brandByCode(c) : null; }
+/** VINC staff only look at schools, so their computer goes back to the VINC sign-in page. */
+export async function rememberSchool(user: User) { const b = brandOf(user), jar = await cookies(); if (b) jar.set(SCHOOL_COOKIE, b.code, cookieOptions); else if (user.role !== 'parent') jar.delete(SCHOOL_COOKIE); }
+/** The sales demo school is only shown, never remembered. */
+export const isDemoSchool = (code: string) => !!q.get('SELECT 1 FROM schools WHERE code = ? AND demo > 0', code.toUpperCase().slice(0, 12));
+export async function schoolOfComputer(): Promise<Brand | null> { const c = (await cookies()).get(SCHOOL_COOKIE)?.value; return c && !isDemoSchool(c) ? brandByCode(c) : null; }
