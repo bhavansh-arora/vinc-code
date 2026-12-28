@@ -1,3 +1,4 @@
+import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { SCHOOL_COOKIE, brandByCode, cookieOptions, isDemoSchool } from '@/lib/brand-db';
@@ -10,6 +11,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ code: s
   const b = brandByCode(decodeURIComponent((await params).code)), user = b && await getCurrentUser();
   const once = !!b && (isDemoSchool(b.code) || !!user?.demo || user?.role === 'admin' || user?.role === 'sales');
   const res = new NextResponse(null, { status: 303, headers: { Location: once ? `/login?look=${encodeURIComponent(b!.code.toLowerCase())}` : '/login', 'Cache-Control': 'no-store' } });
-  if (b && !once) res.cookies.set(SCHOOL_COOKIE, b.code, cookieOptions); else res.cookies.delete(SCHOOL_COOKIE);
+  const back = (await cookies()).get(SCHOOL_COOKIE)?.value === b?.code + '+';
+  if (b && !once) res.cookies.set(SCHOOL_COOKIE, b.code + (back ? '+' : ''), cookieOptions); else res.cookies.delete(SCHOOL_COOKIE);
   return res;
 }

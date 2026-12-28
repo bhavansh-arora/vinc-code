@@ -12,9 +12,9 @@ export const metadata: Metadata = { title: 'Log in or create an account' };
  * Signed-in people see a "go to your dashboard" note instead of a redirect for the same reason.
  */
 export default async function AuthPage({ searchParams }: { searchParams: Promise<{ tab?: string; role?: string; id?: string; look?: string }> }) {
-  const { tab, role, id, look } = await searchParams, user = await getCurrentUser(), brand = look ? brandByCode(String(look)) : await schoolOfComputer();
+  const { tab, role, id, look } = await searchParams, user = await getCurrentUser(), { brand, back } = look ? { brand: brandByCode(String(look)), back: false } : await schoolOfComputer();
   return (
-    <AuthShell brand={brand} tab={tab === 'signup' ? 'signup' : 'login'} role={role} schoolId={id}
+    <AuthShell brand={brand} back={back} tab={tab === 'signup' ? 'signup' : 'login'} role={role} schoolId={id}
       signedIn={user ? { name: user.name, home: ROLE_HOME[user.role] } : undefined} />
   );
 }

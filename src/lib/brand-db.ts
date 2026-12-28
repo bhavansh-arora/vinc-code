@@ -15,7 +15,7 @@ export function brandByCode(code: string): Brand | null { const r = q.get<Row>(`
 export function brandsOfAll(): Map<number, Brand> { return new Map(q.all<Row>(SELECT).map(r => [r.id, toBrand(r)])); }
 
 /** Whose look a person sees: their school's. A parent sees the school of their children, if all go to the same one. VINC staff see VINC. */
-export function brandOf(user: User | null | undefined): Brand | null {
+export function brandOf(user: Pick<User, 'id' | 'role' | 'schoolId'> | null | undefined): Brand | null {
   if (!user || user.role === 'admin' || user.role === 'sales') return null;
   if (user.schoolId) return brandOfSchool(user.schoolId);
   if (user.role !== 'parent') return null;
@@ -48,11 +48,17 @@ function isPng(b: Uint8Array): boolean {
 }
 export const logoOf = (code: string) => readLogo(code.toUpperCase().slice(0, 12));
 
-/** The sign-in page remembers the school of this computer, so that it greets people in their school's look. */
+/**
+ * The sign-in page greets people in their school's look. The school's code is kept in the browser that was used, so each
+ * school sees itself. A "+" after the code means that someone of the school has signed in here before: then it says "Welcome back".
+ */
 export const SCHOOL_COOKIE = 'vinc_school';
 export const cookieOptions = { httpOnly: true, sameSite: 'lax' as const, secure: process.env.NODE_ENV === 'production', path: '/', maxAge: 180 * 86400 };
 /** VINC staff only look at schools, so their computer goes back to the VINC sign-in page. */
-export async function rememberSchool(user: User) { const b = brandOf(user), jar = await cookies(); if (b) jar.set(SCHOOL_COOKIE, b.code, cookieOptions); else if (user.role !== 'parent') jar.delete(SCHOOL_COOKIE); }
+export async function rememberSchool(user: Pick<User, 'id' | 'role' | 'schoolId'>) { const b = brandOf(user), jar = await cookies(); if (b) jar.set(SCHOOL_COOKIE, b.code + '+', cookieOptions); else if (user.role !== 'parent') jar.delete(SCHOOL_COOKIE); }
 /** The sales demo school is only shown, never remembered. */
 export const isDemoSchool = (code: string) => !!q.get('SELECT 1 FROM schools WHERE code = ? AND demo > 0', code.toUpperCase().slice(0, 12));
-export async function schoolOfComputer(): Promise<Brand | null> { const c = (await cookies()).get(SCHOOL_COOKIE)?.value; return c && !isDemoSchool(c) ? brandByCode(c) : null; }
+export async function schoolOfComputer(): Promise<{ brand: Brand | null; back: boolean }> {
+  const v = (await cookies()).get(SCHOOL_COOKIE)?.value ?? '', code = v.replace(/\+$/, ''), brand = code && !isDemoSchool(code) ? brandByCode(code) : null;
+  return { brand, back: !!brand && v.endsWith('+') };
+}

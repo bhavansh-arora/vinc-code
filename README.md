@@ -355,6 +355,8 @@ Every school can use its own name, logo and two colour codes (**Our brand**, `/s
 game bar, on login cards, worksheets and certificates, with "Powered by VINC Lab" in the bottom corner.
 Each school also has its own sign-in address, `/s/<school code>`, which opens the sign-in page in the school's look.
 
+- Each browser keeps the code of the school that was last used there (cookie `vinc_school`, 180 days). The sign-in page then
+  says "Welcome back to <school>!", so every school sees itself. The demo school and VINC staff are never remembered.
 - `src/lib/brand.ts` works out all other shades from the two colours, for light and dark, so that text always has a
   contrast of at least 4.5 whatever a school picks. `npm run check:roster` proves it for 4,096 colours.
 - The logo is drawn again as a small PNG in the browser. The server accepts only a real PNG of at most 200 KB and

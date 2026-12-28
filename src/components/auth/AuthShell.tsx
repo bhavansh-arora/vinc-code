@@ -6,7 +6,7 @@ import Mark, { Powered } from '@/components/brand/Mark';
 import { brandCss, type Brand } from '@/lib/brand';
 
 /** The split login / sign-up page: Vinc and what VINC Code offers on the left, the form card on the right. */
-export default function AuthShell({ brand, tab, role, schoolId, signedIn }: { /** The school of this computer: then the page wears its look. */ brand?: Brand | null; tab: 'login' | 'signup'; role?: string; schoolId?: string; signedIn?: { name: string; home: string } }) {
+export default function AuthShell({ brand, back, tab, role, schoolId, signedIn }: { /** The school of this computer: then the page wears its look. */ brand?: Brand | null; /** Someone of this school has signed in on this computer before. */ back?: boolean; tab: 'login' | 'signup'; role?: string; schoolId?: string; signedIn?: { name: string; home: string } }) {
   const css = brandCss(brand ?? null);
   return (
     <div className={'au' + (brand ? ' own' : '')}>
@@ -22,7 +22,7 @@ export default function AuthShell({ brand, tab, role, schoolId, signedIn }: { /*
         </div>
         <div className="au-copy">
           <p className="eyebrow">{brand ? 'Coding' : 'VINC Code'} · Classes 3 to 8</p>
-          <h2>{brand ? `Welcome to coding at ${brand.name}` : 'Learn by coding. See the progress in one place.'}</h2>
+          <h2>{brand ? back ? `Welcome back to ${brand.name}!` : `Welcome to coding at ${brand.name}` : 'Learn by coding. See the progress in one place.'}</h2>
           <ul>
             <li><span>★</span> Coding puzzles, stars and quizzes for students</li>
             <li><span>⌂</span> Progress and results for parents</li>

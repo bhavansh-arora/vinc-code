@@ -1,5 +1,6 @@
 'use server';
 import { startSession } from '@/lib/auth';
+import { rememberSchool } from '@/lib/brand-db';
 import { q, now, tx } from '@/lib/db';
 import { cleanName, createUser, newJoinCodes } from '@/lib/accounts';
 import { allow, clientIp } from '@/lib/ratelimit';
@@ -44,6 +45,7 @@ export async function signupAction(_prev: SignupState, f: FormData): Promise<Sig
     const id = createUser({ role: 'student', name, username, password, schoolId: join.school.id, sectionId });
     const fam = q.get<{ family_code: string }>('SELECT family_code FROM users WHERE id = ?', id)!.family_code;
     await startSession(id, 'student');
+    await rememberSchool({ id, role: 'student', schoolId: join.school.id });
     return { done: { role, name, username, home: ROLE_HOME.student, familyCode: fam, schoolName: join.school.name } };
   }
 
@@ -63,6 +65,7 @@ export async function signupAction(_prev: SignupState, f: FormData): Promise<Sig
       return uid;
     });
     await startSession(id, 'teacher');
+    await rememberSchool({ id, role: 'teacher', schoolId: join.school.id });
     return { done: { role, name, username, home: ROLE_HOME.teacher, schoolName: join.school.name, sections: assigned } };
   }
 
@@ -81,6 +84,7 @@ export async function signupAction(_prev: SignupState, f: FormData): Promise<Sig
       return uid;
     });
     await startSession(id, 'parent');
+    await rememberSchool({ id, role: 'parent', schoolId: null });
     return { done: { role, name, username, home: ROLE_HOME.parent, child: `${kid.name}, Class ${kid.grade ?? '?'}${kid.section ? ' · ' + kid.section : ''}${kid.school ? ' at ' + kid.school : ''}` } };
   }
 
@@ -107,5 +111,6 @@ export async function signupAction(_prev: SignupState, f: FormData): Promise<Sig
   });
   if (!claimed) return fail('schoolId', 'This School ID has just been used. Write to VINC Lab for a new one.');
   await startSession(claimed, 'school');
+  await rememberSchool({ id: claimed, role: 'school', schoolId: q.get<{ s: number }>('SELECT school_id AS s FROM users WHERE id = ?', claimed)!.s });
   return { done: { role, name, username, home: ROLE_HOME.school, schoolName, studentCode, teacherCode } };
 }
