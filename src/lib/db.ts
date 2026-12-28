@@ -2,7 +2,7 @@ import 'server-only';
 import type { DatabaseSync as DB } from 'node:sqlite';
 import fs from 'node:fs';
 import path from 'node:path';
-import { hashPassword } from './passwords';
+import { hashPassword, verifyPassword } from './passwords';
 import { familyCode, joinCode } from './codes';
 import { ensureDemoSchool } from './demo-seed';
 import { DEMO_USERNAME } from './demo';
@@ -517,22 +517,31 @@ function migrateV11(db: DB) {
 }
 
 /**
- * The shared sales demo login: "sales" / "Sales@Vinc" (SALES_PASSWORD overrides it, SALES_DEMO=off removes it).
- * It is read-only and never asked to change its password, because many people use it.
+ * The shared sales demo login: "sales" / "Sales@27" (SALES_PASSWORD overrides it, SALES_DEMO=off removes it).
+ * It is read-only and never asked to change its password, because many people use it. A server that still has the
+ * first password gets the current one at its next start, and whoever is signed in with the old one is signed out.
  */
+const SALES_PASSWORD = 'Sales@27';
+export const FIRST_SALES_PASSWORD = 'Sales@Vinc';
 function bootstrapSales(db: DB) {
   if (process.env.SALES_DEMO === 'off') {
     db.prepare(`DELETE FROM users WHERE username = ? AND role = 'sales'`).run(DEMO_USERNAME);
     return;
   }
-  const row = db.prepare('SELECT role FROM users WHERE username = ?').get(DEMO_USERNAME) as { role: string } | undefined;
+  const row = db.prepare('SELECT id, role, password_hash FROM users WHERE username = ?').get(DEMO_USERNAME) as { id: number; role: string; password_hash: string } | undefined, password = process.env.SALES_PASSWORD || SALES_PASSWORD;
   if (row) {
     if (row.role !== 'sales') console.warn(`The username "${DEMO_USERNAME}" belongs to a ${row.role}, so the sales demo login was not created.`);
-    else db.prepare(`UPDATE users SET must_change_password = 0, active = 1 WHERE username = ?`).run(DEMO_USERNAME);
+    else {
+      db.prepare(`UPDATE users SET must_change_password = 0, active = 1 WHERE username = ?`).run(DEMO_USERNAME);
+      if (password !== FIRST_SALES_PASSWORD && verifyPassword(FIRST_SALES_PASSWORD, row.password_hash)) {
+        db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(password), row.id);
+        db.prepare('DELETE FROM sessions WHERE user_id = ?').run(row.id);
+      }
+    }
     return;
   }
   db.prepare(`INSERT INTO users (role, name, username, password_hash, must_change_password, created_at) VALUES ('sales', 'Sales demo', ?, ?, 0, ?)`)
-    .run(DEMO_USERNAME, hashPassword(process.env.SALES_PASSWORD || 'Sales@Vinc'), new Date().toISOString());
+    .run(DEMO_USERNAME, hashPassword(password), new Date().toISOString());
 }
 
 /** Rebuild the demo school if it is out of date (called when the sales demo is used). */

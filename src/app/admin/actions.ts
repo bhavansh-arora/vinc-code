@@ -1,7 +1,8 @@
 'use server';
 import { revalidatePath } from 'next/cache';
 import { requireRole, demoBlock } from '@/lib/auth';
-import { q, now, tx } from '@/lib/db';
+import { FIRST_SALES_PASSWORD, q, now, tx } from '@/lib/db';
+import { DEMO_USERNAME } from '@/lib/demo';
 import { tempPassword } from '@/lib/passwords';
 import { cleanName, createUser, intParam, newJoinCodes, setPassword, uniqueUsername, type ActionState } from '@/lib/accounts';
 
@@ -89,4 +90,20 @@ export async function markHandledAction(_p: ActionState, form: FormData): Promis
   if (!q.run('UPDATE contact_messages SET handled_at = ? WHERE id = ? AND handled_at IS NULL', now(), id).changes) return { error: 'Message not found.' };
   revalidatePath('/admin/messages');
   return { ok: 'Marked as handled.' };
+}
+
+/** The shared sales login: the admin chooses the password, because the team has to remember it. */
+export async function setSalesPasswordAction(_p: ActionState, form: FormData): Promise<ActionState> {
+  const ro = await demoBlock(); if (ro) return ro;
+  await requireRole('admin');
+  const u = q.get<{ id: number; name: string; username: string }>("SELECT id, name, username FROM users WHERE username = ? AND role = 'sales'", DEMO_USERNAME);
+  if (!u) return { error: 'The sales login is switched off on this server.' };
+  const password = String(form.get('password') ?? '').trim();
+  if (password.length < 8) return { error: 'The password needs at least 8 characters.' };
+  if (password.length > 60) return { error: 'That password is too long.' };
+  // The server replaces the very first password at its next start, so it must not come back.
+  if (password === FIRST_SALES_PASSWORD) return { error: 'That is the very first password. Choose a new one.' };
+  setPassword(u.id, password, false);
+  revalidatePath('/admin/sales');
+  return { ok: 'Changed. Share the new password with your team.', creds: [{ name: u.name, username: u.username, password }] };
 }

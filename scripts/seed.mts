@@ -99,7 +99,7 @@ console.log(`Demo data created in ${dbFile}
   Student       dps-reyanshg    ${DEMO}   (Class 4, section 4-A)
   Student       dps-tarak       ${DEMO}   (Class 6, section 6-B)
   Parent        sunita.gupta    ${DEMO}   (Reyansh's mother)
-  Sales demo    sales           Sales@Vinc  (read-only tour; the server builds it on start)
+  Sales demo    sales           Sales@27  (read-only tour; the server builds it on start)
 
 Sign-up codes for trying /signup:
   Student joining code   DPS-JOIN     Teacher joining code   DPS-TCHR

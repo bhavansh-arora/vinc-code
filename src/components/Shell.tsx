@@ -14,7 +14,7 @@ const TEACHING = [L('/teach', 'Teacher kit', '🧑‍🏫'), L('/lessons', 'Less
 const STUDENTS_DO = [L('/ai-lab', 'AI Lab', '🤖'), L('/studio', 'Studio', '🎨'), L('/league', 'League', '🏆'), L('/certificates', 'Certificates', '🏅')];
 
 const NAV: Record<User['role'], NavGroup[]> = {
-  admin: [{ links: [L('/admin', 'Home', '🏠'), L('/admin/add', 'Add a school', '➕'), L('/admin/messages', 'Messages', '✉️')] }, { title: 'What schools get', links: [...TEACHING, L('/league', 'League', '🏆')] }],
+  admin: [{ links: [L('/admin', 'Home', '🏠'), L('/admin/add', 'Add a school', '➕'), L('/admin/messages', 'Messages', '✉️'), L('/admin/sales', 'Sales login', '🧭')] }, { title: 'What schools get', links: [...TEACHING, L('/league', 'League', '🏆')] }],
   school: [{ links: [L('/school', 'Home', '🏠'), L('/school/teachers', 'Teachers', '👩‍🏫'), L('/school/classes', 'Classes', '🎒'), L('/school/brand', 'Our brand', '🖌️')] }, { title: 'Teaching', links: TEACHING }, { title: 'Student work', links: STUDENTS_DO }],
   teacher: [{ links: [L('/teacher', 'My classes', '🎒')] }, { title: 'Teaching', links: TEACHING }, { title: 'Student work', links: STUDENTS_DO }],
   student: [{ links: [L('/student', 'Home', '🏠'), L('/play', 'Play', '🎮'), L('/practice', 'Practice', '🧠')] }, { title: 'Explore', links: [L('/learn', 'Think Lab', '🧩'), L('/ai-lab', 'AI Lab', '🤖'), L('/studio', 'Studio', '🎨'), L('/league', 'League', '🏆'), L('/game', 'Workshop', '🔧')] }],

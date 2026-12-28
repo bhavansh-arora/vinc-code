@@ -101,7 +101,7 @@ certificate for `code.vinc-lab.com` automatically on the first visit.
    ```
 3. In the admin dashboard, add your first school. Do **not** run `npm run seed` on this server;
    it is for demo data only.
-4. The shared **sales demo** login `sales` / `Sales@Vinc` is created automatically, together with the
+4. The shared **sales demo** login `sales` / `Sales@27` is created automatically, together with the
    VINC Demo School it shows. It is read-only, so sharing it is safe; to remove it, add `SALES_DEMO=off`
    to `.env` and run `docker compose up -d`.
 

@@ -26,14 +26,14 @@ npm run dev       # http://localhost:3000
 | Student (Class 4) | `dps-reyanshg` | `demo1234` | Has one assessment still to do |
 | Student (Class 6) | `dps-tarak` | `demo1234` | |
 | Parent | `sunita.gupta` | `demo1234` | Reyansh's progress and results |
-| Sales demo | `sales` | `Sales@Vinc` | Read-only tour of every view (see below) |
+| Sales demo | `sales` | `Sales@27` | Read-only tour of every view (see below) |
 
 Demo codes for trying **Create account** at `/signup`: student joining code `DPS-JOIN`,
 teacher joining code `DPS-TCHR`, family code `REYAN4` (Reyansh), School ID `VL-DEMO26`.
 
 `npm run seed -- --reset` deletes the database and creates the demo again.
 
-## Sales demo (`sales` / `Sales@Vinc`)
+## Sales demo (`sales` / `Sales@27`)
 
 One shared, **read-only** login for showing the whole portal to a school. It needs no seed: the server
 creates the login and a complete **VINC Demo School** by itself on start (also on the live site).
@@ -49,6 +49,7 @@ creates the login and a complete **VINC Demo School** by itself on start (also o
   cannot be changed from the app, the admin area is closed, and the demo school's joining and family
   codes do not work at sign-up.
 - The demo school rebuilds itself when it is a week old, so dates always look current.
+- A VINC admin can change the password at any time under **Sales login** in the menu (`/admin/sales`).
 - `SALES_PASSWORD` in `.env` sets a different password when the login is first created;
   `SALES_DEMO=off` removes the login and stops building the demo school.
 
@@ -332,7 +333,7 @@ joining code from their dashboard.
 | | VINC admin | School admin | Teacher | Student |
 |---|---|---|---|---|
 | Add schools, switch a school off | ✓ | | | |
-| Reset a school admin's password | ✓ | | | |
+| Reset a school admin's password, change the sales login's password | ✓ | | | |
 | Choose the school's name, logo and colours | ✓ | ✓ | | |
 | Give teachers a login and their classes, new passwords, remove a teacher | | ✓ | | |
 | Create sections (Class 3–8) and choose their teacher | | ✓ | | |
